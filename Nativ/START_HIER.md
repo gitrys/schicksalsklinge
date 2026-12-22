@@ -104,7 +104,7 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 | :--- | :--- | :--- |
 | `--music=cd` *(Standard)* | **CD-Audio (OGG oder CUE/BIN)** | Spielt wie die GOG-Fassung (`DSA1_CD.BAT`) und `MobileEyes` (`g_use_cdaudio_flag = 1`) die 14 CD-Audio-Spuren `MUSIC/Track02.OGG` .. `Track15.OGG` ab. Fehlt die OGG-Datei, folgen CUE/BIN und dann der Synth. |
 | `--music=off` | **Aus** | Die Musik ist aus, die Effekte bleiben hörbar. |
-| `--music=gm` | **General MIDI (MPU-401)** | Setzt die XMIDI-Sequenzen (`*.XMI` aus `SCHICK.DAT`) in Echtzeit für den Windows-MIDI-Synthesizer (*Microsoft GS Wavetable Synth*) um. |
+| `--music=gm` | **General MIDI (MPU-401)** | Setzt die XMIDI-Sequenzen (`*.XMI` aus `SCHICK.DAT`) in Echtzeit für den Windows-MIDI-Synthesizer (*Microsoft GS Wavetable Synth*) um. Die Stücke sind für den Roland MT-32 gesetzt, die Instrumentnummern werden deshalb nach General MIDI übersetzt. |
 | `--music=opl` | **AdLib / OPL2 (DOSBox DBOPL)** | Exakte OPL2-Hardware-Emulation (DOSBox 0.74 `DBOPL`, 44100 Hz) mit den 79 Original-FM-Instrumenten aus `SAMPLE.AD` und dem 9-Stimmen-AIL-2.0-Algorithmus. |
 
 ### Vorspann (Original-Intro) & Sondertasten im Spiel

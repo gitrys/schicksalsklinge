@@ -2898,6 +2898,60 @@ static void gm_send_short(uint8_t st, uint8_t d1, uint8_t d2) {
 #endif
 }
 
+/* Die XMIDI-Stuecke sind fuer den Roland MT-32 gesetzt, dessen Klaenge anders
+ * nummeriert sind als bei General MIDI (59 = Gitarre, in GM gedaempfte Trompete).
+ * Enthalten sind nur die 25 Nummern, die in den Stuecken erklingen, zugeordnet
+ * nach Klangnamen im MT-32-ROM, Klangvergleich und Gehoer. Ausgangspunkt war die
+ * Tabelle in ScummVM (audio/mididrv.cpp), * = weicht davon ab. */
+static const struct { uint8_t mt32, gm; } g_mt32_to_gm[] = {
+    {   0,   0 }, /* AcouPiano1 -> Klavier */
+    {   1,   1 }, /* AcouPiano2 -> helles Klavier */
+    {   3,   4 }, /* ElecPiano1 -> E-Piano * */
+    {  32,  88 }, /* Fantasy    -> Fantasia */
+    {  34,  52 }, /* Chorale    -> Chor */
+    {  36,  97 }, /* Soundtrack -> Soundtrack */
+    {  37,  99 }, /* Atmosphere -> Atmosphere */
+    {  38,  88 }, /* Warm Bell  -> Fantasia * */
+    {  39,  85 }, /* Funny Vox  -> Voice Lead * */
+    {  41,  96 }, /* Ice Rain   -> Ice Rain */
+    {  48,  48 }, /* Str Sect 1 -> Streicher */
+    {  49,  48 }, /* Str Sect 2 -> Streicher */
+    {  51,  45 }, /* Pizzicato  -> Pizzicato */
+    {  52,  40 }, /* Violin 1   -> Geige * */
+    {  59,  24 }, /* Guitar 1   -> Gitarre */
+    {  68,  36 }, /* Slap Bass1 -> Slap Bass 1 */
+    {  72,  73 }, /* Flute 1    -> Querfloete * */
+    {  74,  72 }, /* Piccolo 1  -> Piccolo */
+    {  84,  68 }, /* Oboe       -> Oboe */
+    {  91,  57 }, /* Trombone 2 -> Posaune */
+    {  94,  58 }, /* Tuba       -> Tuba */
+    {  95,  61 }, /* Brs Sect 1 -> Blechblaeser */
+    {  96,  61 }, /* Brs Sect 2 -> Blechblaeser */
+    { 111,  76 }, /* BreathPipe -> Bottle Blow */
+    { 112,  47 }, /* Timpani    -> Pauke */
+};
+
+static uint8_t gm_program_from_mt32(uint8_t prog) {
+    for (size_t i = 0; i < sizeof(g_mt32_to_gm) / sizeof(g_mt32_to_gm[0]); ++i) {
+        if (g_mt32_to_gm[i].mt32 == prog) return g_mt32_to_gm[i].gm;
+    }
+    return prog; /* kommt in keinem Stueck zum Klingen */
+}
+
+static void gm_send_mt32_program(uint8_t ch, uint8_t prog) {
+    /* Der MT-32 hat nur ein Schlagzeug. In GM/GS waehlt ein Programmwechsel auf
+     * Kanal 10 ein anderes Set (48 = Orchester, dort liegen Pauken statt Toms). */
+    if (ch == 9) return;
+    gm_send_short((uint8_t)(0xC0 | ch), gm_program_from_mt32(prog & 0x7F), 0);
+}
+
+/* Zwei Schlagzeugtasten des MT-32 sind in GM anders belegt. */
+static uint8_t gm_note_from_mt32(uint8_t ch, uint8_t note) {
+    if (ch == 9 && note == 44) return 46; /* offene Hi-Hat, in GM getretene */
+    if (ch == 9 && note == 73) return 58; /* Quijada, in GM kurzer Guiro */
+    return note;
+}
+
 static void gm_update_channel_volume(uint8_t ch) {
     int scaled = ((int)g_chan_vol[ch] * g_music_volume) / 127;
     if (scaled < 0)   scaled = 0;
@@ -3080,6 +3134,7 @@ static void opl_release_note(int v) {
 
 static void xmi_note_off(uint8_t ch, uint8_t note) {
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
+        note = gm_note_from_mt32(ch, note);
         for (int i = 0; i < GM_MAX_NOTES; ++i) {
             if (g_gm_notes[i].active && g_gm_notes[i].channel == ch && g_gm_notes[i].note == note) {
                 gm_send_short((uint8_t)(0x80 | ch), note, 0);
@@ -3105,6 +3160,7 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
     uint32_t ticks = (dur_ticks > 0) ? dur_ticks : 1;
 
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
+        note = gm_note_from_mt32(ch, note);
         /* Jede XMIDI-Note hat ihre eigene Dauer, auch bei gleicher Tonhoehe. */
         int slot = 0;
         while (slot < GM_MAX_NOTES && g_gm_notes[slot].active) ++slot;
@@ -3377,7 +3433,7 @@ static void xmi_step_tick(void) {
                 g_xmi_pos += 2;
                 g_chan_prog[ch] = prog;
                 if (g_music_mode == DSA_MUSIC_MODE_GM) {
-                    gm_send_short((uint8_t)(0xC0 | ch), prog, 0);
+                    gm_send_mt32_program(ch, prog);
                 }
             } else if (hi == 0xD0) {
                 if (g_xmi_pos + 2 > g_xmi_evnt_len) { g_xmi_pos = g_xmi_evnt_len; break; }
@@ -3673,10 +3729,11 @@ void dsa_platform_set_music_mode(int mode) {
             g_hmidi_out = NULL;
             new_mode = DSA_MUSIC_MODE_OPL;
         } else {
-            /* Initialprogramme des DOS-GM-Treibers. COMBAT beginnt vor dem
-             * ersten eigenen Programmwechsel. Spaetere Wechsel bleiben erhalten. */
+            /* Initialprogramme aus MT32MPU.ADV, dort fuer die MIDI-Kanaele 2 bis 9
+             * (Index 1 bis 8). COMBAT beginnt vor dem ersten eigenen
+             * Programmwechsel. Spaetere Wechsel bleiben erhalten. */
             const uint8_t programs[] = {68,48,95,78,41,3,110,122};
-            for (int i = 0; i < 8; ++i) gm_send_short((uint8_t)(0xc0 | i), programs[i], 0);
+            for (int i = 0; i < 8; ++i) gm_send_mt32_program((uint8_t)(i + 1), programs[i]);
             gm_send_short(0xca, 16, 0);
             MIDIOUTCAPSA caps = {};
             UINT id;
