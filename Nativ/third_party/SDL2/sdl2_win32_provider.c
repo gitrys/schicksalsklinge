@@ -100,6 +100,8 @@ static int           (__cdecl *p_SDL_UpdateTexture)(SDL_Texture *, const SDL_Rec
 static int           (__cdecl *p_SDL_PollEvent)(SDL_Event *) = NULL;
 static Uint32        (__cdecl *p_SDL_GetMouseState)(int *, int *) = NULL;
 static void          (__cdecl *p_SDL_WarpMouseInWindow)(SDL_Window *, int, int) = NULL;
+static SDL_Window *  (__cdecl *p_SDL_GetMouseFocus)(void) = NULL;
+static SDL_Window *  (__cdecl *p_SDL_GetKeyboardFocus)(void) = NULL;
 static int           (__cdecl *p_SDL_ShowCursor)(int) = NULL;
 static Uint32        (__cdecl *p_SDL_GetTicks)(void) = NULL;
 static void          (__cdecl *p_SDL_Delay)(Uint32) = NULL;
@@ -459,6 +461,8 @@ int SDL_Init(Uint32 flags) {
             p_SDL_PollEvent            = (void *)GetProcAddress(g_sdl_dll, "SDL_PollEvent");
             p_SDL_GetMouseState        = (void *)GetProcAddress(g_sdl_dll, "SDL_GetMouseState");
             p_SDL_WarpMouseInWindow    = (void *)GetProcAddress(g_sdl_dll, "SDL_WarpMouseInWindow");
+            p_SDL_GetMouseFocus        = (void *)GetProcAddress(g_sdl_dll, "SDL_GetMouseFocus");
+            p_SDL_GetKeyboardFocus     = (void *)GetProcAddress(g_sdl_dll, "SDL_GetKeyboardFocus");
             p_SDL_ShowCursor           = (void *)GetProcAddress(g_sdl_dll, "SDL_ShowCursor");
             p_SDL_GetTicks             = (void *)GetProcAddress(g_sdl_dll, "SDL_GetTicks");
             p_SDL_Delay                = (void *)GetProcAddress(g_sdl_dll, "SDL_Delay");
@@ -878,8 +882,28 @@ void SDL_WarpMouseInWindow(SDL_Window *window, int x, int y) {
         p_SDL_WarpMouseInWindow(window, x, y);
         return;
     }
-    g_mouse_x = x;
-    g_mouse_y = y;
+    /* x/y sind Fensterkoordinaten wie bei SDL2; g_mouse_x/y zieht WM_MOUSEMOVE nach */
+    if (window && window->hwnd) {
+        POINT pt;
+        pt.x = x;
+        pt.y = y;
+        if (ClientToScreen(window->hwnd, &pt)) SetCursorPos(pt.x, pt.y);
+    }
+}
+
+/* Fenster aktiv und Zeiger ueber dem Spielbild (nicht Titelleiste, Rahmen oder fremdes Fenster)? */
+int SDL_PortMouseInWindow(SDL_Window *window) {
+    POINT pt;
+    RECT rc;
+    if (g_using_dll) {
+        return p_SDL_GetMouseFocus && p_SDL_GetKeyboardFocus &&
+               p_SDL_GetMouseFocus() == window && p_SDL_GetKeyboardFocus() == window;
+    }
+    if (!window || !window->hwnd || dsa_is_headless_run()) return 0;
+    if (GetForegroundWindow() != window->hwnd) return 0;
+    if (!GetCursorPos(&pt) || WindowFromPoint(pt) != window->hwnd) return 0;
+    if (!ScreenToClient(window->hwnd, &pt) || !GetClientRect(window->hwnd, &rc)) return 0;
+    return PtInRect(&rc, pt) ? 1 : 0;
 }
 
 int SDL_ShowCursor(int toggle) {

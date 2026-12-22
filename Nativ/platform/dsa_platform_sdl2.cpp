@@ -39,6 +39,9 @@
 #define STRICMP strcasecmp
 
 static inline int  SDL_PortUsingExternalDLL(void) { return 1; }
+static inline int  SDL_PortMouseInWindow(SDL_Window *w) {
+    return SDL_GetMouseFocus() == w && SDL_GetKeyboardFocus() == w;
+}
 static inline void SDL_SetWindowViewport(SDL_Window *w, int vx, int vy, int vw, int vh) {
     (void)w; (void)vx; (void)vy; (void)vw; (void)vh;
 }
@@ -711,6 +714,13 @@ static int           g_mouse_min_x        = 0;
 static int           g_mouse_max_x        = 319;
 static int           g_mouse_min_y        = 0;
 static int           g_mouse_max_y        = 199;
+/* Letzte echte Zeigerposition im Fenster (320x200) und ihr Versatz zur Spielposition g_mouse_x/y,
+ * siehe mouse_apply_motion() */
+static int           g_mouse_raw_x        = 160;
+static int           g_mouse_raw_y        = 100;
+static int           g_mouse_off_x        = 0;
+static int           g_mouse_off_y        = 0;
+static int           g_mouse_raw_ev       = 0;
 static int           g_mouse_buttons      = 0;
 static int           g_mouse_latched_down = 0;
 static int           g_mouse_pending_up   = 0;
@@ -1951,6 +1961,59 @@ unsigned char *dsa_platform_get_vram(void) {
     return g_vram;
 }
 
+/* ---------------------------------------------------------------------------
+ * Mausbereich wie beim DOS-Maustreiber
+ *
+ * Das Original begrenzt die Position in Auswahlfenstern auf die Auswahlzeilen und schreibt sie in den
+ * Treiber zurueck (mouse_isr, int 33h/4). Deshalb wirkt jede Bewegung in die Gegenrichtung sofort.
+ * Unter Windows/Linux soll der echte Zeiger nicht festgehalten werden (Titelleiste, andere Fenster).
+ * Stattdessen merkt sich die Plattformschicht den Versatz zwischen echter und Spielposition: Stoesst die
+ * Spielposition am Rand des Bereichs an, wandert der Versatz mit.
+ * ------------------------------------------------------------------------- */
+static void mouse_raw_motion(int x, int y) {
+    /* Unveraenderte Position: Nachhall von SDL_WarpMouseInWindow oder Bewegung unter einem Spielpixel */
+    if (x == g_mouse_raw_x && y == g_mouse_raw_y) return;
+    g_mouse_raw_x = x;
+    g_mouse_raw_y = y;
+    g_mouse_raw_ev = 1;
+    g_mouse_moved_ev = 1;
+}
+
+/* Echten Zeiger auf eine Spielposition setzen, aber nur, wenn das Fenster aktiv ist und der Zeiger darin steht */
+static void mouse_warp(int x, int y) {
+    g_mouse_off_x = g_mouse_off_y = 0;
+    g_mouse_raw_ev = 0;
+    if (!g_window || g_replay_active || g_vp_w <= 0 || g_vp_h <= 0) return;
+    if (!SDL_PortMouseInWindow(g_window)) return;
+    SDL_WarpMouseInWindow(g_window,
+        g_vp_x + (x * g_vp_w + g_vp_w / 2) / g_width,
+        g_vp_y + (y * g_vp_h + g_vp_h / 2) / g_height);
+    g_mouse_raw_x = x;
+    g_mouse_raw_y = y;
+}
+
+static int mouse_apply_axis(int raw, int *off, int min_v, int max_v) {
+    int pos = raw + *off;
+    if (pos < min_v) pos = min_v;
+    if (pos > max_v) pos = max_v;
+    *off = pos - raw;
+    return pos;
+}
+
+/* Neue echte Position in die Spielposition umrechnen */
+static void mouse_apply_motion(void) {
+    /* Zulaessiger Versatz: Am Fensterrand muss auch der Rand des Mausbereichs erreichbar sein. Verletzt wird das
+     * nur, wenn der Bereich wieder groesser wird. Dann den echten Zeiger zur Spielposition holen. */
+    if (g_mouse_off_x > g_mouse_min_x || g_mouse_off_x < g_mouse_max_x - (g_width - 1) ||
+        g_mouse_off_y > g_mouse_min_y || g_mouse_off_y < g_mouse_max_y - (g_height - 1)) {
+        mouse_warp(g_mouse_x, g_mouse_y);
+    }
+    if (!g_mouse_raw_ev) return;
+    g_mouse_raw_ev = 0;
+    g_mouse_x = mouse_apply_axis(g_mouse_raw_x, &g_mouse_off_x, g_mouse_min_x, g_mouse_max_x);
+    g_mouse_y = mouse_apply_axis(g_mouse_raw_y, &g_mouse_off_y, g_mouse_min_y, g_mouse_max_y);
+}
+
 static void poll_sdl_events_internal(void) {
     SDL_Event ev;
     if (!g_initialized) return;
@@ -1974,9 +2037,7 @@ static void poll_sdl_events_internal(void) {
             if (mx >= g_width) mx = g_width - 1;
             if (my < 0) my = 0;
             if (my >= g_height) my = g_height - 1;
-            g_mouse_x = mx;
-            g_mouse_y = my;
-            g_mouse_moved_ev = 1;
+            mouse_raw_motion(mx, my);
             break;
         }
 
@@ -1998,8 +2059,7 @@ static void poll_sdl_events_internal(void) {
             if (mx >= g_width) mx = g_width - 1;
             if (my < 0) my = 0;
             if (my >= g_height) my = g_height - 1;
-            g_mouse_x = mx;
-            g_mouse_y = my;
+            mouse_raw_motion(mx, my);
 
             if (ev.type == SDL_MOUSEBUTTONDOWN) {
                 g_mouse_buttons |= bit;
@@ -2603,6 +2663,7 @@ void dsa_platform_get_palette_range(int first, int count, unsigned char *rgb6_tr
 
 void dsa_platform_get_mouse(int *x, int *y, int *buttons) {
     dsa_platform_pump_and_present_if_due();
+    mouse_apply_motion();
     if (x) *x = g_mouse_x;
     if (y) *y = g_mouse_y;
     if (buttons) *buttons = g_mouse_buttons;
@@ -2658,6 +2719,7 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
         }
     }
 
+    mouse_apply_motion();
     if (g_mouse_x < g_mouse_min_x) g_mouse_x = g_mouse_min_x;
     if (g_mouse_x > g_mouse_max_x) g_mouse_x = g_mouse_max_x;
     if (g_mouse_y < g_mouse_min_y) g_mouse_y = g_mouse_min_y;
@@ -2690,19 +2752,21 @@ void dsa_platform_set_mouse_pos(int x, int y) {
     g_mouse_x = x;
     g_mouse_y = y;
     g_mouse_moved_ev = 0;
-    if (g_window) {
-        SDL_WarpMouseInWindow(g_window, x, y);
-    }
+    mouse_warp(x, y);
 }
 
 void dsa_platform_set_mouse_range_x(int min_x, int max_x) {
     g_mouse_min_x = (min_x < max_x) ? min_x : max_x;
     g_mouse_max_x = (min_x < max_x) ? max_x : min_x;
+    if (g_mouse_min_x < 0) g_mouse_min_x = 0;
+    if (g_mouse_max_x > g_width - 1) g_mouse_max_x = g_width - 1;
 }
 
 void dsa_platform_set_mouse_range_y(int min_y, int max_y) {
     g_mouse_min_y = (min_y < max_y) ? min_y : max_y;
     g_mouse_max_y = (min_y < max_y) ? max_y : min_y;
+    if (g_mouse_min_y < 0) g_mouse_min_y = 0;
+    if (g_mouse_max_y > g_height - 1) g_mouse_max_y = g_height - 1;
 }
 
 unsigned short dsa_platform_key_ready(void) {

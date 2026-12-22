@@ -200,6 +200,7 @@ void              SDL_UnlockAudioDevice(SDL_AudioDeviceID dev);
 
 /* Zusatz-Abfrage: Nutzt die Laufzeit eine externe SDL2.dll (1) oder den eingebauten Win32-Provider (0)? */
 int           SDL_PortUsingExternalDLL(void);
+int           SDL_PortMouseInWindow(SDL_Window *window);
 
 #ifdef __cplusplus
 }
