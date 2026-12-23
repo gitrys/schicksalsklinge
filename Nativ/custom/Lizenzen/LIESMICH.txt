@@ -1,6 +1,6 @@
 Was in den Custom-EXEs der Schicksalsklinge steckt
 
-Spiel (Port von MiauKuh, mit unseren Extras, Mods und Lua)   GPL 3         Quelltext: github.com/gitrys/schicksalsklinge, Branch custom
+Spiel (Port von MiauKuh, mit Extras, Mods und Lua)           GPL 3         Quelltext: github.com/gitrys/schicksalsklinge, Branch custom
 Munt / mt32emu, Commit f5b968c (Roland MT-32)                LGPL 2.1+     Quelltext: github.com/munt/munt
 FluidSynth 2.6.4 (SoundFont)                                 LGPL 2.1+     Quelltext: github.com/FluidSynth/fluidsynth
   darin gcem                                                 Apache 2.0    Quelltext: github.com/kthohr/gcem

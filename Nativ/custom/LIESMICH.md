@@ -1,6 +1,6 @@
 # Custom-Fassung der Schicksalsklinge
 
-Der Branch `custom` ist MiauKuhs unveränderter Stand (`main`) plus unsere Extras, Mods, Klänge und Lua, ein Commit je Teil.
+Der Branch `custom` ist MiauKuhs unveränderter Stand (`main`) plus Extras, Mods, Klänge und Lua, ein Commit je Teil.
 
 | Hier | Inhalt |
 |---|---|
