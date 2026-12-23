@@ -2126,15 +2126,11 @@ static void poll_sdl_events_internal(void) {
                     break;
                 } else if (dos_sc == 0x57) { /* F11: Lautstaerke leiser */
                     int mv = dsa_platform_get_music_volume() - 12;
-                    int sv = dsa_platform_get_sfx_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
-                    dsa_platform_set_sfx_volume(sv < 0 ? 0 : sv);
                     break;
                 } else if (dos_sc == 0x58) { /* F12: Lautstaerke lauter */
                     int mv = dsa_platform_get_music_volume() + 12;
-                    int sv = dsa_platform_get_sfx_volume() + 12;
                     dsa_platform_set_music_volume(mv > 127 ? 127 : mv);
-                    dsa_platform_set_sfx_volume(sv > 127 ? 127 : sv);
                     break;
                 }
             }
@@ -2695,14 +2691,10 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
             } else if (ev.type == 'K') {
                 if (ev.key == 0x5700) {
                     int mv = dsa_platform_get_music_volume() - 12;
-                    int sv = dsa_platform_get_sfx_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
-                    dsa_platform_set_sfx_volume(sv < 0 ? 0 : sv);
                 } else if (ev.key == 0x5800) {
                     int mv = dsa_platform_get_music_volume() + 12;
-                    int sv = dsa_platform_get_sfx_volume() + 12;
                     dsa_platform_set_music_volume(mv > 127 ? 127 : mv);
-                    dsa_platform_set_sfx_volume(sv > 127 ? 127 : sv);
                 } else if (ev.key != 0x4300) {
                     keyq_push(ev.key);
                 }
@@ -3621,12 +3613,25 @@ static void gm_start_clock() {
 }
 #endif
 
+/* Das Spiel stellt die Effekte vor jedem Geraeusch fest auf 90, F11/F12 wirkten deshalb nur auf die Musik.
+ * Hier folgen sie ihr im selben Verhaeltnis. Bei der Startlautstaerke 100 bleibt alles wie bisher.
+ * Jede Klangquelle setzt g_music_volume anders um: CD linear, Synth/GM quadratisch (SoundFont nachgemessen),
+ * MT-32 rund 48 dB je Zehnerpotenz (Tabelle in Munt), AdLib je nach Stueck 0,23 bis 0,31 dB je Schritt (nachgemessen). */
+static float sfx_folgt_musik(void) {
+    float v = (float)g_music_volume / 100.0f;
+    if (v <= 0.0f) return 0.0f;
+    if (g_music_mode == DSA_MUSIC_MODE_GM) return powf(v, klang_ist_mt32() ? 2.4f : 2.0f);
+    if (g_music_mode == DSA_MUSIC_MODE_OPL) return powf(10.0f, (float)(g_music_volume - 100) * 0.27f / 20.0f);
+    return v;
+}
+
 static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     (void)userdata;
     int16_t *out = (int16_t *)stream;
     int frames = len / 4;
     const float samples_per_tick = (float)DSA_AUDIO_FREQ / 120.0f; /* 367.5 Samples pro 120-Hz-XMIDI-Tick */
-    float sfx_gain = (float)g_sfx_volume / 127.0f * (float)g_sfx_extra_prozent / 100.0f;
+    float sfx_gain = (float)g_sfx_volume / 127.0f * (float)g_sfx_extra_prozent / 100.0f * sfx_folgt_musik();
+    if (sfx_gain > 1.0f) sfx_gain = 1.0f;
 
     int f = 0;
     while (f < frames) {

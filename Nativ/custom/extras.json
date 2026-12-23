@@ -55,7 +55,7 @@
       "spiel": "schicksalsklinge",
       "art": "auswahl",
       "name": "Lautstärke der Soundeffekte",
-      "beschreibung": "Macht nur die Geräusche leiser, die Musik bleibt gleich laut.",
+      "beschreibung": "Wie laut die Geräusche im Verhältnis zur Musik sind. Ändert man die Lautstärke im Spiel mit F11 und F12, bleibt das Verhältnis gleich.",
       "schalter": "DSA_EXTRA_EFFEKTE_LAUTSTAERKE",
       "werte": [
         { "wert": "100", "name": "100 %" },
