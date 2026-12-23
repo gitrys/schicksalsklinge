@@ -2228,6 +2228,7 @@ static void read_gui_input(int movement)
 	dsa_trace_enter(54, "seg002:read_gui_input");
 	signed int action_id;
 	signed int tw_bak;
+	const int heldenbilder_neu = g_heroswap_allowed && dsa_platform_extra_aktiv("DSA_EXTRA_HELDENBILDER");
 
 	g_keystroke_ascii_code = g_action_id = action_id = ACTION_ID_NONE;
 
@@ -2265,6 +2266,15 @@ static void read_gui_input(int movement)
 			cleanup_game();
 
 			exit(0);
+		}
+	}
+
+	if (heldenbilder_neu && g_mouse_rightclick_event && !g_mouse1_event2 && !action_id && g_action_table_primary) {
+		const signed int held = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_primary) - ACTION_ID_HERO_1;
+
+		if ((held >= 0) && (held < 6) && (get_hero(held)->typus != HERO_TYPE_NONE) && (get_hero(held)->group_id == gs_active_group_id)) {
+			GRP_move_hero(held);
+			g_mouse_rightclick_event = g_mouse1_event2 = 0;
 		}
 	}
 
@@ -2308,7 +2318,9 @@ static void read_gui_input(int movement)
 			g_timers_disabled--;
 		}
 	} else {
-		play_voc(ARCHIVE_FILE_FX1_VOC);
+		if (!dsa_platform_extra_aktiv("DSA_EXTRA_KLICKTON_AUS")) {
+			play_voc(ARCHIVE_FILE_FX1_VOC);
+		}
 		g_mouse1_event2 = 0;
 		action_id = ACTION_ID_NONE;
 
@@ -2320,7 +2332,10 @@ static void read_gui_input(int movement)
 			action_id = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_primary);
 		}
 
-		if (g_have_mouse == 2) {
+		/* Die Wartezeit dient nur dem Doppelklick, und den wertet das Spiel nur auf Heldenbildern aus.
+		 * Mit dem Extra "Nach Klick nicht warten" entfaellt sie ueberall sonst, mit "Heldenbilder" nur dort. */
+		if (g_have_mouse == 2 && !(((action_id >= ACTION_ID_HERO_1) && (action_id <= ACTION_ID_HERO_NPC + 1)) ?
+			heldenbilder_neu : dsa_platform_extra_aktiv("DSA_EXTRA_KLICK_SOFORT"))) {
 
 			signed int i;
 
@@ -2337,7 +2352,7 @@ static void read_gui_input(int movement)
 		if ((action_id >= ACTION_ID_HERO_1) && (action_id <= ACTION_ID_HERO_NPC + 1)) { /* Original-Bug? Should this be '<= ACTION_ID_HERO_NPC'? */
 			/* ja, die Grenze ist um eins zu gross. Harmlos: keine Maustabelle liefert 0xf8. */
 
-			if (g_mouse1_doubleclick) {
+			if (g_mouse1_doubleclick || heldenbilder_neu) {
 
 				/* open character screen by double click on hero picture */
 				if ((get_hero(action_id - ACTION_ID_HERO_1)->typus != HERO_TYPE_NONE) && (get_hero(action_id - ACTION_ID_HERO_1)->group_id == gs_active_group_id))
@@ -2475,7 +2490,9 @@ void handle_input(void)
 			g_game_paused_flag = action_id = g_keystroke_ascii_code = 0;
 		}
 	} else {
-		play_voc(ARCHIVE_FILE_FX1_VOC);
+		if (!dsa_platform_extra_aktiv("DSA_EXTRA_KLICKTON_AUS")) {
+			play_voc(ARCHIVE_FILE_FX1_VOC);
+		}
 		g_mouse1_event2 = 0;
 		action_id = ACTION_ID_NONE;
 
@@ -2487,7 +2504,8 @@ void handle_input(void)
 			action_id = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_primary);
 		}
 
-		if (g_have_mouse == 2) {
+		/* Hier wertet niemand einen Doppelklick aus, das Extra laesst die Wartezeit ganz weg. */
+		if (g_have_mouse == 2 && !dsa_platform_extra_aktiv("DSA_EXTRA_KLICK_SOFORT")) {
 
 			signed int i;
 

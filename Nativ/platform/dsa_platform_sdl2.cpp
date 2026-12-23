@@ -2863,6 +2863,7 @@ static int          g_voc_active  = 0;
 
 static int          g_music_volume = 100; /* 0..127 */
 static int          g_sfx_volume   = 105; /* 0..127 */
+static int          g_sfx_extra_prozent = 100; /* DSA_EXTRA_EFFEKTE_LAUTSTAERKE */
 
 static uint32_t     g_stat_mixed_frames = 0;
 static uint32_t     g_stat_music_notes  = 0;
@@ -3461,7 +3462,7 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     int16_t *out = (int16_t *)stream;
     int frames = len / 4;
     const float samples_per_tick = (float)DSA_AUDIO_FREQ / 120.0f; /* 367.5 Samples pro 120-Hz-XMIDI-Tick */
-    float sfx_gain = (float)g_sfx_volume / 127.0f;
+    float sfx_gain = (float)g_sfx_volume / 127.0f * (float)g_sfx_extra_prozent / 100.0f;
 
     int f = 0;
     while (f < frames) {
@@ -3731,6 +3732,12 @@ static void dsa_audio_init(void) {
         g_music_volume = (v * 127) / 100;
         g_sfx_volume   = (v * 127) / 100;
     }
+    /* Extra "Lautstaerke der Soundeffekte" aus dem Starter: Prozent der normalen Lautstaerke */
+    const char *env_sfx = getenv("DSA_EXTRA_EFFEKTE_LAUTSTAERKE");
+    if (env_sfx && env_sfx[0]) {
+        int v = atoi(env_sfx);
+        if (v >= 1 && v <= 100) g_sfx_extra_prozent = v;
+    }
 
     cdimage::init(getenv("DSA_CUE"));
     const char *trace = getenv("DSA_MIDI_LOG");
@@ -3924,6 +3931,11 @@ void dsa_platform_set_music_volume(int vol_0_127) {
 
 int dsa_platform_get_music_volume(void) {
     return g_music_volume;
+}
+
+int dsa_platform_extra_aktiv(const char *schalter) {
+    const char *wert = getenv(schalter);
+    return (wert && wert[0] == '1') ? 1 : 0;
 }
 
 int dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len) {

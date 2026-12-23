@@ -90,6 +90,15 @@ Die Spieldateien bleiben im Spielordner. Die CUE-Datei verweist auf eine oder me
 
 Beim Direktstart setzt `DSA_CUE` den Pfad zur CUE-Datei. Die Umgebungsvariable `DSA_MUSIC=cd|gm|opl|off` wählt den Musikmodus. Der Haken **WSAD zum Bewegen** aktiviert zusätzlich zu den Pfeilen W/S für vor und zurück und A/D zum Drehen in Stadt und Dungeon. Dafür gibt es auch `DSA_WSAD=1|0`.
 
+### Extras
+
+Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schalter nichts ändern. Der Starter setzt sie über **Extras …** beim Zahnrad, beim Direktstart geht es mit Umgebungsvariablen:
+
+- `DSA_EXTRA_KLICK_SOFORT=1`: Nach einem Linksklick wartet das Spiel nicht mehr auf einen möglichen Doppelklick. Auf Heldenbildern wartet es weiterhin, dort öffnet der Doppelklick den Charakterbogen.
+- `DSA_EXTRA_KLICKTON_AUS=1`: Der Klickton bleibt stumm, alle anderen Geräusche nicht.
+- `DSA_EXTRA_HELDENBILDER=1`: Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.
+- `DSA_EXTRA_EFFEKTE_LAUTSTAERKE=1..100`: Lautstärke der Soundeffekte in Prozent, die Musik bleibt gleich laut.
+
 ### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |

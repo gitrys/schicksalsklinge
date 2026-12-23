@@ -2763,8 +2763,10 @@ static void handle_input(void)
 			if ((l_key_ext == 0) && (g_default_action))
 				l_key_ext = get_mouse_action(g_mouse_posx, g_mouse_posy, g_default_action);
 
-			for (i = 0; i < 15; i++)
-				wait_for_vsync();
+			/* Extra "Nach Klick nicht warten" aus dem Starter */
+			if (!dsa_platform_extra_aktiv("DSA_EXTRA_KLICK_SOFORT"))
+				for (i = 0; i < 15; i++)
+					wait_for_vsync();
 
 			g_mouse_leftclick_event = 0;
 		}

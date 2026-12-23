@@ -1775,6 +1775,93 @@ static void read_gui_input(int movement)
 
 		/* J is mapped to Y */""", "seg002.c:wsad",
     )
+    # Extras aus dem Starter (DSA_EXTRA_*): ohne gesetzten Schalter bleibt alles beim Original.
+    klick_alt = "\t\tplay_voc(ARCHIVE_FILE_FX1_VOC);\n"
+    if s2_txt.count(klick_alt) != 2:
+        raise RuntimeError("[seg002.c:extra_klickton] Klickton nicht genau zweimal gefunden")
+    s2_txt = s2_txt.replace(
+        klick_alt,
+        """		if (!dsa_platform_extra_aktiv("DSA_EXTRA_KLICKTON_AUS")) {
+			play_voc(ARCHIVE_FILE_FX1_VOC);
+		}
+""",
+    )
+    s2_txt = replace_once(
+        s2_txt,
+        """		if (g_have_mouse == 2) {
+
+			signed int i;
+
+			for (i = 0; i < 15; i++) {""",
+        """		/* Die Wartezeit dient nur dem Doppelklick, und den wertet das Spiel nur auf Heldenbildern aus.
+		 * Mit dem Extra "Nach Klick nicht warten" entfaellt sie ueberall sonst, mit "Heldenbilder" nur dort. */
+		if (g_have_mouse == 2 && !(((action_id >= ACTION_ID_HERO_1) && (action_id <= ACTION_ID_HERO_NPC + 1)) ?
+			heldenbilder_neu : dsa_platform_extra_aktiv("DSA_EXTRA_KLICK_SOFORT"))) {
+
+			signed int i;
+
+			for (i = 0; i < 15; i++) {""",
+        "seg002.c:extra_klick_sofort_gui",
+    )
+    # Extra "Heldenbilder": Linksklick oeffnet den Charakterbogen, Rechtsklick verschiebt den Helden.
+    # Wo das Spiel das Verschieben sperrt (Haendler), waehlt der Linksklick wie bisher den Helden aus.
+    s2_txt = replace_once(
+        s2_txt,
+        """static void read_gui_input(int movement)
+{
+	signed int action_id;
+	signed int tw_bak;
+""",
+        """static void read_gui_input(int movement)
+{
+	signed int action_id;
+	signed int tw_bak;
+	const int heldenbilder_neu = g_heroswap_allowed && dsa_platform_extra_aktiv("DSA_EXTRA_HELDENBILDER");
+""",
+        "seg002.c:extra_heldenbilder",
+    )
+    s2_txt = replace_once(
+        s2_txt,
+        """	if (g_mouse1_event2 == 0) {
+
+		g_always_zero3 = 0;
+""",
+        """	if (heldenbilder_neu && g_mouse_rightclick_event && !g_mouse1_event2 && !action_id && g_action_table_primary) {
+		const signed int held = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_primary) - ACTION_ID_HERO_1;
+
+		if ((held >= 0) && (held < 6) && (get_hero(held)->typus != HERO_TYPE_NONE) && (get_hero(held)->group_id == gs_active_group_id)) {
+			GRP_move_hero(held);
+			g_mouse_rightclick_event = g_mouse1_event2 = 0;
+		}
+	}
+
+	if (g_mouse1_event2 == 0) {
+
+		g_always_zero3 = 0;
+""",
+        "seg002.c:extra_heldenbilder_rechts",
+    )
+    s2_txt = replace_once(
+        s2_txt,
+        "\t\t\tif (g_mouse1_doubleclick) {\n",
+        "\t\t\tif (g_mouse1_doubleclick || heldenbilder_neu) {\n",
+        "seg002.c:extra_heldenbilder_links",
+    )
+    s2_txt = replace_once(
+        s2_txt,
+        """		if (g_have_mouse == 2) {
+
+			signed int i;
+
+			for (i = 0; i < 25; i++) {""",
+        """		/* Hier wertet niemand einen Doppelklick aus, das Extra laesst die Wartezeit ganz weg. */
+		if (g_have_mouse == 2 && !dsa_platform_extra_aktiv("DSA_EXTRA_KLICK_SOFORT")) {
+
+			signed int i;
+
+			for (i = 0; i < 25; i++) {""",
+        "seg002.c:extra_klick_sofort",
+    )
     s2_p.write_text(s2_txt, encoding="latin-1")
 
     # seg003.c: bounds check in move()
