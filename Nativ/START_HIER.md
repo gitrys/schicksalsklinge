@@ -100,6 +100,7 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_MEHR_SPIELSTAENDE=1`: 50 statt 5 Plätze zum Laden und Speichern, auf fünf Seiten. Die ersten fünf sind die gewohnten (`GAMES.NAM`), die übrigen liegen im Ordner `Weitere_Spielstaende` neben den Spielständen. Am Spielende, beim Spielstand für die Fortsetzung, stehen nur die ersten fünf zur Wahl.
 - `DSA_EXTRA_EFFEKTE_LAUTSTAERKE=1..100`: Lautstärke der Soundeffekte in Prozent, die Musik bleibt gleich laut.
 - `DSA_EXTRA_SPEICHERN_OHNE_AP=1`: Speichern kostet auch außerhalb von Tempeln keine Abenteuerpunkte, der Hinweis im Speicherfenster entfällt. Das ist eine Regeländerung. `APFREI.AN` wirkt weiterhin, aber nicht in der Fassung ohne Fixes.
+- `DSA_EXTRA_MINIMAP=1`: Zeichnet die Karte von Stadt und Dungeon in einem eigenen Fenster mit (nur Windows). F9 blendet es aus und wieder ein. Lage und Größe stehen in `minimap.ini` neben der EXE.
 
 ### Musikschalter
 | Schalter | Modus | Beschreibung |

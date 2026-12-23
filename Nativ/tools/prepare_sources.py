@@ -595,7 +595,7 @@ static inline uint32_t readds(uint8_t *p)
     s2_txt = replace_once(
         s2_txt,
         '#include "seg120.h"\n#include "seg121.h"',
-        '#include "seg120.h"\n#include "seg121.h"\n\n#if !defined(__BORLANDC__)\n#if defined(_WIN32)\n#include <direct.h>\n#include <io.h>\n#define MKDIR_PORT_S2(p) _mkdir(p)\n#else\n#include <ctype.h>\n#include <sys/stat.h>\n#define MKDIR_PORT_S2(p) mkdir(p, 0755)\n#endif\n#include "dsa_platform.h"\n#include "vgalib.h"\nstatic int g_skip_copy_protection = \n#if defined(SKIP_COPY_PROTECTION)\n    SKIP_COPY_PROTECTION;\n#else\n    1;\n#endif\n#endif',
+        '#include "seg120.h"\n#include "seg121.h"\n\n#if !defined(__BORLANDC__)\n#if defined(_WIN32)\n#include <direct.h>\n#include <io.h>\n#define MKDIR_PORT_S2(p) _mkdir(p)\n#else\n#include <ctype.h>\n#include <sys/stat.h>\n#define MKDIR_PORT_S2(p) mkdir(p, 0755)\n#endif\n#include "dsa_platform.h"\n#include "vgalib.h"\nvoid minimap_zeichnen(uint32_t *bild, const int maus_x, const int maus_y); /* seg074_minimap.c */\nstatic int g_skip_copy_protection = \n#if defined(SKIP_COPY_PROTECTION)\n    SKIP_COPY_PROTECTION;\n#else\n    1;\n#endif\n#endif',
         "seg002.c:includes",
     )
     s2_txt = replace_once(
@@ -1524,6 +1524,7 @@ int main(int argc, char** argv)
 	{
 		int explicit_gamedir = (getenv("DSA_GAME_DIR") != NULL || getenv("DSA_GAMEDIR") != NULL) ? 1 : 0;
 		dsa_platform_register_crash_state_cb(schick_format_crash_state);
+		dsa_platform_register_minimap_cb(minimap_zeichnen);
 		const char *env_cp = getenv("DSA_COPY_PROTECTION");
 		if (env_cp && env_cp[0]) {
 			g_skip_copy_protection = (env_cp[0] == '0') ? 1 : 0;
@@ -5576,6 +5577,8 @@ def main() -> int:
     strip_original_data_tables()
 
     if SRC_DIR != FINAL_SRC_DIR:
+        # Eigene Datei des Ports ohne Gegenstueck in Quelle/, bleibt unveraendert
+        shutil.copy2(FINAL_SRC_DIR / "seg074_minimap.c", SRC_DIR / "seg074_minimap.c")
         FINAL_SRC_DIR.mkdir(parents=True, exist_ok=True)
         (FINAL_SRC_DIR / "AIL").mkdir(parents=True, exist_ok=True)
         rel_src_dir = PORT_DIR / "release" / "src"

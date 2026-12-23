@@ -95,6 +95,13 @@ int  dsa_platform_get_music_volume(void);
 
 /* Extras aus dem Starter: 1, wenn die Umgebungsvariable (DSA_EXTRA_...) auf "1" steht, sonst 0 */
 int  dsa_platform_extra_aktiv(const char *schalter);
+
+/* Minimap im eigenen Fenster (dsa_minimap.h): cb malt das ganze Bild, Maus in Bildpunkten oder -1 */
+#define DSA_MINIMAP_B 288
+#define DSA_MINIMAP_H 192
+typedef void (*dsa_minimap_cb)(uint32_t *bild, const int maus_x, const int maus_y);
+void dsa_platform_register_minimap_cb(dsa_minimap_cb cb);
+
 int  dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len);
 void dsa_platform_stop_voc(void);
 int  dsa_platform_is_voc_playing(void);
