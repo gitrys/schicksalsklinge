@@ -19,7 +19,7 @@ mod.json:
     "passt_nicht_zu": ["noch_eine"]
   }
 "braucht" und "passt_nicht_zu" können wegfallen. Mit "schalter" kann eine Mod Code einschalten,
-der schon im Spiel steckt, siehe sofort_klicken.
+der schon im Spiel steckt, zum Beispiel "schalter": { "DSA_EXTRA_KLICK_SOFORT": "1" }.
 
 Regeln:
 - Ändern zwei Mods dasselbe, gewinnt die obere in der Liste.
