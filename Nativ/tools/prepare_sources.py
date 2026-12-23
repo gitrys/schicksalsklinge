@@ -2508,6 +2508,33 @@ static inline uint16_t schick_rotl16(const uint16_t op, const uint8_t count)
         "seg026.c:load_ltx_64bit",
     )
 
+    # Mods: nach jedem split_textbuffer() verbessern sie einzelne Stellen (platform/dsa_mods.h)
+    s26_txt = replace_once(
+        s26_txt,
+        """/* laedt FONT6, TEXT.LTX, ITEMNAME und MONNAMES und baut die Zeigerlisten */""",
+        """#if !defined(__BORLANDC__)
+#include "dsa_platform.h"
+#endif
+
+/* laedt FONT6, TEXT.LTX, ITEMNAME und MONNAMES und baut die Zeigerlisten */""",
+        "seg026.c:mod_texte_include",
+    )
+    for datei, liste, puffer, laenge in (
+        ("ARCHIVE_FILE_TEXT_LTX", "(char**)g_text_ltx_index", "g_text_ltx_buffer", "len"),
+        ("ARCHIVE_FILE_ITEMNAME", "(char**)g_itemsname", "g_buffer5_ptr", "len"),
+        ("ARCHIVE_FILE_MONNAMES", "(char**)g_monnames_index", "g_monnames_buffer", "len"),
+        ("index", "(char**)g_tx_index", "g_buffer7_ptr", "archive_file_len"),
+        ("index", "(char**)g_tx2_index", "(char*)g_buffer8_ptr", "len"),
+        ("index", "(char**)g_buffer9_ptr3", "(char*)(g_buffer9_ptr3 + 250 * sizeof(char*))", "len"),
+    ):
+        aufruf = f"\tsplit_textbuffer({liste}, {puffer}, {laenge});"
+        s26_txt = replace_once(
+            s26_txt,
+            aufruf,
+            f"{aufruf}\n#if !defined(__BORLANDC__)\n\tdsa_platform_mod_texte(g_fnames_v302de[{datei}], {liste}, {puffer}, {laenge});\n#endif",
+            f"seg026.c:mod_texte {liste}",
+        )
+
     native_saveload_code = """#if !defined(__BORLANDC__)
 /* ---- Spielstaende nativ (Windows & Linux) ----
  * Setzt den 5952-Byte-Block ds:0x2d34..0x4474 ueber datseg_status.h zusammen,
@@ -3595,6 +3622,27 @@ void dsa_web_reload_savegame_names(void)
 	int16_t partners = 0;""",
         "seg028.c:load_tlk_partners",
     )
+    s28_txt = replace_once(
+        s28_txt,
+        """/* laedt eine TLK-Datei fuer do_talk(): Texte nach g_buffer8_ptr / get_tx2() */""",
+        """#if !defined(__BORLANDC__)
+#include "dsa_platform.h"
+#endif
+
+/* laedt eine TLK-Datei fuer do_talk(): Texte nach g_buffer8_ptr / get_tx2() */""",
+        "seg028.c:mod_texte_include",
+    )
+    for liste, puffer in (
+        ("(char**)g_tx2_index", "(char*)g_buffer8_ptr"),
+        ("(char**)g_tx_index", "g_buffer7_ptr"),
+    ):
+        aufruf = f"\tsplit_textbuffer({liste}, {puffer}, text_len);"
+        s28_txt = replace_once(
+            s28_txt,
+            aufruf,
+            f"{aufruf}\n#if !defined(__BORLANDC__)\n\tdsa_platform_mod_texte(g_fnames_v302de[index], {liste}, {puffer}, text_len);\n#endif",
+            f"seg028.c:mod_texte {liste}",
+        )
     s28_p.write_text(s28_txt, encoding="latin-1")
 
     # seg029.c: bounds check in draw_status_line when !FIX_0043
@@ -5293,6 +5341,12 @@ int main_ngen_unused(int argc, char** argv)
     )
 
     txt = txt.replace("#if defined(__EMSCRIPTEN__)", "#if 0")
+    txt = replace_once(
+        txt,
+        "\t\tsplit_textbuffer(g_texts, g_buffer_text, len);\n",
+        "\t\tsplit_textbuffer(g_texts, g_buffer_text, len);\n\t\tdsa_platform_mod_texte(\"GENTEXT\", g_texts, g_buffer_text, len);\n",
+        "ngen:mod_texte",
+    )
     txt = replace_once(
         txt,
         "\tdo_gen(&g_hero, l_level);\n\texit_music();",

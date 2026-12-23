@@ -623,6 +623,10 @@ void load_splashes(void)
 	process_nvf_extraction(&nvf);
 }
 
+#if !defined(__BORLANDC__)
+#include "dsa_platform.h"
+#endif
+
 /* laedt eine TLK-Datei fuer do_talk(): Texte nach g_buffer8_ptr / get_tx2() */
 void load_informer_tlk(const signed int index)
 {
@@ -655,6 +659,9 @@ void load_informer_tlk(const signed int index)
 	close(handle);
 
 	split_textbuffer((char**)g_tx2_index, (char*)g_buffer8_ptr, text_len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[index], (char**)g_tx2_index, (char*)g_buffer8_ptr, text_len);
+#endif
 
 #if defined(__BORLANDC__)
 	/* adjust the pointers to the layouts */
@@ -696,6 +703,9 @@ void load_tlk(const signed int index)
 	close(handle);
 
 	split_textbuffer((char**)g_tx_index, g_buffer7_ptr, text_len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[index], (char**)g_tx_index, g_buffer7_ptr, text_len);
+#endif
 
 #if defined(__BORLANDC__)
 	/* adjust the pointers to the layouts */

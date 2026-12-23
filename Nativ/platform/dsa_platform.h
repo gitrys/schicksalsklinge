@@ -104,6 +104,8 @@ void dsa_platform_register_minimap_cb(dsa_minimap_cb cb);
 
 /* Mods (dsa_mods.h): liefert ein neues Handle, wenn eine aktive Mod die Datei aus SCHICK.DAT aendert, sonst -1 */
 int  dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge);
+/* nach split_textbuffer(): Mods verbessern einzelne Stellen, die Zeiger zeigen danach auf eigene Kopien */
+void dsa_platform_mod_texte(const char *dateiname, char **texte, const char *puffer, uint32_t laenge);
 /* Lua-Skripte (src/seg_lua.c): 1 und id/Pfad der nr-ten aktiven Mod mit skript.lua, sonst 0 */
 int  dsa_platform_mod_skript(int nr, const char **id, const char **pfad);
 void dsa_platform_mod_melde(const char *zeile); /* Zeile fuer mods/protokoll.txt */

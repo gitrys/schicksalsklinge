@@ -467,6 +467,10 @@ uint32_t *g_saved_files_buf;		// ds:0xe2d2
 time_t g_last_save_time;			// ds:0xe2d6
 char g_savegame_names[5][9];			// ds:0xe2da
 
+#if !defined(__BORLANDC__)
+#include "dsa_platform.h"
+#endif
+
 /* laedt FONT6, TEXT.LTX, ITEMNAME und MONNAMES und baut die Zeigerlisten */
 void init_text(void)
 {
@@ -483,18 +487,27 @@ void init_text(void)
 	close(handle);
 
 	split_textbuffer((char**)g_text_ltx_index, g_text_ltx_buffer, len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[ARCHIVE_FILE_TEXT_LTX], (char**)g_text_ltx_index, g_text_ltx_buffer, len);
+#endif
 
 	handle = load_archive_file(ARCHIVE_FILE_ITEMNAME);
 	len = (int16_t)read_archive_file(handle, (uint8_t*)g_buffer5_ptr, 5000);
 	close(handle);
 
 	split_textbuffer((char**)g_itemsname, g_buffer5_ptr, len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[ARCHIVE_FILE_ITEMNAME], (char**)g_itemsname, g_buffer5_ptr, len);
+#endif
 
 	handle = load_archive_file(ARCHIVE_FILE_MONNAMES);
 	len = (int16_t)read_archive_file(handle, (uint8_t*)g_monnames_buffer, 5000);
 	close(handle);
 
 	split_textbuffer((char**)g_monnames_index, g_monnames_buffer, len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[ARCHIVE_FILE_MONNAMES], (char**)g_monnames_index, g_monnames_buffer, len);
+#endif
 }
 
 /* laedt eine Textdatei in g_buffer7_ptr, Zeiger nach g_tx_index (get_tx()) */
@@ -514,6 +527,9 @@ void load_tx(const signed int index)
 	close(archive_file_handle);
 
 	split_textbuffer((char**)g_tx_index, g_buffer7_ptr, archive_file_len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[index], (char**)g_tx_index, g_buffer7_ptr, archive_file_len);
+#endif
 
 	g_tx_file_index = index;
 }
@@ -534,6 +550,9 @@ void load_tx2(const signed int index)
 	close(handle);
 
 	split_textbuffer((char**)g_tx2_index, (char*)g_buffer8_ptr, len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[index], (char**)g_tx2_index, (char*)g_buffer8_ptr, len);
+#endif
 }
 
 /* REMARK: 1000 byte for pointer, means 250 strings on 16/32-bit machines and 125 strings on 64-bit machines.
@@ -558,6 +577,9 @@ void load_ltx(const signed int index)
 	close(handle);
 
 	split_textbuffer((char**)g_buffer9_ptr3, (char*)(g_buffer9_ptr3 + 250 * sizeof(char*)), len);
+#if !defined(__BORLANDC__)
+	dsa_platform_mod_texte(g_fnames_v302de[index], (char**)g_buffer9_ptr3, (char*)(g_buffer9_ptr3 + 250 * sizeof(char*)), len);
+#endif
 #endif
 }
 

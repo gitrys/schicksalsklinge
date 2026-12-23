@@ -4,7 +4,8 @@
  * Eine Mod ist ein Ordner:
  *   mods/<id>/mod.json             Name, Beschreibung, Abhaengigkeiten (liest nur der Starter)
  *   mods/<id>/dateien/COMPASS      ersetzt die gleichnamige Datei aus SCHICK.DAT
- *   mods/<id>/texte/TEXT.LTX.txt   ersetzt einzelne Texte, je Zeile "Nummer = neuer Text" (UTF-8)
+ *   mods/<id>/texte/TEXT.LTX.txt   ersetzt einzelne Texte, je Zeile "Nummer = neuer Text" (UTF-8),
+ *                                  oder verbessert Stellen darin: "Nummer: falsch => richtig"
  *   mods/<id>/skript.lua           Lua-Skript, laeuft in den Stufen Wichtig und Alle (src/seg_lua.c)
  *
  * DSA_MODS=<id>;<id>  aktive Mods in Ladereihenfolge, bei Ueberschneidungen gewinnt die spaetere.
@@ -41,6 +42,7 @@ struct Mod {
     std::string id;
     std::map<std::string, std::string> dateien;                /* NAME -> Pfad */
     std::map<std::string, std::map<int, std::string> > texte;  /* NAME -> Nummer -> Text (Zeichensatz des Spiels) */
+    std::map<std::string, std::map<int, std::vector<std::pair<std::string, std::string> > > > stellen;  /* ... -> falsch, richtig */
     std::string skript;                                        /* Pfad von skript.lua oder leer */
 };
 
@@ -141,6 +143,18 @@ static void lies_texte(Mod &mod, const std::string &name, const std::string &pfa
         const bool hat_nr = rest != zeile.c_str();
         while (*rest == ' ') ++rest;
         std::string text;
+        if (hat_nr && nr >= 0 && rest[0] == ':' && rest[1] == ' ') {
+            const std::string beide = rest + 2;
+            const size_t pfeil = beide.find(" => ");
+            std::string falsch, richtig;
+            if (pfeil == std::string::npos || pfeil == 0 || !wandle_text(beide.substr(0, pfeil), falsch) ||
+                !wandle_text(beide.substr(pfeil + 4), richtig)) {
+                melde("ABGELEHNT  %s: Zeile in %s nicht lesbar: %.60s", mod.id.c_str(), name.c_str(), zeile.c_str());
+            } else {
+                mod.stellen[name][(int)nr].push_back(std::make_pair(falsch, richtig));
+            }
+            continue;
+        }
         if (!hat_nr || nr < 0 || *rest != '=' || !wandle_text(rest + (rest[1] == ' ' ? 2 : 1), text)) {
             melde("ABGELEHNT  %s: Zeile in %s nicht lesbar: %.60s", mod.id.c_str(), name.c_str(), zeile.c_str());
             continue;
@@ -191,7 +205,9 @@ static std::string platzhalter(const std::string &s) {
         if (s[i] != '%') continue;
         size_t e = i + 1;
         while (e < s.size() && strchr("0123456789.+-# l", s[e])) ++e;
-        aus += s.substr(i, e + 1 - i);
+        std::string p = s.substr(i, e + 1 - i);
+        if (p == "%S") p = "%s";   /* Tippfehler im Original (SPELLTXT.LTX 5), eine Mod darf ihn verbessern */
+        aus += p;
         i = e;
     }
     return aus;
@@ -219,6 +235,13 @@ static void ersetze_texte(const std::string &name, const Mod &mod, const std::ma
     const size_t platz = name == "TEXT.LTX" ? 30500 : (original_laenge > start + 10000 ? original_laenge : start + 10000);
     size_t laenge = daten.size();
     for (std::map<int, std::string>::const_iterator it = neu.begin(); it != neu.end(); ++it) {
+        /* Fehlende Texte darf eine Mod am Ende der Datei lueckenlos anhaengen (im Original etwa SERSKE.LTX) */
+        if (it->first == (int)texte.size() && it->first < 150 && laenge + it->second.size() + 1 <= platz) {
+            laenge += it->second.size() + 1;
+            texte.push_back(it->second);
+            melde("TEXT       %s: %s Nr. %d (neu)", mod.id.c_str(), name.c_str(), it->first);
+            continue;
+        }
         if (it->first >= (int)texte.size()) {
             melde("ABGELEHNT  %s: %s hat keinen Text Nr. %d", mod.id.c_str(), name.c_str(), it->first);
             continue;
@@ -292,10 +315,90 @@ static int oeffne(const char *dateiname, int original_fd, uint32_t laenge) {
         std::map<std::string, std::map<int, std::string> >::const_iterator t = mod.texte.find(name);
         if (t == mod.texte.end()) continue;
         const std::string endung = name.size() > 4 ? name.substr(name.size() - 4) : "";
-        if (endung == ".LTX" || endung == ".TLK") ersetze_texte(name, mod, t->second, daten, laenge);
+        if (endung == ".LTX" || endung == ".TLK" || endung == ".DTX") ersetze_texte(name, mod, t->second, daten, laenge);
         else melde("ABGELEHNT  %s: %s ist keine Textdatei", mod.id.c_str(), name.c_str());
     }
     return temporaere_datei(daten);
+}
+
+struct Stelle { size_t von, bis; std::string neu; };
+
+/*
+ * Verbessert die Stellen "falsch => richtig" aller aktiven Mods. Wird aufgerufen, nachdem das Spiel eine Textdatei
+ * geladen und in Zeiger zerlegt hat. Verbesserte Texte liegen in eigenem Speicher, der Textpuffer des Spiels bleibt
+ * unveraendert, darum gibt es keine Laengengrenze.
+ * Alle Mods suchen im selben Ausgangstext. So koennen mehrere denselben Text verbessern. Treffen sich zwei genau an
+ * derselben Stelle, gewinnt die spaetere. Woerter, die nur zum Wiederfinden dabeistehen, zaehlen dafuer nicht.
+ */
+static void verbessere(const char *dateiname, char **texte, const char *puffer, uint32_t laenge) {
+    static std::map<std::string, std::map<int, std::string> > kopien;
+    if (!g_geladen) lade();
+    if (g_mods.empty()) return;
+    const std::string name = gross(dateiname);
+    int anzahl = -1;
+    std::map<int, std::vector<Stelle> > alle;
+
+    for (size_t m = g_mods.size(); m-- > 0; ) {
+        const Mod &mod = g_mods[m];
+        std::map<std::string, std::map<int, std::vector<std::pair<std::string, std::string> > > >::const_iterator d = mod.stellen.find(name);
+        if (d == mod.stellen.end()) continue;
+        if (anzahl < 0) {
+            anzahl = 0;
+            for (uint32_t i = 0; i < laenge; ++i) anzahl += puffer[i] == 0;
+        }
+        for (std::map<int, std::vector<std::pair<std::string, std::string> > >::const_iterator t = d->second.begin(); t != d->second.end(); ++t) {
+            if (t->first >= anzahl) {
+                melde("ABGELEHNT  %s: %s hat keinen Text Nr. %d", mod.id.c_str(), name.c_str(), t->first);
+                continue;
+            }
+            const std::string alt = texte[t->first];
+            for (size_t k = 0; k < t->second.size(); ++k) {
+                const std::string &falsch = t->second[k].first, &richtig = t->second[k].second;
+                const size_t p = alt.find(falsch);
+                if (p == std::string::npos) {
+                    melde("NICHT DA   %s: %s Nr. %d, Stelle %d", mod.id.c_str(), name.c_str(), t->first, (int)k + 1);
+                    continue;
+                }
+                if (platzhalter(falsch) != platzhalter(richtig)) {
+                    melde("ABGELEHNT  %s: %s Nr. %d hat andere Platzhalter als das Original", mod.id.c_str(), name.c_str(), t->first);
+                    continue;
+                }
+                size_t vorn = 0, hinten = 0;
+                const size_t kurz = falsch.size() < richtig.size() ? falsch.size() : richtig.size();
+                while (vorn < kurz && falsch[vorn] == richtig[vorn]) ++vorn;
+                while (hinten < kurz - vorn && falsch[falsch.size() - 1 - hinten] == richtig[richtig.size() - 1 - hinten]) ++hinten;
+                Stelle s;
+                s.von = p + vorn;
+                s.bis = p + falsch.size() - hinten;
+                s.neu = richtig.substr(vorn, richtig.size() - vorn - hinten);
+                std::vector<Stelle> &liste = alle[t->first];
+                size_t i = 0;
+                while (i < liste.size() && s.von != liste[i].von && (s.bis <= liste[i].von || s.von >= liste[i].bis)) ++i;
+                if (i < liste.size()) {
+                    if (s.von != liste[i].von || s.bis != liste[i].bis || s.neu != liste[i].neu)
+                        melde("UEBERGANGEN %s: %s Nr. %d, eine andere Mod aendert dieselbe Stelle", mod.id.c_str(), name.c_str(), t->first);
+                    continue;
+                }
+                liste.push_back(s);
+                melde("STELLE     %s: %s Nr. %d", mod.id.c_str(), name.c_str(), t->first);
+            }
+        }
+    }
+
+    for (std::map<int, std::vector<Stelle> >::iterator a = alle.begin(); a != alle.end(); ++a) {
+        std::string neu = texte[a->first];
+        std::vector<Stelle> &liste = a->second;
+        /* von hinten nach vorn, damit die Positionen stimmen */
+        while (!liste.empty()) {
+            size_t letzte = 0;
+            for (size_t i = 1; i < liste.size(); ++i) if (liste[i].von > liste[letzte].von) letzte = i;
+            neu.replace(liste[letzte].von, liste[letzte].bis - liste[letzte].von, liste[letzte].neu);
+            liste.erase(liste.begin() + letzte);
+        }
+        std::string &kopie = kopien[name][a->first];
+        if (kopie != neu) kopie = neu;   /* gleicher Inhalt: aeltere Zeiger darauf bleiben gueltig */
+        texte[a->first] = &kopie[0];
+    }
 }
 
 /* Die nr-te aktive Mod mit Skript, in Ladereihenfolge */

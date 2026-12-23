@@ -4141,6 +4141,9 @@ int dsa_platform_extra_aktiv(const char *schalter) {
 int dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge) {
     return dsa_mods::oeffne(dateiname, original_fd, laenge);
 }
+void dsa_platform_mod_texte(const char *dateiname, char **texte, const char *puffer, uint32_t laenge) {
+    dsa_mods::verbessere(dateiname, texte, puffer, laenge);
+}
 int dsa_platform_mod_skript(int nr, const char **id, const char **pfad) {
     return dsa_mods::skript(nr, id, pfad);
 }

@@ -3207,6 +3207,7 @@ static int load_essential_files(void)
 		close(handle);
 
 		split_textbuffer(g_texts, g_buffer_text, len);
+		dsa_platform_mod_texte("GENTEXT", g_texts, g_buffer_text, len);
 
 		/* set additional strings */
 		if (g_dsagen_lang == LANG_DE) {

@@ -6,6 +6,7 @@ An, aus und die Reihenfolge stellst du im Starter unter "Mods ..." ein.
   meine_mod\
     mod.json                 Name und Beschreibung (muss da sein)
     texte\TEXT.LTX.txt       einzelne Texte ändern, je Zeile: Nummer = neuer Text
+                             oder nur eine Stelle darin: Nummer: falsch => richtig
     dateien\COMPASS          eine ganze Datei aus SCHICK.DAT ersetzen
     skript.lua               Spielregeln ändern, siehe unten
 
@@ -23,6 +24,8 @@ der schon im Spiel steckt, zum Beispiel "schalter": { "DSA_EXTRA_KLICK_SOFORT": 
 
 Regeln:
 - Ändern zwei Mods dasselbe, gewinnt die obere in der Liste.
+- Mit "Nummer: falsch => richtig" können mehrere Mods denselben Text verbessern, siehe tippfehler. Nur wenn sie
+  genau dieselbe Stelle ändern, gewinnt die obere.
 - Eine ersetzte Datei darf nicht größer sein als das Original.
 - Platzhalter wie %s und %d müssen im neuen Text genauso vorkommen wie im alten.
 - Karten und Figuren (Stadtpläne, Dungeons, NSCs) lassen sich nicht ersetzen, weil sie in den Spielstand wandern.
