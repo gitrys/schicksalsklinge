@@ -43,10 +43,11 @@ for s in 0:ORIG 1:WICHTIG 2:ALLES; do
   export F=${s%%:*}; mkdir "$B/$F"
   printf '%s\0' "$N"/src/*.c | xargs -0 -P "$(nproc)" -I{} sh -c '
     $CC $OPT -fno-strict-overflow -fno-aggressive-loop-optimizations -fpack-struct=1 -fsigned-char -w \
-      -DFIX_BUGS=$F -DSKIP_COPY_PROTECTION=1 -I"$N/src" -I"$N/src/AIL" -I"$P" -I"$T/SDL2/include" -I"$T/dbopl" \
+      -DDSA_KLANG -DFIX_BUGS=$F -DSKIP_COPY_PROTECTION=1 -I"$N/src" -I"$N/src/AIL" -I"$P" -I"$T/SDL2/include" -I"$T/dbopl" \
       -c "$1" -o "$B/$F/$(basename "$1" .c).o"' _ {}
   $CXX -mwindows -static -static-libgcc -static-libstdc++ -s -o "$ZIEL/SCHICK_PORT_${s##*:}.EXE" "$B/$F"/*.o "$B"/*.o \
     "$D/munt_inst/lib/libmt32emu.a" "$D/fs_bau/src/libfluidsynth-3.a" -lgdi32 -luser32 -lwinmm -lole32 -lws2_32 -lksuser
 done
 cp "$ZIEL/SCHICK_PORT_ALLES.EXE" "$ZIEL/SCHICK_PORT.EXE"
 ls -l "$ZIEL"/SCHICK_PORT*.EXE
+python3 "$N/tools/kennung_lesen.py" "$ZIEL"/SCHICK_PORT*.EXE

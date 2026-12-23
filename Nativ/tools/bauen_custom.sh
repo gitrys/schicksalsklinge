@@ -1,0 +1,11 @@
+#!/bin/bash
+# Baut die Custom-Fassung: die drei EXEs mit Klang, dazu extras.json, mods und Lizenzen aus Nativ/custom.
+#   bauen_custom.sh <Zielordner> [Ordner fuer Munt und FluidSynth]
+# Voraussetzungen siehe bauen_windows_mit_klang.sh. Vorhandene eigene Mods im Zielordner bleiben liegen.
+set -euo pipefail
+N=$(realpath "$(dirname "$0")/..")
+bash "$N/tools/bauen_windows_mit_klang.sh" "$@"
+cp -r "$N/custom/extras.json" "$N/custom/mods" "$N/custom/Lizenzen" "$1/"
+{ echo "Gebaut: $(date -u '+%Y-%m-%d %H:%M UTC')"
+  echo "schicksalsklinge, custom: $(git -C "$N" log -1 --format='%h %s')$(test -z "$(git -C "$N" status --porcelain)" || echo ' + lokale Aenderungen')"
+} > "$1/STAND.txt"

@@ -1,0 +1,15 @@
+Was in den Custom-EXEs der Schicksalsklinge steckt
+
+Spiel (Port von MiauKuh, mit unseren Extras, Mods und Lua)   GPL 3         Quelltext: github.com/gitrys/schicksalsklinge, Branch custom
+Munt / mt32emu, Commit f5b968c (Roland MT-32)                LGPL 2.1+     Quelltext: github.com/munt/munt
+FluidSynth 2.6.4 (SoundFont)                                 LGPL 2.1+     Quelltext: github.com/FluidSynth/fluidsynth
+  darin gcem                                                 Apache 2.0    Quelltext: github.com/kthohr/gcem
+  darin Signalsmith Basics                                   MIT           Quelltext: github.com/Signalsmith-Audio/basics
+Lua 5.4.8 (Skripte in Mods)                                  MIT           Quelltext: www.lua.org
+DBOPL aus DOSBox (AdLib)                                     GPL 2+        Quelltext liegt im Spiel, Nativ/third_party/dbopl
+stb_vorbis (Musik von CD-Dateien)                            gemeinfrei    Quelltext liegt im Spiel, Nativ/third_party/stb_vorbis
+
+Alle Teile werden unveraendert eingebaut. Mit dem Skript Nativ/tools/bauen_windows_mit_klang.sh laesst sich die EXE
+neu bauen, auch mit einer anderen Fassung von Munt oder FluidSynth.
+
+Nicht enthalten und nie dabei: die Spieldaten der Schicksalsklinge und die ROMs des Roland MT-32.

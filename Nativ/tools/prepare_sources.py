@@ -28,7 +28,7 @@ BE_DOSBOX_DIR = QUELLE_DIR / "BrightEyes_DOSBox"
 FINAL_SRC_DIR = PORT_DIR / "src"
 SRC_DIR = Path("/tmp/schick_src_stage") if os.name != "nt" else FINAL_SRC_DIR
 # Dateien des Ports ohne Gegenstueck in Quelle/, sie werden nicht veraendert
-EIGENE_DATEIEN = ("seg074_minimap.c", "seg_lua.c", "seg_lua_bibliothek.c")
+EIGENE_DATEIEN = ("seg074_minimap.c", "seg_kennung.c", "seg_lua.c", "seg_lua_bibliothek.c")
 
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:

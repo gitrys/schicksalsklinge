@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "extras": [
+    {
+      "id": "klick_sofort",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Nach Mausklick nicht warten",
+      "beschreibung": "Nach jedem Linksklick wartet das Spiel sonst einen Moment auf einen möglichen Doppelklick. Mit Haken reagiert es sofort. Nur auf den Heldenbildern wartet es weiter, weil dort der Doppelklick den Charakterbogen öffnet.",
+      "schalter": "DSA_EXTRA_KLICK_SOFORT"
+    },
+    {
+      "id": "klickton_aus",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Klickton ausschalten",
+      "beschreibung": "Der Klickton bei Mausklicks bleibt stumm. Alle anderen Geräusche und die Musik sind weiter zu hören.",
+      "schalter": "DSA_EXTRA_KLICKTON_AUS"
+    },
+    {
+      "id": "heldenbilder",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Heldenbilder mit einem Klick bedienen",
+      "beschreibung": "Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.",
+      "schalter": "DSA_EXTRA_HELDENBILDER"
+    },
+    {
+      "id": "speichern_ohne_ap",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Speichern ohne AP-Verlust",
+      "beschreibung": "Im Original verliert jeder Held einen Abenteuerpunkt, wenn du außerhalb eines Tempels speicherst. Mit Haken kostet Speichern überall nichts, und der Hinweis im Speicherfenster entfällt.",
+      "schalter": "DSA_EXTRA_SPEICHERN_OHNE_AP",
+      "aendert_spielverlauf": true
+    },
+    {
+      "id": "mehr_spielstaende",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Mehr Spielstände (50 statt 5)",
+      "beschreibung": "Beim Laden und Speichern gibt es fünf Seiten mit je zehn Plätzen. Die bisherigen fünf Spielstände bleiben, wie sie sind. Die neuen liegen im Spielordner unter „Weitere_Spielstaende“ und sind nur mit diesem Haken zu sehen.",
+      "schalter": "DSA_EXTRA_MEHR_SPIELSTAENDE"
+    },
+    {
+      "id": "minimap",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Minimap in eigenem Fenster",
+      "beschreibung": "Zeichnet die Karte von Städten und Dungeons beim Laufen in einem eigenen Fenster mit. Wie auf der Karte im Spiel erscheinen nur Felder, an denen die Gruppe schon war. Zeigt die Maus auf ein Feld, steht darunter, was es ist. F9 blendet das Fenster aus und wieder ein.",
+      "schalter": "DSA_EXTRA_MINIMAP"
+    },
+    {
+      "id": "effekte_lautstaerke",
+      "spiel": "schicksalsklinge",
+      "art": "auswahl",
+      "name": "Lautstärke der Soundeffekte",
+      "beschreibung": "Macht nur die Geräusche leiser, die Musik bleibt gleich laut.",
+      "schalter": "DSA_EXTRA_EFFEKTE_LAUTSTAERKE",
+      "werte": [
+        { "wert": "100", "name": "100 %" },
+        { "wert": "75", "name": "75 %" },
+        { "wert": "50", "name": "50 %" },
+        { "wert": "25", "name": "25 %" },
+        { "wert": "10", "name": "10 %" }
+      ]
+    },
+    {
+      "id": "klang",
+      "spiel": "schicksalsklinge",
+      "art": "auswahl",
+      "name": "Klang der Musik (Synth / GM)",
+      "beschreibung": "Gilt nur, wenn unter Musik »Synth / GM« gewählt ist. MT-32 und SoundFont gehen erst, wenn die Dateien unten gefunden werden.",
+      "schalter": "DSA_EXTRA_KLANG",
+      "werte": [
+        { "wert": "windows", "name": "Windows" },
+        { "wert": "soundfont", "name": "SoundFont", "braucht": "soundfont" },
+        { "wert": "mt32", "name": "Roland MT-32", "braucht": "mt32_roms" }
+      ]
+    },
+    {
+      "id": "mt32_roms",
+      "spiel": "schicksalsklinge",
+      "art": "pfad",
+      "name": "Ordner mit den MT-32-ROMs",
+      "beschreibung": "Der Ordner muss MT32_CONTROL.ROM und MT32_PCM.ROM enthalten.",
+      "schalter": "DSA_EXTRA_MT32_ROMS",
+      "standardpfad": "mt32-roms",
+      "dateien": [
+        { "name": "MT32_CONTROL.ROM", "groesse": 65536 },
+        { "name": "MT32_PCM.ROM", "groesse": 524288 }
+      ]
+    },
+    {
+      "id": "soundfont",
+      "spiel": "schicksalsklinge",
+      "art": "pfad",
+      "name": "SoundFont-Datei",
+      "beschreibung": "Eine .sf2-Datei, zum Beispiel GeneralUser GS.",
+      "schalter": "DSA_EXTRA_SOUNDFONT",
+      "endung": "sf2",
+      "standardpfad": "GeneralUser-GS.sf2"
+    }
+  ]
+}

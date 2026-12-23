@@ -1,0 +1,6 @@
+{
+  "name": "Doppelte Abenteuerpunkte",
+  "version": "1.0",
+  "autor": "Beispiel",
+  "beschreibung": "Jeder Held bekommt doppelt so viele Abenteuerpunkte. Das Lua-Skript dahinter ist nur drei Zeilen lang."
+}
