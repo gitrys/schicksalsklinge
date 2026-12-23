@@ -49,6 +49,7 @@ static inline void SDL_SetFullscreenOverrideRes(int w, int h) {
 
 #include "dbopl.h"
 #include "dsa_cue.h"
+#include "dsa_mods.h"
 
 static void dsa_save_bmp(const char *path);
 static void keyq_push(unsigned short bios_key);
@@ -3998,6 +3999,10 @@ int dsa_platform_get_music_volume(void) {
 int dsa_platform_extra_aktiv(const char *schalter) {
     const char *wert = getenv(schalter);
     return (wert && wert[0] == '1') ? 1 : 0;
+}
+
+int dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge) {
+    return dsa_mods::oeffne(dateiname, original_fd, laenge);
 }
 
 int dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len) {

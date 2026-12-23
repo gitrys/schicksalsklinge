@@ -102,6 +102,10 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_SPEICHERN_OHNE_AP=1`: Speichern kostet auch außerhalb von Tempeln keine Abenteuerpunkte, der Hinweis im Speicherfenster entfällt. Das ist eine Regeländerung. `APFREI.AN` wirkt weiterhin, aber nicht in der Fassung ohne Fixes.
 - `DSA_EXTRA_MINIMAP=1`: Zeichnet die Karte von Stadt und Dungeon in einem eigenen Fenster mit (nur Windows). F9 blendet es aus und wieder ein. Lage und Größe stehen in `minimap.ini` neben der EXE.
 
+### Mods (Probefassung)
+
+Eine Mod ist ein Ordner mit eigenen Texten oder Dateien, die das Spiel statt der Fassung aus `SCHICK.DAT` lädt. Der Starter verwaltet sie unter **Mods …**. Beim Direktstart nennt `DSA_MODS_DIR` den Ordner mit allen Mods und `DSA_MODS=mod_a;mod_b` die aktiven in Ladereihenfolge, die spätere gewinnt. `SCHICK.DAT` und Spielstände bleiben unverändert. Aufbau und Regeln stehen in `platform/dsa_mods.h`.
+
 ### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |

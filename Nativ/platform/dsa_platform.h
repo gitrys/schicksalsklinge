@@ -102,6 +102,8 @@ int  dsa_platform_extra_aktiv(const char *schalter);
 typedef void (*dsa_minimap_cb)(uint32_t *bild, const int maus_x, const int maus_y);
 void dsa_platform_register_minimap_cb(dsa_minimap_cb cb);
 
+/* Mods (dsa_mods.h): liefert ein neues Handle, wenn eine aktive Mod die Datei aus SCHICK.DAT aendert, sonst -1 */
+int  dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge);
 int  dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len);
 void dsa_platform_stop_voc(void);
 int  dsa_platform_is_voc_playing(void);
