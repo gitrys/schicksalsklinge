@@ -95,6 +95,8 @@ int  dsa_platform_get_music_volume(void);
 
 /* Extras aus dem Starter: 1, wenn die Umgebungsvariable (DSA_EXTRA_...) auf "1" steht, sonst 0 */
 int  dsa_platform_extra_aktiv(const char *schalter);
+/* Mods (dsa_mods.h): liefert ein neues Handle, wenn eine aktive Mod die Datei aus SCHICK.DAT aendert, sonst -1 */
+int  dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge);
 int  dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len);
 void dsa_platform_stop_voc(void);
 int  dsa_platform_is_voc_playing(void);

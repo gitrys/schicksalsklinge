@@ -1204,6 +1204,8 @@ static uint8_t* read_digi_driver(const char *fname)
  * \param   fileindex   the index of the file in SCHICK.DAT
  * \return              the filehandle or 0xffff (-1).
  */
+static signed int g_mods_gesperrt = 0;
+
 static signed int open_and_seek_dat(const uint16_t fileindex)
 {
 	dsa_trace_enter(31, "seg002:open_and_seek_dat");
@@ -1240,6 +1242,20 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 
 		/* save the length of the desired file in 2 variables */
 		g_archive_file_length = g_archive_file_remaining = end - start;
+
+		/* Mods: aendert eine aktive Mod diese Datei, geht es mit deren Fassung weiter.
+		 * Nicht beim Kopieren nach TEMP, denn was dort liegt, landet im Spielstand. */
+		if (!g_mods_gesperrt) {
+			const signed int mod_handle = dsa_platform_mod_oeffnen(g_fnames_v302de[fileindex], handle, g_archive_file_length);
+
+			if (mod_handle != -1) {
+				close(handle);
+				handle = mod_handle;
+				g_archive_file_offset = 0;
+				g_archive_file_length = g_archive_file_remaining = lseek(handle, 0, SEEK_END);
+				lseek(handle, 0, SEEK_SET);
+			}
+		}
 	}
 
 	return handle;
@@ -1386,7 +1402,11 @@ static void copy_from_archive_to_temp(const signed int index, const char* fname)
 	signed int handle2;
 	signed int len;
 
-	if ( (handle1 = load_archive_file(index)) != -1) {
+	g_mods_gesperrt = 1;
+	handle1 = load_archive_file(index);
+	g_mods_gesperrt = 0;
+
+	if (handle1 != -1) {
 
 		/* create new file in TEMP */
 		/* TODO: should be O_BINARY | O_WRONLY */

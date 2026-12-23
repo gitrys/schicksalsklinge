@@ -99,6 +99,10 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_HELDENBILDER=1`: Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.
 - `DSA_EXTRA_EFFEKTE_LAUTSTAERKE=1..100`: Lautstärke der Soundeffekte in Prozent, die Musik bleibt gleich laut.
 
+### Mods (Probefassung)
+
+Eine Mod ist ein Ordner mit eigenen Texten oder Dateien, die das Spiel statt der Fassung aus `SCHICK.DAT` lädt. Der Starter verwaltet sie unter **Mods …**. Beim Direktstart nennt `DSA_MODS_DIR` den Ordner mit allen Mods und `DSA_MODS=mod_a;mod_b` die aktiven in Ladereihenfolge, die spätere gewinnt. `SCHICK.DAT` und Spielstände bleiben unverändert. Aufbau und Regeln stehen in `platform/dsa_mods.h`.
+
 ### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |
