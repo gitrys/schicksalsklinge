@@ -2,6 +2,8 @@
 #include "datseg.h"
 
 void set_audio_track(const signed int);
+/* keine Archivnummer: MUSIC/SHIP.MID, ersatzweise ARCHIVE_FILE_TERMS_XMI (Fix 415) */
+#define AUDIO_TRACK_SHIP 0x7000
 void sound_menu(void);
 void read_sound_cfg(void);
 void init_AIL(const uint32_t);

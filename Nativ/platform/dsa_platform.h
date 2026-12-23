@@ -88,6 +88,10 @@ void dsa_platform_pause_cd_audio(int pause_on);
 void dsa_platform_stop_cd_audio(void);
 void dsa_platform_load_adlib_bank(const unsigned char *data, uint32_t len);
 int  dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int loop);
+/* Laedt MUSIC/SHIP.MID aus dem Spielordner (Standard-MIDI-Datei, vom Spieler selbst
+ * dort abgelegt) fuer dsa_platform_play_xmidi(). 0 = fehlt, unbrauchbar oder mit
+ * DSA_SCHIFFSMUSIK=0 abgewaehlt; dann laeuft wie im Original die Haendlermusik. */
+uint32_t dsa_platform_load_ship_music(unsigned char *buf, uint32_t size);
 void dsa_platform_stop_music(void);
 void dsa_platform_pause_music(int pause_on);
 void dsa_platform_set_music_volume(int vol_0_127);

@@ -400,8 +400,11 @@ void set_audio_track(const signed int index)
 
 		if (g_use_cdaudio_flag) {
 			/* we use CD */
+#if defined(__BORLANDC__)
 			CD_set_track(index);
-#if !defined(__BORLANDC__)
+#else
+			/* Auf der CD gibt es kein eigenes Stueck fuer Schiffsreisen. */
+			CD_set_track(index == AUDIO_TRACK_SHIP ? ARCHIVE_FILE_TERMS_XMI : index);
 			/* XMIDI auch fuer F10 und fehlende OGG-Spuren bereithalten. */
 			do_play_music_file(index);
 #endif
@@ -768,6 +771,13 @@ static signed int do_load_midi_file(const signed int index)
 	}
 #else
 	signed int handle;
+#if FIX_0415	/* Fix 415: MUSIC/SHIP.MID auf Schiffsreisen, sonst die Haendlermusik */
+	if (index == AUDIO_TRACK_SHIP) {
+		if (!g_ail_midi_buffer) return 0;
+		g_native_midi_len = dsa_platform_load_ship_music(g_ail_midi_buffer, 0x7fff);
+		return (g_native_midi_len > 0) ? 1 : do_load_midi_file(ARCHIVE_FILE_TERMS_XMI);
+	}
+#endif
 	if (g_ail_midi_buffer && (handle = load_archive_file(index)) != -1) {
 		g_native_midi_len = read_archive_file(handle, g_ail_midi_buffer, 0x7fff);
 		close(handle);

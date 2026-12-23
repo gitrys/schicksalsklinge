@@ -544,6 +544,14 @@ void set_palette(uint8_t *ptr, const signed int first_color, const signed int co
     s2h_txt = s2h_p.read_text(encoding="latin-1")
     s2h_txt = replace_once(
         s2h_txt,
+        "void set_audio_track(const signed int);",
+        "void set_audio_track(const signed int);\n"
+        "/* keine Archivnummer: MUSIC/SHIP.MID, ersatzweise ARCHIVE_FILE_TERMS_XMI (Fix 415) */\n"
+        "#define AUDIO_TRACK_SHIP 0x7000",
+        "seg002.h:AUDIO_TRACK_SHIP",
+    )
+    s2h_txt = replace_once(
+        s2h_txt,
         "int32_t swap_u32(uint32_t);",
         "uint32_t swap_u32(uint32_t);",
         "seg002.h:swap_u32",
@@ -656,8 +664,11 @@ static inline uint32_t readds(uint8_t *p)
     s2_txt = replace_once(
         s2_txt,
         "\t\t\tCD_set_track(index);",
-        """			CD_set_track(index);
-#if !defined(__BORLANDC__)
+        """#if defined(__BORLANDC__)
+			CD_set_track(index);
+#else
+			/* Auf der CD gibt es kein eigenes Stueck fuer Schiffsreisen. */
+			CD_set_track(index == AUDIO_TRACK_SHIP ? ARCHIVE_FILE_TERMS_XMI : index);
 			/* XMIDI auch fuer F10 und fehlende OGG-Spuren bereithalten. */
 			do_play_music_file(index);
 #endif""",
@@ -851,6 +862,13 @@ static signed int start_midi_playback(const signed int seq)
 	}
 #else
 	signed int handle;
+#if FIX_0415	/* Fix 415: MUSIC/SHIP.MID auf Schiffsreisen, sonst die Haendlermusik */
+	if (index == AUDIO_TRACK_SHIP) {
+		if (!g_ail_midi_buffer) return 0;
+		g_native_midi_len = dsa_platform_load_ship_music(g_ail_midi_buffer, 0x7fff);
+		return (g_native_midi_len > 0) ? 1 : do_load_midi_file(ARCHIVE_FILE_TERMS_XMI);
+	}
+#endif
 	if (g_ail_midi_buffer && (handle = load_archive_file(index)) != -1) {
 		g_native_midi_len = read_archive_file(handle, g_ail_midi_buffer, 0x7fff);
 		close(handle);
@@ -3277,6 +3295,14 @@ void dsa_web_reload_savegame_names(void)
         "\t\t} while (gs_travel_course_ptr[0] != -1);",
         "#if defined(__BORLANDC__)\n\t\t} while (gs_travel_course_ptr[0] != -1);\n#else\n\t\t} while ((gs_travel_course_ptr[0] != -1) && (gs_travel_step_counter != 0));\n#endif",
         "seg063.c:sea_travel",
+    )
+    # Fix 415: eigenes Stueck auf Schiffsreisen (Abfahrt und Neuaufbau der Karte)
+    ship_call = "set_audio_track(ARCHIVE_FILE_TERMS_XMI);"
+    if s63_txt.count(ship_call) != 2:
+        raise RuntimeError("seg063.c: set_audio_track(ARCHIVE_FILE_TERMS_XMI) nicht genau zweimal gefunden")
+    s63_txt = s63_txt.replace(
+        ship_call,
+        "set_audio_track(FIX_0415 ? AUDIO_TRACK_SHIP : ARCHIVE_FILE_TERMS_XMI);",
     )
     s63_p.write_text(s63_txt, encoding="latin-1")
 

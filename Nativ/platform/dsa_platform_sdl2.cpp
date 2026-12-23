@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -2853,6 +2855,7 @@ static int32_t      g_xmi_wait_ticks = 0;
 static int          g_xmi_loop     = 1;
 static int          g_xmi_active   = 0;
 static int          g_xmi_paused   = 0;
+static int          g_xmi_is_gm    = 0; /* 1 = Programme und Schlagzeug schon nach General MIDI */
 static float        g_tick_sample_accum = 0.0f;
 
 /* Digitale VOC-Soundeffekte (resampelt auf 44100 Hz 16-Bit signed Mono) */
@@ -2937,6 +2940,14 @@ static uint8_t gm_program_from_mt32(uint8_t prog) {
     return prog; /* kommt in keinem Stueck zum Klingen */
 }
 
+/* Umkehrung fuer den AdLib-Modus, dessen Klangbank MT-32-Nummern hat. */
+static uint8_t mt32_program_from_gm(uint8_t prog) {
+    for (size_t i = 0; i < sizeof(g_mt32_to_gm) / sizeof(g_mt32_to_gm[0]); ++i) {
+        if (g_mt32_to_gm[i].gm == prog) return g_mt32_to_gm[i].mt32;
+    }
+    return prog;
+}
+
 static void gm_send_mt32_program(uint8_t ch, uint8_t prog) {
     /* Der MT-32 hat nur ein Schlagzeug. In GM/GS waehlt ein Programmwechsel auf
      * Kanal 10 ein anderes Set (48 = Orchester, dort liegen Pauken statt Toms). */
@@ -2946,6 +2957,7 @@ static void gm_send_mt32_program(uint8_t ch, uint8_t prog) {
 
 /* Zwei Schlagzeugtasten des MT-32 sind in GM anders belegt. */
 static uint8_t gm_note_from_mt32(uint8_t ch, uint8_t note) {
+    if (g_xmi_is_gm) return note;
     if (ch == 9 && note == 44) return 46; /* offene Hi-Hat, in GM getretene */
     if (ch == 9 && note == 73) return 58; /* Quijada, in GM kurzer Guiro */
     return note;
@@ -3430,9 +3442,10 @@ static void xmi_step_tick(void) {
                 if (g_xmi_pos + 2 > g_xmi_evnt_len) { g_xmi_pos = g_xmi_evnt_len; break; }
                 uint8_t prog = g_xmi_evnt_buf[g_xmi_pos + 1] & 0x7F;
                 g_xmi_pos += 2;
-                g_chan_prog[ch] = prog;
+                g_chan_prog[ch] = g_xmi_is_gm ? mt32_program_from_gm(prog) : prog;
                 if (g_music_mode == DSA_MUSIC_MODE_GM) {
-                    gm_send_mt32_program(ch, prog);
+                    if (g_xmi_is_gm) gm_send_short((uint8_t)(0xC0 | ch), prog, 0);
+                    else             gm_send_mt32_program(ch, prog);
                 }
             } else if (hi == 0xD0) {
                 if (g_xmi_pos + 2 > g_xmi_evnt_len) { g_xmi_pos = g_xmi_evnt_len; break; }
@@ -3902,8 +3915,193 @@ static void dsa_audio_shutdown(void) {
     if (g_voc_samples)  { free(g_voc_samples);  g_voc_samples  = NULL; }
 }
 
+/* Wandelt eine Standard-MIDI-Datei (Format 0 oder 1) in den EVNT-Strom der XMIDI-
+ * Wiedergabe: feste 120 Ticks je Sekunde, Notenlaenge direkt hinter dem Anschlag. */
+struct SmfEvent {
+    uint32_t tick;  /* Zeit in Ticks der Datei */
+    uint8_t  st, d1, d2;
+    uint32_t end;   /* nur Anschlag: Ende in Ticks der Datei */
+    uint32_t tempo; /* nur st = 0xFF: Mikrosekunden je Viertel */
+};
+
+static void put_vlq(std::vector<uint8_t> &out, uint32_t v) {
+    for (int shift = 28; shift > 0; shift -= 7) {
+        if (v >> shift) out.push_back((uint8_t)(0x80 | ((v >> shift) & 0x7F)));
+    }
+    out.push_back((uint8_t)(v & 0x7F));
+}
+
+static bool smf_to_evnt(const uint8_t *d, uint32_t len, std::vector<uint8_t> &out) {
+    const uint32_t MAX_TICK = 0x0FFFFFFF;
+    out.clear();
+    if (len < 14 || memcmp(d, "MThd", 4) != 0) return false;
+    uint32_t hdr      = ((uint32_t)d[4] << 24) | (d[5] << 16) | (d[6] << 8) | d[7];
+    uint32_t format   = (d[8] << 8) | d[9];
+    uint32_t division = (d[12] << 8) | d[13];
+    if (hdr < 6 || hdr > len - 8 || format > 1 || division == 0 || (division & 0x8000)) return false;
+
+    std::vector<SmfEvent> ev;
+    uint32_t song_end = 0;
+    bool     has_note = false;
+    uint32_t pos = 8 + hdr;
+    while (len - pos >= 8) {
+        uint32_t clen = ((uint32_t)d[pos + 4] << 24) | (d[pos + 5] << 16) | (d[pos + 6] << 8) | d[pos + 7];
+        bool is_track = memcmp(d + pos, "MTrk", 4) == 0;
+        pos += 8;
+        if (clen > len - pos) return false;
+        uint32_t p = pos, end = pos + clen;
+        pos = end;
+        if (!is_track) continue;
+
+        uint32_t tick = 0;
+        uint8_t  status = 0;
+        bool     closed = false;
+        std::vector<size_t> open_notes;
+        auto read_vlq = [&](uint32_t &v) {
+            v = 0;
+            for (int i = 0; i < 4 && p < end; ++i) {
+                uint8_t b = d[p++];
+                v = (v << 7) | (b & 0x7F);
+                if (!(b & 0x80)) return true;
+            }
+            return false;
+        };
+        while (p < end && !closed) {
+            uint32_t delta, n;
+            if (!read_vlq(delta) || p >= end) return false;
+            tick += delta;
+            if (tick > MAX_TICK) return false;
+            if (d[p] == 0xFF) {
+                if (++p >= end) return false;
+                uint8_t type = d[p++];
+                if (!read_vlq(n) || n > end - p) return false;
+                if (type == 0x2F) {
+                    closed = true;
+                } else if (type == 0x51 && n == 3) {
+                    SmfEvent e = { tick, 0xFF, 0, 0, 0, ((uint32_t)d[p] << 16) | (d[p + 1] << 8) | d[p + 2] };
+                    if (e.tempo) ev.push_back(e);
+                }
+                p += n;
+                continue;
+            }
+            if (d[p] == 0xF0 || d[p] == 0xF7) {
+                ++p;
+                if (!read_vlq(n) || n > end - p) return false;
+                p += n;
+                status = 0;
+                continue;
+            }
+            if (d[p] & 0x80) status = d[p++];
+            if (status < 0x80 || status >= 0xF0) return false;
+            uint8_t  hi   = status & 0xF0;
+            uint32_t need = (hi == 0xC0 || hi == 0xD0) ? 1 : 2;
+            if (need > end - p) return false;
+            SmfEvent e = { tick, status, d[p], (uint8_t)(need == 2 ? d[p + 1] : 0), tick, 0 };
+            p += need;
+            if ((e.d1 | e.d2) & 0x80) return false;
+            if (hi == 0x80 || hi == 0x90) {
+                /* Gleiche Taste: Ende der laufenden Note, auch bei neuem Anschlag. */
+                for (size_t i = 0; i < open_notes.size(); ++i) {
+                    SmfEvent &o = ev[open_notes[i]];
+                    if (((o.st ^ status) & 0x0F) == 0 && o.d1 == e.d1) {
+                        o.end = tick;
+                        open_notes.erase(open_notes.begin() + i);
+                        break;
+                    }
+                }
+                if (hi == 0x80 || e.d2 == 0) continue;
+                open_notes.push_back(ev.size());
+                has_note = true;
+            }
+            /* 110 bis 119 sind in XMIDI Steuerbefehle (Schleifen usw.). */
+            if (hi == 0xB0 && e.d1 >= 110 && e.d1 < 120) continue;
+            ev.push_back(e);
+        }
+        for (size_t i = 0; i < open_notes.size(); ++i) ev[open_notes[i]].end = tick;
+        if (tick > song_end) song_end = tick;
+    }
+    if (!has_note || song_end == 0) return false;
+    std::stable_sort(ev.begin(), ev.end(),
+                     [](const SmfEvent &a, const SmfEvent &b) { return a.tick < b.tick; });
+
+    /* Tempowechsel: ab Tick t0 gelten us0 Mikrosekunden und das Tempo us_q. */
+    struct Tempo { uint32_t t0; double us0; uint32_t us_q; };
+    std::vector<Tempo> map(1, Tempo{ 0, 0.0, 500000 });
+    for (const SmfEvent &e : ev) {
+        if (e.st != 0xFF) continue;
+        const Tempo &l = map.back();
+        map.push_back(Tempo{ e.tick, l.us0 + (double)(e.tick - l.t0) * l.us_q / division, e.tempo });
+    }
+    auto to_120hz = [&](uint32_t tick) {
+        size_t i = map.size() - 1;
+        while (i > 0 && map[i].t0 > tick) --i;
+        double us = map[i].us0 + (double)(tick - map[i].t0) * map[i].us_q / division;
+        return us * 120.0 / 1e6 + 0.5;
+    };
+    if (to_120hz(song_end) > 120.0 * 3600.0) return false; /* ueber eine Stunde */
+    uint32_t now = 0;
+    auto wait_until = [&](uint32_t t) {
+        while (now < t) {
+            uint32_t step = (t - now > 0x7F) ? 0x7F : t - now;
+            out.push_back((uint8_t)step);
+            now += step;
+        }
+    };
+    for (const SmfEvent &e : ev) {
+        if (e.st == 0xFF) continue;
+        uint32_t t = (uint32_t)to_120hz(e.tick);
+        wait_until(t);
+        out.push_back(e.st);
+        out.push_back(e.d1);
+        uint8_t hi = e.st & 0xF0;
+        if (hi != 0xC0 && hi != 0xD0) out.push_back(e.d2);
+        if (hi == 0x90) {
+            uint32_t t_end = (uint32_t)to_120hz(e.end);
+            put_vlq(out, t_end > t ? t_end - t : 1);
+        }
+    }
+    wait_until((uint32_t)to_120hz(song_end));
+    out.push_back(0xFF);
+    out.push_back(0x2F);
+    out.push_back(0x00);
+    return now > 0;
+}
+
+uint32_t dsa_platform_load_ship_music(unsigned char *buf, uint32_t size) {
+    const char *env = getenv("DSA_SCHIFFSMUSIK");
+    if (!buf || (env && env[0] == '0')) return 0;
+    char path[1024];
+    dsa_platform_resolve_path("MUSIC/SHIP.MID", path, sizeof(path));
+    FILE *fp = fopen(path, "rb");
+    uint32_t len = 0;
+    if (fp) {
+        len = (uint32_t)fread(buf, 1, size, fp);
+        if (fgetc(fp) != EOF) len = 0; /* zu gross fuer den Musikpuffer */
+        fclose(fp);
+        std::vector<uint8_t> evnt;
+        if (!smf_to_evnt(buf, len, evnt)) len = 0;
+    }
+    if (getenv("DSA_AUDIO_LOG"))
+        fprintf(stderr, "[MUSIK] SHIP.MID %s\n", len ? "geladen" : (fp ? "unbrauchbar" : "fehlt"));
+    return len;
+}
+
 int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int loop) {
     if (!xmi_data || xmi_len < 32) return 0;
+    std::vector<uint8_t> smf;
+    int is_gm = 0;
+    if (memcmp(xmi_data, "MThd", 4) == 0) {
+        std::vector<uint8_t> evnt;
+        if (!smf_to_evnt(xmi_data, xmi_len, evnt)) return 0;
+        const uint32_t n = (uint32_t)evnt.size();
+        const uint8_t head[8] = { 'E', 'V', 'N', 'T', (uint8_t)(n >> 24), (uint8_t)(n >> 16),
+                                  (uint8_t)(n >> 8), (uint8_t)n };
+        smf.assign(head, head + 8);
+        smf.insert(smf.end(), evnt.begin(), evnt.end());
+        xmi_data = smf.data();
+        xmi_len  = (uint32_t)smf.size();
+        is_gm    = 1;
+    }
     /* Suche EVNT-Chunk innerhalb des XMIDI-Puffers */
     uint32_t evnt_off = 0;
     uint32_t evnt_len = 0;
@@ -3935,6 +4133,7 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
         g_xmi_pos        = 0;
         g_xmi_wait_ticks = 0;
         g_xmi_loop       = loop ? 1 : 0;
+        g_xmi_is_gm      = is_gm;
         g_xmi_active     = 1;
         g_xmi_paused     = g_cd_paused; /* Strg+S gilt auch nach Titelwechsel */
         xmi_reset_channels();
