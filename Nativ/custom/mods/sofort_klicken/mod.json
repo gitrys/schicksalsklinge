@@ -1,7 +1,0 @@
-{
-  "name": "Sofort klicken",
-  "version": "1.0",
-  "autor": "Beispiel",
-  "beschreibung": "Beispiel für eine Mod mit Programmcode: Der Code steckt im Spiel, die Mod schaltet ihn nur ein.",
-  "schalter": { "DSA_EXTRA_KLICK_SOFORT": "1" }
-}
