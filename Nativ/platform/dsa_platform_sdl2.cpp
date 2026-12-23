@@ -2827,6 +2827,12 @@ extern "C" int stb_vorbis_decode_filename(const char *filename, int *channels, i
 
 #ifdef _WIN32
 static HMIDIOUT     g_hmidi_out = NULL;
+#ifdef DSA_KLANG
+/* Eingebauter Synth (SoundFont oder MT-32), laeuft im PCM-Mischer mit. */
+#include "dsa_klang.h"
+static DsaKlang    *g_klang = NULL;
+static bool         g_klang_tried = false;
+#endif
 static HANDLE       g_gm_clock = NULL;
 static HANDLE       g_gm_stop = NULL;
 #endif
@@ -2892,6 +2898,14 @@ static const uint16_t g_opl_fnum_tab[12] = {
 };
 
 static void gm_send_short(uint8_t st, uint8_t d1, uint8_t d2) {
+#ifdef DSA_KLANG
+    if (g_klang) {
+        g_klang->send(st, d1, d2);
+        if (g_midi_log) fprintf(stderr, "[GM] %u %02x %u %u rc=0 ms=%lu\n",
+                                (unsigned)g_midi_tick, st, d1, d2, timeGetTime());
+        return;
+    }
+#endif
 #ifdef _WIN32
     if (g_hmidi_out) {
         DWORD msg = (DWORD)st | ((DWORD)d1 << 8) | ((DWORD)d2 << 16);
@@ -2937,7 +2951,17 @@ static const struct { uint8_t mt32, gm; } g_mt32_to_gm[] = {
     { 112,  47 }, /* Timpani    -> Pauke */
 };
 
+/* Im eingebauten MT-32 gelten die urspruenglichen Nummern. */
+static bool klang_ist_mt32(void) {
+#ifdef DSA_KLANG
+    return g_klang && g_klang->mt32();
+#else
+    return false;
+#endif
+}
+
 static uint8_t gm_program_from_mt32(uint8_t prog) {
+    if (klang_ist_mt32()) return prog;
     for (size_t i = 0; i < sizeof(g_mt32_to_gm) / sizeof(g_mt32_to_gm[0]); ++i) {
         if (g_mt32_to_gm[i].mt32 == prog) return g_mt32_to_gm[i].gm;
     }
@@ -2951,8 +2975,18 @@ static void gm_send_mt32_program(uint8_t ch, uint8_t prog) {
     gm_send_short((uint8_t)(0xC0 | ch), gm_program_from_mt32(prog & 0x7F), 0);
 }
 
+/* Initialprogramme aus MT32MPU.ADV, dort fuer die MIDI-Kanaele 2 bis 9
+ * (Index 1 bis 8). COMBAT beginnt vor dem ersten eigenen
+ * Programmwechsel. Spaetere Wechsel bleiben erhalten. */
+static void gm_send_initial_programs(void) {
+    const uint8_t programs[] = {68,48,95,78,41,3,110,122};
+    for (int i = 0; i < 8; ++i) gm_send_mt32_program((uint8_t)(i + 1), programs[i]);
+    gm_send_short(0xca, 16, 0);
+}
+
 /* Zwei Schlagzeugtasten des MT-32 sind in GM anders belegt. */
 static uint8_t gm_note_from_mt32(uint8_t ch, uint8_t note) {
+    if (klang_ist_mt32()) return note;
     if (ch == 9 && note == 44) return 46; /* offene Hi-Hat, in GM getretene */
     if (ch == 9 && note == 73) return 58; /* Quijada, in GM kurzer Guiro */
     return note;
@@ -3405,8 +3439,9 @@ static void xmi_step_tick(void) {
                     /* THORWAL haelt CC64 ueber zehn Sekunden. Auf dauerhaft
                      * klingenden Synth-Stimmen verschmieren dadurch die Akkorde.
                      * Nur die notierten Dauern spielen, ohne den Takt zu aendern. */
+                    /* Der MT-32 bekommt das Pedal wie vom Originaltreiber. */
                     if (g_music_mode == DSA_MUSIC_MODE_GM)
-                        gm_send_short((uint8_t)(0xB0 | ch), 64, 0);
+                        gm_send_short((uint8_t)(0xB0 | ch), 64, klang_ist_mt32() ? val : 0);
                 } else if (cc == 121) {
                     g_chan_vol[ch]     = 100;
                     g_chan_expr[ch]    = 127;
@@ -3509,6 +3544,9 @@ static DWORD WINAPI gm_clock_proc(void *) {
  * Fehler bleibt der bisherige PCM-Takt als Rueckfall erhalten. */
 static void gm_start_clock() {
     if (!g_audio_dev || g_music_mode != DSA_MUSIC_MODE_GM || g_gm_clock) return;
+#ifdef DSA_KLANG
+    if (g_klang) return; /* der Mischer zaehlt die Ticks samplegenau */
+#endif
     g_gm_stop = CreateEvent(NULL, TRUE, FALSE, NULL);
     if (!g_gm_stop) return;
     g_gm_clock = CreateThread(NULL, 0, gm_clock_proc, NULL, 0, NULL);
@@ -3549,6 +3587,11 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
             g_opl_chip.GenerateBlock2((Bitu)chunk, opl_buf);
         }
         float mus_gain = (float)g_music_volume / 127.0f;
+#ifdef DSA_KLANG
+        int16_t klang_buf[512 * 2];
+        bool use_klang = g_music_mode == DSA_MUSIC_MODE_GM && g_klang;
+        if (use_klang) g_klang->render(klang_buf, chunk);
+#endif
 
         for (int i = 0; i < chunk; ++i) {
             int32_t il = 0;
@@ -3567,6 +3610,12 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
                 il += s_opl;
                 ir += s_opl;
             }
+#ifdef DSA_KLANG
+            if (use_klang) {
+                il += klang_buf[i * 2 + 0];
+                ir += klang_buf[i * 2 + 1];
+            }
+#endif
             if (g_voc_active && g_voc_samples && g_voc_pos < g_voc_len) {
                 int32_t s_voc = (int32_t)((float)g_voc_samples[g_voc_pos++] * sfx_gain);
                 il += s_voc;
@@ -3597,10 +3646,17 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     g_stat_mixed_frames += (uint32_t)frames;
 }
 
+static const char *gm_name(void) {
+#ifdef DSA_KLANG
+    if (g_klang) return g_klang->name();
+#endif
+    return "Synth (General MIDI)";
+}
+
 static void dsa_update_window_title_music(void) {
     if (!g_window) return;
     const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? (g_cd_from_image ? "CD-Audio (CUE/BIN)" : "CD-Audio (OGG)")
-                         : (g_music_mode == DSA_MUSIC_MODE_GM) ? "Synth (General MIDI)"
+                         : (g_music_mode == DSA_MUSIC_MODE_GM) ? gm_name()
                          : (g_music_mode == DSA_MUSIC_MODE_OPL) ? "Synth (AdLib OPL2)" : "Aus";
     char title[256];
     snprintf(title, sizeof(title), "DSA: Die Schicksalsklinge [Musik: %s | F10=Wechsel, F11/F12=Lautst.]", mode_str);
@@ -3729,18 +3785,26 @@ void dsa_platform_set_music_mode(int mode) {
     if (g_prefer_cd &&
         !(g_cd_requested_track ? load_cd_track(g_cd_requested_track) : cd_tracks_present()))
         new_mode = DSA_MUSIC_MODE_GM;
+    bool klang_da = false;
+    (void)klang_da;
+#ifdef DSA_KLANG
+    if (new_mode == DSA_MUSIC_MODE_GM && !g_klang_tried) {
+        g_klang_tried = true;
+        char exe[MAX_PATH];
+        DWORD len = GetModuleFileNameA(NULL, exe, MAX_PATH);
+        while (len > 0 && exe[len - 1] != '\\') --len;
+        g_klang = dsa_klang_open(std::string(exe, len), DSA_AUDIO_FREQ);
+        if (g_klang) gm_send_initial_programs();
+    }
+    klang_da = g_klang != NULL;
+#endif
 #ifdef _WIN32
-    if (new_mode == DSA_MUSIC_MODE_GM && !g_hmidi_out) {
+    if (new_mode == DSA_MUSIC_MODE_GM && !g_hmidi_out && !klang_da) {
         if (midiOutOpen(&g_hmidi_out, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
             g_hmidi_out = NULL;
             new_mode = DSA_MUSIC_MODE_OPL;
         } else {
-            /* Initialprogramme aus MT32MPU.ADV, dort fuer die MIDI-Kanaele 2 bis 9
-             * (Index 1 bis 8). COMBAT beginnt vor dem ersten eigenen
-             * Programmwechsel. Spaetere Wechsel bleiben erhalten. */
-            const uint8_t programs[] = {68,48,95,78,41,3,110,122};
-            for (int i = 0; i < 8; ++i) gm_send_mt32_program((uint8_t)(i + 1), programs[i]);
-            gm_send_short(0xca, 16, 0);
+            gm_send_initial_programs();
             MIDIOUTCAPSA caps = {};
             UINT id;
             if (getenv("DSA_AUDIO_LOG") && midiOutGetID(g_hmidi_out, &id) == MMSYSERR_NOERROR &&
@@ -3876,6 +3940,10 @@ static void dsa_audio_shutdown(void) {
         midiOutClose(g_hmidi_out);
         g_hmidi_out = NULL;
     }
+#endif
+#ifdef DSA_KLANG
+    delete g_klang;
+    g_klang = NULL;
 #endif
     if (g_dump_wav_fp) {
         uint32_t total_len = g_dump_wav_bytes + 36;
