@@ -3102,6 +3102,39 @@ static signed int open_file_ci(const char *fname, int flags)
 		return 1;""",
         "seg026.c:save_sync_savegames",
     )
+    # Extra "Speichern ohne AP-Verlust" (DSA_EXTRA_SPEICHERN_OHNE_AP): wirkt wie APFREI.AN, aber in allen Fix-Stufen.
+    s26_txt = replace_once(
+        s26_txt,
+        """#if FIX_SPEICHERN
+	signed int ohne_ap = speichern_ohne_ap();
+#endif""",
+        """	/* Extra "Speichern ohne AP-Verlust" aus dem Starter, in jeder Fix-Stufe */
+	signed int ohne_ap = dsa_platform_extra_aktiv("DSA_EXTRA_SPEICHERN_OHNE_AP");
+#if FIX_SPEICHERN
+	if (!ohne_ap) ohne_ap = speichern_ohne_ap();
+#endif""",
+        "seg026.c:extra_speichern_ohne_ap",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """#if FIX_SPEICHERN
+		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY) && !ohne_ap) {
+#else
+		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY)) {
+#endif""",
+        """		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY) && !ohne_ap) {""",
+        "seg026.c:extra_speichern_ohne_ap_hinweis",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """#if FIX_SPEICHERN
+				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0) && !ohne_ap)
+#else
+				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0))
+#endif""",
+        """				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0) && !ohne_ap)""",
+        "seg026.c:extra_speichern_ohne_ap_abzug",
+    )
     s26_txt += """
 #if defined(__EMSCRIPTEN__)
 void dsa_web_reload_savegame_names(void)

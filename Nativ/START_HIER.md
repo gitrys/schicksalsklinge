@@ -98,6 +98,7 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_KLICKTON_AUS=1`: Der Klickton bleibt stumm, alle anderen Geräusche nicht.
 - `DSA_EXTRA_HELDENBILDER=1`: Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.
 - `DSA_EXTRA_EFFEKTE_LAUTSTAERKE=1..100`: Lautstärke der Soundeffekte in Prozent, die Musik bleibt gleich laut.
+- `DSA_EXTRA_SPEICHERN_OHNE_AP=1`: Speichern kostet auch außerhalb von Tempeln keine Abenteuerpunkte, der Hinweis im Speicherfenster entfällt. Das ist eine Regeländerung. `APFREI.AN` wirkt weiterhin, aber nicht in der Fassung ohne Fixes.
 
 ### Musikschalter
 | Schalter | Modus | Beschreibung |
