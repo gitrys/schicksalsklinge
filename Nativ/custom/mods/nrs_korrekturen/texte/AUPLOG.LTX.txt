@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T706
+8: GIBT NICHT => GIBT ES NICHT

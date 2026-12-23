@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T776
+3: PHEX => PHEX'
+# T927
+11: FERDES => TERRES
+# T928
+16: YANTU => YANTUR

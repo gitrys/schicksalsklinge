@@ -1,0 +1,21 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T848
+4: WOLLT!> => WOLLT?>
+# T849
+6: NEIN> => NEIN!>
+# T781
+10: ERSTMAL => ERST MAL
+# T850
+19: AUS => AUS.
+# T851
+27: GRIMRING> => GRIMRING.>
+# T852
+36: GEWALTIG> => GEWALTIG!>
+# T853
+37: SEIN> => SEIN.>
+# T854
+43: VIDSAND> => VIDSAND,>
+# T855
+44: WOHNT> => WOHNT.>
+# T856
+47: TISCH => TISCH.

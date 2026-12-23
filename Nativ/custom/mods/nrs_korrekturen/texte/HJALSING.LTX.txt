@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T931
+11: SWAFNANDSSONS => SWAFNANSSONS
+# T934
+14: GUDDASUINDEN => GUDDASUNDEN

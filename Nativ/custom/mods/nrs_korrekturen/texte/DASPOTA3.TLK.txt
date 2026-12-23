@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T846
+0: JEMAND => JEMAND:
+# T847
+43: BARSCH => BARSCH:

@@ -1,0 +1,15 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T784
+0: IRGEND ETWAS => IRGENDETWAS
+# T887
+50: WIR> => WIR!>
+# T888
+51: HETMANNS> => HETMANNS!>
+# T785
+57: ERSTENMAL, => ERSTEN MAL,
+# T722
+67: ANDERN => ANDEREN
+# T786
+77: SOLLS, => SOLL'S,
+# T723
+81: FREUNDLICHEN. => FREUNDLICH.

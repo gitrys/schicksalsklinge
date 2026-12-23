@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T740
+14: IN HÄNDEN => IN DEN HÄNDEN
+# T740
+14: HABEN> => HABEN.>

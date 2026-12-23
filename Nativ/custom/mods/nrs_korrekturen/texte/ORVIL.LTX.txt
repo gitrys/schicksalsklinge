@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T809
+11: HABEN...JETZT!> => HABEN... JETZT!>
+# T931
+19: SWAFNANDSSONS => SWAFNANSSONS

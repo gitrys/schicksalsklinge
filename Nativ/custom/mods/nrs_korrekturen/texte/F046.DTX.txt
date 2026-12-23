@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T759
+41: STÜMPERHAFTE => STÜMPERHAFTEN

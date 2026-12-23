@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T940
+5: HAAS => HAS
+# T707
+10: VARSCHWINDET!> => VERSCHWINDET!>

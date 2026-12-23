@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T828
+48: HAUS> => HAUS.>
+# T829
+54: GESAGT?> => GESAGT!>
+# T830
+108: WÜRDET ?> => WÜRDET?>
+# T831
+145: <MACHT => <MACHT,
+# T832
+153: KÖNNT> => KÖNNT!>

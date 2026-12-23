@@ -1,0 +1,19 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T833
+4: GEFUNDEN> => GEFUNDEN.>
+# T834
+5: SIND> => SIND.>
+# T716
+31: WACHAUSES => WACHHAUSES
+# T835
+59: <HM> => <HM.>
+# T836
+88: SPIONE?> => SPIONE.>
+# T837
+89: EINE WACHE => EINE WACHE:
+# T838
+105: ENTLANG> => ENTLANG.>
+# T839
+111: BELEIDIGEN.> => BELEIDIGEN?>
+# T840
+120: RISKIEREN> => RISKIEREN.>

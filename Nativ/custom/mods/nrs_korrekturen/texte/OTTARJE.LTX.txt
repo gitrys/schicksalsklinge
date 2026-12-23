@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T937
+4: WALLASON => WALLASSON
+# T938
+16: WALLASONS => WALLASSONS

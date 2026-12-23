@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T708
+9: VILLEICHT => VIELLEICHT
+# T709
+13: EINEN => EINES

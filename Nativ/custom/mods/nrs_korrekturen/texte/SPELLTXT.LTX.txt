@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T742
+5: %S => %s
+# T904
+6: GEBANNT, => GEBANNT
+# T743
+70: SCHUZTAMULETT, => SCHUTZAMULETT,
+# T744
+96: VERWANDLET => VERWANDELT

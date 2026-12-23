@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T942
+54: THORFINSSON => TORFINSSON
+# T943
+65: TREBEORN KOLLBERG => TREBORN KOLBERG
+# T944
+67: THOMAR => TIOMAR

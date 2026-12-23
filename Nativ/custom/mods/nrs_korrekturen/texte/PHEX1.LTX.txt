@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T752
+24: FINDEN SIE => FINDET IHR
+# T914
+25: OHNE, => OHNE
+# T753
+33: MÖGLCHERWEISE => MÖGLICHERWEISE
+# T754
+46: GROSSZÜGUG => GROSSZÜGIG
+# T755
+91: DAS => DA
