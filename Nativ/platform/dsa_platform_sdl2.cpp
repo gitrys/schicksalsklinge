@@ -4072,6 +4072,12 @@ int dsa_platform_extra_aktiv(const char *schalter) {
 int dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge) {
     return dsa_mods::oeffne(dateiname, original_fd, laenge);
 }
+int dsa_platform_mod_skript(int nr, const char **id, const char **pfad) {
+    return dsa_mods::skript(nr, id, pfad);
+}
+void dsa_platform_mod_melde(const char *zeile) {
+    dsa_mods::melde("%s", zeile);
+}
 
 int dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len) {
     if (!voc_data || voc_len < 32) return 0;

@@ -27,6 +27,8 @@ QUELLE_DIR = ROOT_DIR / "Quelle"
 BE_DOSBOX_DIR = QUELLE_DIR / "BrightEyes_DOSBox"
 FINAL_SRC_DIR = PORT_DIR / "src"
 SRC_DIR = Path("/tmp/schick_src_stage") if os.name != "nt" else FINAL_SRC_DIR
+# Dateien des Ports ohne Gegenstueck in Quelle/, sie werden nicht veraendert
+EIGENE_DATEIEN = ("seg074_minimap.c", "seg_lua.c", "seg_lua_bibliothek.c")
 
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:
@@ -4363,6 +4365,148 @@ const uint8_t g_palette_fight2[32][3] = {
     s94_p.write_text(s94_txt, encoding="latin-1")
 
 
+def patch_lua_haken() -> None:
+    """Haken fuer Lua-Skripte (platform/dsa_lua.h, src/seg_lua.c). In der Stufe Original faellt alles weg."""
+    schritte = {
+        "seg002.c": [
+            ('#include "dsa_platform.h"\n', '#include "dsa_platform.h"\n#include "dsa_lua.h"\n'),
+            ("void sub_hero_le(struct struct_hero *hero, const signed int le)\n{",
+             "void sub_hero_le(struct struct_hero *hero, signed int le)\n{"),
+            ("""	struct struct_fighter *p_fighter;
+	struct struct_hero *hero_i;
+
+	if (!hero->flags.dead && (le > 0)) {
+""",
+             """	struct struct_fighter *p_fighter;
+	struct struct_hero *hero_i;
+
+#if DSA_LUA
+	if (!hero->flags.dead && (le > 0)) {
+		le = dsa_lua_schaden(hero, le);
+	}
+#endif
+
+	if (!hero->flags.dead && (le > 0)) {
+"""),
+            ("void add_hero_ap(struct struct_hero *hero, const int32_t ap)\n{",
+             "void add_hero_ap(struct struct_hero *hero, int32_t ap)\n{"),
+            ("""signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, const signed int handicap)
+{
+""",
+             """signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, signed int handicap)
+{
+#if DSA_LUA
+	handicap = dsa_lua_eigenschaftsprobe(hero, attrib_id, handicap);
+#endif
+"""),
+            ("	hero->ap += ap;\n",
+             """#if DSA_LUA
+	if (ap > 0) {
+		ap = dsa_lua_ap(hero, ap);
+	}
+#endif
+	hero->ap += ap;
+"""),
+        ],
+        "seg026.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("""		load_area_description(2);
+
+		g_update_statusline = sl_bak;
+""",
+             """		load_area_description(2);
+
+#if DSA_LUA
+		sg_datei(g_text_output_buf, answer);
+		dsa_lua_geladen(g_text_output_buf);
+#endif
+
+		g_update_statusline = sl_bak;
+"""),
+            ("""		if (slot >= SG_ORIGINAL) {
+			sg_mehr_namen_schreiben();
+""",
+             """#if DSA_LUA
+		sg_datei(g_text_output_buf, slot);
+		dsa_lua_gespeichert(g_text_output_buf);
+#endif
+
+		if (slot >= SG_ORIGINAL) {
+			sg_mehr_namen_schreiben();
+"""),
+        ],
+        "seg041.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const signed int preserve_renegade)\n{",
+             "void FIG_damage_enemy(struct enemy_sheet *enemy, signed int damage, const signed int preserve_renegade)\n{"),
+            ("	/* subtract the damage from the enemies LE */\n",
+             """#if DSA_LUA
+	if (damage > 0) {
+		damage = dsa_lua_gegner_schaden(enemy->monster_id, damage);
+	}
+#endif
+
+	/* subtract the damage from the enemies LE */
+"""),
+        ],
+        "seg066.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("""			options = enter_location(gs_town_id);
+		}
+""",
+             """			options = enter_location(gs_town_id);
+		}
+
+#if DSA_LUA
+		if (((gs_y != gs_y_bak) || (gs_x != gs_x_bak)) && (gs_town_loc_type == LOCTYPE_NONE)) {
+			dsa_lua_stadt_schritt();
+		}
+#endif
+"""),
+        ],
+        "seg098.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("""	if ((spell_id >= 1) && (spell_id <= 85)) {
+
+#if !defined(__BORLANDC__)
+		D1_INFO("%s Zauberprobe""",
+             """	if ((spell_id >= 1) && (spell_id <= 85)) {
+
+#if DSA_LUA
+		handicap = dsa_lua_zauberprobe(hero, spell_id, handicap);
+#endif
+
+#if !defined(__BORLANDC__)
+		D1_INFO("%s Zauberprobe"""),
+        ],
+        "seg103.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("""	signed int randval;
+	signed int e_talentval;
+
+	/* only talents from Schusswaffen on: no test for melee weapon talents */
+	if ((talent_id >= TA_SCHUSSWAFFEN) && (talent_id <= TA_SINNESSCHAERFE)) {
+""",
+             """	signed int randval;
+	signed int e_talentval;
+
+	/* only talents from Schusswaffen on: no test for melee weapon talents */
+	if ((talent_id >= TA_SCHUSSWAFFEN) && (talent_id <= TA_SINNESSCHAERFE)) {
+
+#if DSA_LUA
+		handicap = dsa_lua_talentprobe(hero, talent_id, handicap);
+#endif
+"""),
+        ],
+    }
+    for name, ersetzungen in schritte.items():
+        pfad = SRC_DIR / name
+        txt = pfad.read_text(encoding="latin-1")
+        for nr, (alt, neu) in enumerate(ersetzungen):
+            txt = replace_once(txt, alt, neu, f"{name}:lua_{nr}")
+        pfad.write_text(txt, encoding="latin-1")
+
+
 def generate_ngen_embed_c() -> None:
     """
     Erzeugt Port/src/ngen_embed.c aus Port/tools/ngen_base.c (BrightEyes src/gen/ngen.c, GPL v3).
@@ -5212,6 +5356,8 @@ def instrument_coverage_and_stubs() -> None:
     func_id = 0
 
     for seg_p in sorted(SRC_DIR.glob("seg*.c")):
+        if seg_p.name in EIGENE_DATEIEN:
+            continue
         seg_name = seg_p.stem
         txt = seg_p.read_text(encoding="latin-1")
 
@@ -5626,14 +5772,15 @@ def main() -> int:
     print("[prepare_sources] Wende Port-Anpassungen auf Port/src/ an ...")
     patch_platform_and_headers()
     patch_segments()
+    patch_lua_haken()
     generate_ngen_embed_c()
     instrument_coverage_and_stubs()
     generate_datseg_status_h(SRC_DIR / "datseg.c", SRC_DIR / "datseg.h", SRC_DIR / "datseg_status.h")
     strip_original_data_tables()
 
     if SRC_DIR != FINAL_SRC_DIR:
-        # Eigene Datei des Ports ohne Gegenstueck in Quelle/, bleibt unveraendert
-        shutil.copy2(FINAL_SRC_DIR / "seg074_minimap.c", SRC_DIR / "seg074_minimap.c")
+        for name in EIGENE_DATEIEN:
+            shutil.copy2(FINAL_SRC_DIR / name, SRC_DIR / name)
         FINAL_SRC_DIR.mkdir(parents=True, exist_ok=True)
         (FINAL_SRC_DIR / "AIL").mkdir(parents=True, exist_ok=True)
         rel_src_dir = PORT_DIR / "release" / "src"

@@ -31,6 +31,7 @@
 
 #include "v302de.h"
 #include "common.h"
+#include "dsa_lua.h"
 
 #include "seg002.h"
 #include "seg004.h"
@@ -736,6 +737,10 @@ signed int test_spell(struct struct_hero *hero, const signed int spell_id, signe
 	}
 
 	if ((spell_id >= 1) && (spell_id <= 85)) {
+
+#if DSA_LUA
+		handicap = dsa_lua_zauberprobe(hero, spell_id, handicap);
+#endif
 
 #if !defined(__BORLANDC__)
 		D1_INFO("%s Zauberprobe %s %+d (TaW %d)", hero->alias, names_spell[spell_id], handicap, hero->spells[spell_id]);

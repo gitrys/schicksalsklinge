@@ -38,6 +38,7 @@
 #include <fcntl.h>
 #endif
 #include "common.h"
+#include "dsa_lua.h"
 
 #include "seg002.h"
 #include "seg003.h"
@@ -1704,6 +1705,12 @@ signed int town_step(void)
 		if (!i) {
 			options = enter_location(gs_town_id);
 		}
+
+#if DSA_LUA
+		if (((gs_y != gs_y_bak) || (gs_x != gs_x_bak)) && (gs_town_loc_type == LOCTYPE_NONE)) {
+			dsa_lua_stadt_schritt();
+		}
+#endif
 
 		/* random city event? */
 		/* check if the party has moved to another square */
