@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T361
+10: GEPÄCK. => GEPÄCK:
+# T228
+13: BETRETET => BETRETET,

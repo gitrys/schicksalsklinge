@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T39
+74: FASSUNGLOS => FASSUNGSLOS

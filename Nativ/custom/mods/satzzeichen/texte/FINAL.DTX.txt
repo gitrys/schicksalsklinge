@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T226
+18: GRIFF, => GRIFF
+# T227
+54: SCHATZ MITNEHMEN => SCHATZ MITNEHMEN,

@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T69
+28: SEIT => SEID
+# T70
+65: LETZEN => LETZTEN

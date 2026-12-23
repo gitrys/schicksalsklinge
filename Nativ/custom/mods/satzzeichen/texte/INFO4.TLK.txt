@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T196
+16: EGILSDOTTER => EGILSDOTTER,
+# T195
+30: <HIER => <HIER,
+# T335
+32: HINZU. => HINZU:
+# T336
+34: HINZU. => HINZU:
+# T439
+34: JETZT...ALSO, => JETZT... ALSO,

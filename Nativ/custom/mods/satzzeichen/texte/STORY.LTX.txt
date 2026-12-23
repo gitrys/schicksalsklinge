@@ -1,0 +1,13 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T212
+1: HOFFE => HOFFE,
+# T213
+2: FETTER MANN => FETTER MANN,
+# T214
+8: SAGEN => SAGEN,
+# T313
+8: HERZEN...>. => HERZEN...>
+# T215
+11: HIER => HIER,
+# T216
+14: FÜRCHTE => FÜRCHTE,

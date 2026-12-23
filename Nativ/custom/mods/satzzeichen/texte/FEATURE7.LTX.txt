@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T449
+3: FÜHRT EINE \x0ATREPPE => FÜHRT EINE\x0ATREPPE
+# T303
+18: FORTSETZEN => FORTSETZEN?

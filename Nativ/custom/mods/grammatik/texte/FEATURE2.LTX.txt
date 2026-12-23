@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T114
+45: DIE IM => DIE IN DEN
+# T115
+73: AUF DEM HOHLWEG, => AUF DEN HOHLWEG,

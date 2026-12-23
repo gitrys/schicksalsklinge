@@ -1,0 +1,25 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T282
+10: GEFREUT> => GEFREUT.>
+# T283
+11: DUKATEN> => DUKATEN.>
+# T284
+13: NICHT> => NICHT.>
+# T299
+18: ANSONSTEN.> => ANSONSTEN...>
+# T285
+23: SELBST> => SELBST.>
+# T286
+31: TEUER> => TEUER.>
+# T287
+36: KARTE> => KARTE.>
+# T288
+37: KARTE> => KARTE.>
+# T289
+49: BESUCH> => BESUCH.>
+# T368
+77: <ES => ES
+# T368
+77: %s.> => %s.
+# T337
+84: %s. => %s:

@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T136
+73: STIMMTS?> => STIMMT'S?>

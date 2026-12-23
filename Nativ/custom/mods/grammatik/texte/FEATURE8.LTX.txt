@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T90
+7: BRINGEN. => BRINGT.
+# T91
+45: ANGELANGT. => ANLANGT.

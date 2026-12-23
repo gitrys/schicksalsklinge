@@ -1,0 +1,17 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T204
+14: MANN => MANN,
+# T205
+24: BEREIT => BEREIT,
+# T448
+33: ZEIT- => ZEIT -
+# T305
+40: VERSUCHEN => VERSUCHEN?
+# T206
+63: HEISST => HEISST,
+# T207
+63: HJORE => HJORE,
+# T385
+63: WOHL! => WOHL!>
+# T208
+64: ALLES WAS\x0AIHR TUN KÖNNT, IST => ALLES, WAS\x0AIHR TUN KÖNNT, IST,

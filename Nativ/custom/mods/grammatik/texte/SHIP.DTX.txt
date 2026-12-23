@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T103
+8: DÄMONEN, => DÄMON,
+# T104
+10: IM <VIER WINDE>. => IN DEN <VIER WINDEN>.
+# T105
+20: AUF, DAS => AUF, DIE
+# T149
+20: EIN MAL => EINMAL

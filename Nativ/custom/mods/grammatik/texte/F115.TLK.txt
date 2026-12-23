@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T126
+10: HINÜBER ZU SCHWIMMEN? => HINÜBERZUSCHWIMMEN?
+# T152
+32: WEITER ZU KOMMEN, => WEITERZUKOMMEN,
+# T106
+73: TRETE => TRETET

@@ -1,0 +1,19 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T326
+0: BODIR => BODIR.
+# T327
+6: AUSSEHEN> => AUSSEHEN!>
+# T233
+26: HERBEI => HERBEI,
+# T463
+64: IHR LENKT \x0DEURE => IHR LENKT\x0DEURE
+# T328
+66: STOSSEN>. => STOSSEN.>
+# T329
+76: AUF => AUF.
+# T330
+78: LIEGEN >\x0DMEINT => LIEGEN.> MEINT
+# T234
+87: MAL => MAL,
+# T331
+87: SEIN!> => SEIN?>

@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T21
+18: HANDELSTRASSE => HANDELSSTRASSE

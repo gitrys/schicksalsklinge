@@ -1,0 +1,23 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T290
+34: FEHLT> => FEHLT.>
+# T342
+34: GLEICH. => GLEICH:
+# T274
+42: AUS>. => AUS.>
+# T291
+45: JETZT> => JETZT?>
+# T296
+51: PERGAMENT => PERGAMENT.
+# T240
+52: NACH %s => NACH %s.
+# T382
+52: MITNEHMEN. => MITNEHMEN.>
+# T292
+56: MIT> => MIT.>
+# T293
+58: ORT> => ORT.>
+# T290
+63: FEHLT> => FEHLT.>
+# T342
+63: GLEICH. => GLEICH:

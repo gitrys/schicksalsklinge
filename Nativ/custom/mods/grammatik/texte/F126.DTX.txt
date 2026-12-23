@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T99
+27: BLEIBEN => BLEIBT
+# T149
+27: EIN MAL => EINMAL
+# T119
+35: SEIL, ODER\x0DEIN STABZAUBER WÄREN => SEIL ODER\x0DEIN STABZAUBER WÄRE

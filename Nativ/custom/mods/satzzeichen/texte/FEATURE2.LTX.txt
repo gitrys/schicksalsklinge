@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T241
+0: IST, => IST.
+# T445
+27: HALS GETROFFEN, \x0AAUGENBLICKLICH => HALS GETROFFEN,\x0AAUGENBLICKLICH
+# T302
+33: IHR? => IHR
+# T303
+72: FORTSETZEN => FORTSETZEN?

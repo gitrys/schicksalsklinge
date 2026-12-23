@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T319
+1: WAND => WAND.
+# T357
+4: MIT SICH. => BEI SICH:
+# T372
+20: ERTÖNT@\xF2VERSUCHE => ERTÖNT:@\xF2<VERSUCHE
+# T372
+20: REINZULEGEN!\xF0 => REINZULEGEN!>\xF0
+# T459
+32: DUMM.@ SEHT IHR, => DUMM.@SEHT IHR,

@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T94
+19: MÖGEN => MÖGE
+# T117
+72: HANDELSHERREN => HANDELSHERRN
+# T145
+75: WIEVIELE => WIE VIELE

@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T32
+26: SONDER => SONDERN
+# T31
+37: SCHWERFÄLLLT.> => SCHWERFÄLLT.>
+# T33
+141: UNSTURZ => UMSTURZ
+# T34
+194: DANNN => DANN
+# T35
+207: AUSSERORDENTÖICHES => AUSSERORDENTLICHES

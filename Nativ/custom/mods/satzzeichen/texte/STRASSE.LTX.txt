@@ -1,0 +1,13 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T388
+95: \xF2<%s>\xF0 => \xF2%s>\xF0
+# T389
+96: \xF2<%s>\xF0 => \xF2%s>\xF0
+# T390
+97: \xF2<%s>\xF0 => \xF2%s>\xF0
+# T391
+98: \xF2<%s>\xF0 => \xF2%s>\xF0
+# T314
+125: KÄSETOAST!>. => KÄSETOAST!>
+# T353
+125: STAMMELT => STAMMELT:

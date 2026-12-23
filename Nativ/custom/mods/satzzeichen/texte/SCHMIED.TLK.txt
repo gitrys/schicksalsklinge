@@ -1,0 +1,15 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T379
+17: HAMMER.> => HAMMER.
+# T260
+20: AN.. => AN.
+# T414
+159: NICHT UNGESTRAFT, \x0DHAT => NICHT UNGESTRAFT,\x0DHAT
+# T185
+172: DÜMMER => DÜMMER,
+# T415
+200: NICHTS.  ALSO, KENNT => NICHTS. ALSO, KENNT
+# T431
+216: ES. > => ES.>
+# T416
+236: DUMM?  IHR TUT => DUMM? IHR TUT

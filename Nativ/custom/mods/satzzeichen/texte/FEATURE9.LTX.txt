@@ -1,0 +1,17 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T312
+11: KÖNNEN?> => KÖNNEN.>
+# T345
+11: ENTGEGEN => ENTGEGEN:
+# T346
+14: DREIN => DREIN:
+# T347
+32: STIMME => STIMME:
+# T348
+37: EUCH => EUCH:
+# T349
+43: BEDROHLICH => BEDROHLICH:
+# T350
+45: AUF %s => AUF %s:
+# T451
+69: BEIM  ABSTIEG STOLPERT => BEIM ABSTIEG STOLPERT

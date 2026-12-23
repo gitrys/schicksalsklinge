@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T454
+1: BEFINDET.@ VOR DEM => BEFINDET.@VOR DEM
+# T315
+69: EINTRITT!>. => EINTRITT!>

@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T399
+0: %d.STUFE => %d. STUFE
+# T245
+29: VERSCHWENDEN => VERSCHWENDEN!

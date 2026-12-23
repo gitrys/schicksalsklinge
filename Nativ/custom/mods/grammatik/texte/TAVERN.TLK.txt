@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T137
+86: <NAJA, => <NA JA,
+# T85
+210: THORWALER IN => THORWALER IM

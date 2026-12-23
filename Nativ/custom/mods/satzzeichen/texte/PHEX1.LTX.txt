@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T453
+25: KNALLEN.@ IHR STEHT => KNALLEN.@IHR STEHT
+# T387
+49: FRAGEN...> => FRAGEN...
+# T351
+77: UNWIRSCH => UNWIRSCH:

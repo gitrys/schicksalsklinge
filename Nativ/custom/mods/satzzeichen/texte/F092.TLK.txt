@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T324
+11: BUSCH => BUSCH.
+# T232
+49: WEITER, => WEITER
+# T325
+53: KOMMEN => KOMMEN.
+# T367
+53: VERGESSE. => VERGESSE:

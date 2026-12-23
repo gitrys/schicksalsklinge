@@ -1,0 +1,17 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T193
+8: ABZUWARTEN; => ABZUWARTEN,
+# T272
+31: UNTERWEGS>. => UNTERWEGS.>
+# T275
+34: ORVIL> => ORVIL.>
+# T276
+35: GEHOLFEN> => GEHOLFEN.>
+# T194
+40: KLOPFEN, => KLOPFEN
+# T277
+78: ÜBERMITTELN> => ÜBERMITTELN?>
+# T294
+94: EUCH => EUCH.
+# T273
+98: HAT>. => HAT.>

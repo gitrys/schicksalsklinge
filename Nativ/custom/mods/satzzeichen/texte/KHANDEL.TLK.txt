@@ -1,0 +1,29 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T180
+0: MIT EUCH => MIT EUCH,
+# T257
+2: RAUM => RAUM.
+# T412
+2: VOLLER INTERESSE \x0DDIE => VOLLER INTERESSE\x0DDIE
+# T413
+2: DER KRÄUTERHÄNDLER \x0DDEN => DER KRÄUTERHÄNDLER\x0DDEN
+# T377
+29: SEIN! => SEIN!>
+# T378
+30: ZITTERT! => ZITTERT!>
+# T181
+39: FERN => FERN,
+# T429
+56: HINAUS.>DER => HINAUS.> DER
+# T182
+59: BEORN => BEORN,
+# T183
+61: SCHON => SCHON,
+# T258
+70: WOLLTEN..?> => WOLLTEN...?>
+# T430
+80: ABHAUEN... > => ABHAUEN...>
+# T259
+82: SEIN? > => SEIN!>
+# T184
+87: SAGT => SAGT,

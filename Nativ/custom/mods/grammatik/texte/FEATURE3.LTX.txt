@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T88
+86: FÜNFZEHN TIERE, WENN NICHT GAR MEHR => UM FÜNFZEHN TIERE, WENN NICHT GAR MEHR,

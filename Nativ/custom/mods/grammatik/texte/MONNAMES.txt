@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T76
+11: GROSSE SCHRÖTER.. => GROSSE.R SCHRÖTER. SCHRÖTER
+# T77
+64: ZWERGENVETERAN..E => ZWERGENVETERAN..EN

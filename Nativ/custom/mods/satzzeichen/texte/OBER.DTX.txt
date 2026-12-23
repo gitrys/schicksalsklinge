@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T358
+14: ERTÖNT@<WER MIR OPFERT => ERTÖNT:@<WER MIR OPFERT,
+# T359
+15: SAGT => SAGT:
+# T360
+22: LAUT => LAUT:

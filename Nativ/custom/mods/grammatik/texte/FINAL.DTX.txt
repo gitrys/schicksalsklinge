@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T101
+13: UNVERSCHLOSSEN => UNVERSCHLOSSENE
+# T124
+35: NOCHEINMAL => NOCH EINMAL
+# T102
+50: VERROSTET => VERROSTETE

@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T374
+16: RAUM.> => RAUM.
+# T364
+26: BRÜLLT ER => BRÜLLT ER:
+# T375
+57: <DER => DER
+# T461
+76: VORAUS...JETZT.> => VORAUS... JETZT.>
+# T365
+92: FRAGT => FRAGT:

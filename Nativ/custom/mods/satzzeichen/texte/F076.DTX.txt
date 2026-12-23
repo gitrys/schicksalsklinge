@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T159
+5: FLEDERMÄUSE; => FLEDERMÄUSE,
+# T317
+7: KÄMPFEN => KÄMPFEN?

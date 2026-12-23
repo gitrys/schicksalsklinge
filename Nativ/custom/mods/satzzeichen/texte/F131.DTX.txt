@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T225
+18: RUDERBOOT => RUDERBOOT,
+# T223
+26: HINSEHEN, => HINSEHEN

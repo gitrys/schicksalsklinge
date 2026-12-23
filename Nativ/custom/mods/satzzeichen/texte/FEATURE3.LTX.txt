@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T446
+32: MÜHE.  DIE GANZE => MÜHE. DIE GANZE
+# T303
+41: FORTSETZEN => FORTSETZEN?
+# T304
+65: DURCHSUCHEN => DURCHSUCHEN?
+# T201
+70: BESCHLIESST => BESCHLIESST,

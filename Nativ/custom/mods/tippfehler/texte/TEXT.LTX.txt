@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T14
+354: MARKTAG => MARKTTAG
+# T13
+514: ZERRREISSEN? => ZERREISSEN?

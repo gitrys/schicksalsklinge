@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T251
+82: GEWORDEN??> => GEWORDEN?>
+# T238
+84: VERHELFEN> => VERHELFEN.>
+# T175
+86: EUCH, => EUCH
+# T174
+101: ENTLANG FAHREN => ENTLANG FAHREN,

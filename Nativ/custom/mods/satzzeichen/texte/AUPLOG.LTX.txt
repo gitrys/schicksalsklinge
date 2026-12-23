@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T155
+10: SEID. => SEID,
+# T156
+11: SOLLTET. => SOLLTET,

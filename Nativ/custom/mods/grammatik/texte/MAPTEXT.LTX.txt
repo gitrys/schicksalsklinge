@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T82
+31: EIN => EINE
+# T83
+37: ORTE AN => ORTE AM

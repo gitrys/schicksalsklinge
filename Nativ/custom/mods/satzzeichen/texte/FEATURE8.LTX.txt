@@ -1,0 +1,15 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T209
+14: ERSTRAHLT => ERSTRAHLT,
+# T158
+15: HAND UND, => HAND, UND
+# T306
+20: SCHENKEN => SCHENKEN?
+# T307
+24: VERSCHWINDEN => VERSCHWINDEN?
+# T311
+27: HELFEN??> => HELFEN?>
+# T344
+27: BEMERKT => BEMERKT:
+# T450
+47: 10.PERAINE => 10.^PERAINE

@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T120
+21: GARNICHT => GAR NICHT
+# T133
+42: ALCHIMIE GRUNDAUSRÜSTUNG => ALCHIMIE-GRUNDAUSRÜSTUNG

@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T355
+22: SICH. => SICH:
+# T356
+23: ERKENNEN. => ERKENNEN:

@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T218
+93: VERHINDERN => VERHINDERN,
+# T219
+120: SCHNELLER => SCHNELLER,

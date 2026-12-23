@@ -1,0 +1,13 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T154
+12: NICHTS, => NICHTS
+# T396
+12: \xF1ANGBODIRTAL\xF0BEI => \xF1ANGBODIRTAL\xF0@BEI
+# T397
+17: -UND => UND
+# T404
+50: HOF\xF0@ DIESER HOF => HOF\xF0@DIESER HOF
+# T236
+118: WEG => WEG.
+# T403
+131: GIBT...VOR => GIBT... VOR

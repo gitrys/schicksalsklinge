@@ -1,0 +1,13 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T362
+9: FRAGEN => FRAGEN:
+# T373
+25: KLEIDUNG.> => KLEIDUNG.
+# T363
+39: RUFT => RUFT:
+# T321
+48: BESTEHT..> => BESTEHT...>
+# T322
+69: NICHT> => NICHT.>
+# T460
+89: WACHE@<KEINEN \x0DSCHRITT => WACHE@<KEINEN\x0DSCHRITT

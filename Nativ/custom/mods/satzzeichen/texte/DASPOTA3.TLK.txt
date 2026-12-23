@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T323
+9: JEDEM> => JEDEM.>
+# T462
+53: LEBENDIG...NOCH.> => LEBENDIG... NOCH.>

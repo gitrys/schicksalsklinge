@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T162
+10: VERHEXT, => VERHEXT
+# T161
+34: DENKE => DENKE,
+# T153
+38: HALTEN => HALTEN,

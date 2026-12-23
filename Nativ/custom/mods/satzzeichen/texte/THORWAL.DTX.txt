@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T243
+1: 20^DUKATEN GEFÜLLT => 20^DUKATEN - GEFÜLLT
+# T223
+7: HINSEHEN, => HINSEHEN
+# T230
+22: KLETTERN => KLETTERN,
+# T231
+54: GARDOSCH => GARDOSCH,

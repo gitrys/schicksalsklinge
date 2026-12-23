@@ -1,0 +1,13 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T253
+57: WAS?.> => WAS?>
+# T376
+67: BELEHREN! => BELEHREN!>
+# T254
+88: WÜSSTEN..> => WÜSSTEN...>
+# T178
+128: TUT => TUT,
+# T256
+140: MIR> => MIR!>
+# T255
+148: KOMMEN. => KOMMEN:

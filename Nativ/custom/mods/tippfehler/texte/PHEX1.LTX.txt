@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T48
+4: DIESES => DIESEN
+# T49
+4: APRUPT => ABRUPT

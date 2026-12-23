@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T354
+20: SICH => SICH:
+# T220
+34: HIN, => HIN

@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T97
+7: TAUSENDE => TAUSEND
+# T98
+29: EIN => EINE

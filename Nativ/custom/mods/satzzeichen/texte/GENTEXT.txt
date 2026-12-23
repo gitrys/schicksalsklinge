@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T400
+267: \xF2GRAFIK\xF0 => \xF2@@GRAFIK@\xF0

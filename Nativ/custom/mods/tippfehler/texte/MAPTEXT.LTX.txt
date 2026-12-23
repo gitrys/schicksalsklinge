@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T15
+11: ACHZIG => ACHTZIG
+# T16
+47: GROSSTE => GRÖSSTE
+# T17
+81: EINZELNDER => EINZELNER

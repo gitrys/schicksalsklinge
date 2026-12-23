@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T22
+12: FREUDE => FREUNDE
+# T23
+104: MIT => MIR

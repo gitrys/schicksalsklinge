@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T176
+0: <HALLO REISENDE> => <HALLO, REISENDE!>
+# T177
+8: TJA => TJA,
+# T157
+27: WART => WART,

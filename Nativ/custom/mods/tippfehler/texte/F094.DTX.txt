@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T57
+2: SPINTEN => SPINDEN
+# T58
+30: ENTGÜLTIG => ENDGÜLTIG

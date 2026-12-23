@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T141
+31: WARS, => WAR'S,
+# T142
+34: SAGS => SAG'S
+# T138
+48: VIERTEL STUNDE => VIERTELSTUNDE
+# T113
+59: WIEDER DER => WIEDER DIE
+# T142
+63: SAGS => SAG'S

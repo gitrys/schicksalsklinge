@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T51
+106: KÜRZERSTER => KÜRZESTER
+# T52
+119: VRSCHWINDET. => VERSCHWINDET.
+# T71
+140: SCHLIEßLICH => SCHLIESSLICH
+# T72
+141: VERMIßT => VERMISST
+# T73
+142: VERMIßT => VERMISST

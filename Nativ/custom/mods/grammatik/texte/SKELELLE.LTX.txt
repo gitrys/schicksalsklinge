@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T134
+4: RAUS KOMMT!> => RAUSKOMMT!>

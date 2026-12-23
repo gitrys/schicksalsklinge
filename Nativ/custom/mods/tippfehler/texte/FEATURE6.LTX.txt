@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T45
+1: VERSCHINDET => VERSCHWINDET
+# T46
+64: SEIT => SEID

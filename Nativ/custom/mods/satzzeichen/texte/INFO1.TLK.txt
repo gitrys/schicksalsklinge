@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T338
+6: GESAGT. => GESAGT:
+# T339
+23: GESAGT. => GESAGT:
+# T198
+44: IST => IST,
+# T340
+63: PHEXCAER. => PHEXCAER:

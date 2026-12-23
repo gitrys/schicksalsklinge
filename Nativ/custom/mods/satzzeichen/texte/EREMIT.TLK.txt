@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T440
+5: IHR EINGETRETEN, \x0DLÄUFT => IHR EINGETRETEN,\x0DLÄUFT

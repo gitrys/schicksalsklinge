@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T170
+25: ZU => ZU,
+# T172
+32: AUSKENNT => AUSKENNT,
+# T171
+36: HEILERIN => HEILERIN,

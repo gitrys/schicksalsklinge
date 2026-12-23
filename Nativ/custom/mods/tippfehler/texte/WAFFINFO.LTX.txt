@@ -1,0 +1,5 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T53
+4: BEISPEILSWEISE => BEISPIELSWEISE
+# T54
+108: ERNSTZUNEHEMENDE => ERNSTZUNEHMENDE

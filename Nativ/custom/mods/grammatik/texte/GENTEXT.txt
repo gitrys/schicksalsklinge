@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T74
+261: NAME => NAMEN
+# T130
+270: WIEVIELE => WIE VIELE
+# T131
+271: WIEVIELE => WIE VIELE

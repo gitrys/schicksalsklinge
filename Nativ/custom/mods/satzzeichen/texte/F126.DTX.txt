@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T224
+25: HIEB => HIEB,
+# T318
+40: LASSEN => LASSEN?
+# T160
+55: UNGEMÜTLICHEN, => UNGEMÜTLICHEN

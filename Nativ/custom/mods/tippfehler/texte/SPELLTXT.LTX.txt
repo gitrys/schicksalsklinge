@@ -1,0 +1,9 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T7
+41: GESAMMTES => GESAMTES
+# T10
+67: VERBESSTER. => VERBESSERT.
+# T9
+88: UNTERSTÜZT => UNTERSTÜTZT
+# T8
+98: MAGIERESITENZ => MAGIERESISTENZ

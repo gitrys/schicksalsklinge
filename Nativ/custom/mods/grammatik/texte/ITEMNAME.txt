@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T132
+63: GULMOND BL.ATT.ÄTTER => GULMONDBL.ATT.ÄTTER
+# T75
+80: KETTENHEMD..E => KETTENHEMD..EN
+# T107
+155: (STARK).ÄNKE => (STARK).ÄNKE (STARK)

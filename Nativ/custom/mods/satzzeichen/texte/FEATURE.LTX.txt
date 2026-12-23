@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T441
+19: AUFFÜLLEN.@ WOLLT IHR => AUFFÜLLEN.@WOLLT IHR
+# T370
+28: IHR? => IHR?>
+# T301
+30: HAST => HAST.

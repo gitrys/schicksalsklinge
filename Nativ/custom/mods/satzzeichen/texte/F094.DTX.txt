@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T458
+7: EINIGE  ZU REGELMÄSSIGE => EINIGE ZU REGELMÄSSIGE
+# T222
+11: ZUFALL, ALS ABSICHT, => ZUFALL ALS ABSICHT
+# T242
+30: %s. => %s

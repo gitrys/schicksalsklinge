@@ -1,0 +1,15 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T78
+292: HELD => HELDEN
+# T81
+517: UNSEREM => EUREM
+# T79
+567: HELD => HELDEN
+# T80
+618: HELD => HELDEN
+# T108
+685: KAIRAN => KAIRANS
+# T109
+765: WAR => IST
+# T110
+834: NAME => NAMEN

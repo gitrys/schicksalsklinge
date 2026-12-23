@@ -1,0 +1,7 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T41
+24: ERGREIFEN IH => ERGREIFEN IN
+# T42
+50: EINDINGEN? => EINDRINGEN?
+# T43
+56: AUSEINENDER. => AUSEINANDER.

@@ -1,0 +1,17 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T437
+24: GRÜBELT,<DA => GRÜBELT, <DA
+# T197
+25: WOHNEN => WOHNEN,
+# T341
+48: GENANNT. => GENANNT:
+# T438
+62: IST,<HJALLANDSPROTZ> => IST, <HJALLANDSPROTZ>
+# T270
+65: SACHE!>. => SACHE!>
+# T278
+71: UNS> => UNS.>
+# T279
+74: UNTERWEGS> => UNTERWEGS!>
+# T271
+85: NOCH!>. => NOCH!>

@@ -1,0 +1,17 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T308
+12: ZURÜCK => ZURÜCK.
+# T309
+22: IHR. => IHR
+# T302
+26: IHR? => IHR
+# T447
+26: \x0AUM => UM
+# T302
+39: IHR? => IHR
+# T303
+69: FORTSETZEN => FORTSETZEN?
+# T310
+90: DRACHEN!. => DRACHEN!
+# T343
+105: SICH. => SICH:

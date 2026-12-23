@@ -1,0 +1,11 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# T295
+5: VERDUTZT => VERDUTZT.
+# T297
+24: LINGARDSDOTTER,.. => LINGARDSDOTTER...
+# T280
+41: KÖNNTE> => KÖNNTE.>
+# T281
+43: HÖREN> => HÖREN?>
+# T298
+73: NICHT..> => NICHT...>
