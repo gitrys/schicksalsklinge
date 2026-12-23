@@ -1071,8 +1071,10 @@ signed int save_game_state(void)
 #if defined(__BORLANDC__)
 	struct ffblk blk;
 #endif
+	/* Extra "Speichern ohne AP-Verlust" aus dem Starter, in jeder Fix-Stufe */
+	signed int ohne_ap = dsa_platform_extra_aktiv("DSA_EXTRA_SPEICHERN_OHNE_AP");
 #if FIX_SPEICHERN
-	signed int ohne_ap = speichern_ohne_ap();
+	if (!ohne_ap) ohne_ap = speichern_ohne_ap();
 #endif
 
 	tw_bak = g_textbox_width;
@@ -1089,11 +1091,7 @@ signed int save_game_state(void)
 #ifndef M302de_FEATURE_MOD
 		/* Feature mod 4: In the original game, when creating a savegame while not being in a temple, the AP of all heroes is decreased by 1. This feature mod stops the AP decrease.
 		 * Here, the warning message "Dabei verliert jeder Held in der Gruppe einen Abenteuerpunkt" is displayed. */
-#if FIX_SPEICHERN
 		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY) && !ohne_ap) {
-#else
-		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY)) {
-#endif
 
 			/* create savegame not in a temple */
 
@@ -1173,11 +1171,7 @@ signed int save_game_state(void)
 #ifndef M302de_FEATURE_MOD
 				/* Feature mod 4: In the original game, when creating a savegame while not being in a temple, the AP of all heroes is decrease by 1. This feature mod stops the AP decrease.
 				 * Here, the actual decrease is executed */
-#if FIX_SPEICHERN
 				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0) && !ohne_ap)
-#else
-				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0))
-#endif
 				{
 					add_hero_ap(get_hero(tw_bak), -1L);
 				}
