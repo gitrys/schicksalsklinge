@@ -32,6 +32,7 @@
 #include <sys/stat.h>
 #if defined(_WIN32)
 #include <io.h>
+#include <direct.h>
 #else
 #include <strings.h>
 #define _stricmp strcasecmp
@@ -737,6 +738,134 @@ static signed int open_file_ci(const char *fname, int flags)
 }
 #endif
 
+#if !defined(__BORLANDC__)
+/* ---- Extra "Mehr Spielstaende" ----
+ * Platz 0..4 sind die Plaetze des Originals. Platz 5..49 liegen samt eigener Namensliste
+ * in SG_MEHR_ORDNER, damit gleiche Namen nie eine Datei der ersten fuenf Plaetze treffen. */
+#define SG_ORIGINAL     (5)
+#define SG_ALLE         (50)
+#define SG_JE_SEITE     (10)
+#define SG_MEHR_ORDNER  "Weitere_Spielstaende"
+#define SG_MEHR_NAMEN   SG_MEHR_ORDNER "/NAMEN.NAM"
+
+static char g_sg_mehr_namen[SG_ALLE - SG_ORIGINAL][9];
+static signed int g_sg_seite = 0;
+
+static char *sg_name(const signed int platz)
+{
+	return (platz < SG_ORIGINAL) ? g_savegame_names[platz] : g_sg_mehr_namen[platz - SG_ORIGINAL];
+}
+
+/* Dateiname eines Platzes samt Ordner und Endung */
+static void sg_datei(char *dst, const signed int platz)
+{
+	char name[20];
+
+	prepare_sg_name(name, sg_name(platz));
+	sprintf(dst, "%s%s%s", (platz < SG_ORIGINAL) ? "" : SG_MEHR_ORDNER "/", name, g_savegame_suffix);
+}
+
+static void sg_mehr_namen_lesen(void)
+{
+	signed int i;
+	const signed int handle = _open(SG_MEHR_NAMEN, O_BINARY | O_RDONLY);
+
+	memset(g_sg_mehr_namen, 0, sizeof(g_sg_mehr_namen));
+
+	if (handle != -1) {
+		_read(handle, g_sg_mehr_namen, sizeof(g_sg_mehr_namen));
+		close(handle);
+	}
+
+	for (i = SG_ORIGINAL; i < SG_ALLE; i++) {
+		sg_name(i)[8] = '\0';
+		if (!*sg_name(i)) {
+			sprintf(sg_name(i), "SPIEL %d", i);
+		}
+	}
+}
+
+static void sg_mehr_namen_schreiben(void)
+{
+	const signed int handle = _creat(SG_MEHR_NAMEN, 0);
+
+	if (handle != -1) {
+		write(handle, g_sg_mehr_namen, sizeof(g_sg_mehr_namen));
+		close(handle);
+	}
+}
+
+static void sg_mehr_ordner_anlegen(void)
+{
+#if defined(_WIN32)
+	_mkdir(SG_MEHR_ORDNER);
+#else
+	mkdir(SG_MEHR_ORDNER, 0777);
+#endif
+}
+
+/**
+ * \brief   fragt nach einem Spielstand
+ *
+ * \param   mehr        0 = nur die fuenf Plaetze des Originals, 1 = alle Plaetze seitenweise
+ * \return  Platz oder -2 = abgebrochen ("KEINEN"/ESC)
+ */
+static signed int sg_waehlen(char *kopf, const signed int mehr)
+{
+	char kopf_kopie[1024];
+	char zeilen[SG_JE_SEITE][24];
+	char weiter[32];
+	char datei[64];
+	signed int antwort;
+	signed int platz;
+	signed int handle;
+	signed int i;
+
+	if (!mehr) {
+		antwort = GUI_radio(kopf, 6, g_savegame_names[0], g_savegame_names[1],
+					g_savegame_names[2], g_savegame_names[3],
+					g_savegame_names[4], get_ttx(737)) - 1; /* "KEINEN" */
+
+		return (antwort == SG_ORIGINAL) ? -2 : antwort;
+	}
+
+	sg_mehr_namen_lesen();
+
+	while (1) {
+
+		for (i = 0; i < SG_JE_SEITE; i++) {
+
+			platz = g_sg_seite * SG_JE_SEITE + i;
+			sg_datei(datei, platz);
+			handle = _open(datei, O_BINARY | O_RDONLY);
+			sprintf(zeilen[i], "%s%s", sg_name(platz), (handle == -1) ? " (LEER)" : "");
+
+			if (handle != -1) {
+				close(handle);
+			}
+		}
+
+		sprintf(weiter, "WEITERE (SEITE %d/%d)", (g_sg_seite + 1) % (SG_ALLE / SG_JE_SEITE) + 1, SG_ALLE / SG_JE_SEITE);
+
+		/* GUI_radio() bricht den Text im Puffer um, daher jedes Mal eine frische Kopie */
+		strncpy(kopf_kopie, kopf, sizeof(kopf_kopie) - 1);
+		kopf_kopie[sizeof(kopf_kopie) - 1] = '\0';
+
+		antwort = GUI_radio(kopf_kopie, SG_JE_SEITE + 2, zeilen[0], zeilen[1], zeilen[2], zeilen[3], zeilen[4],
+					zeilen[5], zeilen[6], zeilen[7], zeilen[8], zeilen[9],
+					weiter, get_ttx(737)) - 1; /* "KEINEN" */
+
+		if (antwort != SG_JE_SEITE) {
+			return ((antwort < 0) || (antwort > SG_JE_SEITE)) ? -2 : (g_sg_seite * SG_JE_SEITE + antwort);
+		}
+
+		/* naechste Seite, der Zeiger bleibt auf "WEITERE" stehen */
+		g_sg_seite = (g_sg_seite + 1) % (SG_ALLE / SG_JE_SEITE);
+		g_menu_default_select = SG_JE_SEITE;
+	}
+}
+#endif
+
 signed int load_game_state(void)
 {
 	dsa_trace_enter(273, "seg026:load_game_state");
@@ -763,17 +892,11 @@ signed int load_game_state(void)
 	retval = 0;
 
 	/* select a game state */
-	answer = GUI_radio(get_ttx(0), 6, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
-			g_savegame_names[1], g_savegame_names[2],
-			g_savegame_names[3], g_savegame_names[4],
-			get_ttx(737)) - 1; /* "KEINEN" */
+	answer = sg_waehlen(get_ttx(0), dsa_platform_extra_aktiv("DSA_EXTRA_MEHR_SPIELSTAENDE")); /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
 
-	/* sanity check if answer is in range */
-	if (answer != -2 && answer != 5) {
+	if (answer != -2) {
 
-		prepare_sg_name(g_text_output_buf, g_savegame_names[answer]);
-		/* concat with ".gam" */
-		strcat(g_text_output_buf, g_savegame_suffix);
+		sg_datei(g_text_output_buf, answer);
 
 		/* open the game state file */
 #if defined(__BORLANDC__)
@@ -1071,8 +1194,10 @@ signed int save_game_state(void)
 #if defined(__BORLANDC__)
 	struct ffblk blk;
 #endif
+	/* Extra "Speichern ohne AP-Verlust" aus dem Starter, in jeder Fix-Stufe */
+	signed int ohne_ap = dsa_platform_extra_aktiv("DSA_EXTRA_SPEICHERN_OHNE_AP");
 #if FIX_SPEICHERN
-	signed int ohne_ap = speichern_ohne_ap();
+	if (!ohne_ap) ohne_ap = speichern_ohne_ap();
 #endif
 
 	tw_bak = g_textbox_width;
@@ -1089,11 +1214,7 @@ signed int save_game_state(void)
 #ifndef M302de_FEATURE_MOD
 		/* Feature mod 4: In the original game, when creating a savegame while not being in a temple, the AP of all heroes is decreased by 1. This feature mod stops the AP decrease.
 		 * Here, the warning message "Dabei verliert jeder Held in der Gruppe einen Abenteuerpunkt" is displayed. */
-#if FIX_SPEICHERN
 		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY) && !ohne_ap) {
-#else
-		if ((gs_town_loc_type != LOCTYPE_TEMPLE) && (g_game_state != GAME_STATE_VICTORY)) {
-#endif
 
 			/* create savegame not in a temple */
 
@@ -1118,21 +1239,21 @@ signed int save_game_state(void)
 	}
 
 	/* get the slot number */
-	slot = GUI_radio(g_text_output_buf, 6, g_savegame_names[0], g_savegame_names[1],
-					g_savegame_names[2], g_savegame_names[3],
-					g_savegame_names[4], get_ttx(737)) - 1; /* "KEINEN" */
+	/* Der Spielstand fuer die Fortsetzung muss auf einem der Originalplaetze liegen, sonst findet Teil 2 ihn nicht. */
+	slot = sg_waehlen(g_text_output_buf,
+			(g_game_state != GAME_STATE_VICTORY) && dsa_platform_extra_aktiv("DSA_EXTRA_MEHR_SPIELSTAENDE"));
 
 	g_textbox_width = tw_bak;
 
 	g_saved_files_buf = (uint32_t*)g_dtp2;
 	memset(g_saved_files_buf, 0, 286 * sizeof(uint32_t));
 
-	if (slot != -2 && slot != 5) {
+	if (slot != -2) {
 
 		do {
 			/* ask for filename */
 			g_gui_entering_savegame = 1;
-			strcpy(g_text_input_buf, g_savegame_names[slot]);
+			strcpy(g_text_input_buf, sg_name(slot));
 			GUI_input(get_ttx(634), 8); /* "WIE SOLL DIESER SPIELSTAND HEISSEN?" */
 			g_gui_entering_savegame = 0;
 
@@ -1144,9 +1265,10 @@ signed int save_game_state(void)
 
 			prepare_sg_name(g_text_output_buf, g_text_input_buf);
 
-			for (tw_bak = 0; tw_bak < 5; tw_bak++) {
+			/* nur Plaetze im selben Ordner koennen sich die Datei streitig machen */
+			for (tw_bak = (slot < SG_ORIGINAL) ? 0 : SG_ORIGINAL; tw_bak < ((slot < SG_ORIGINAL) ? SG_ORIGINAL : SG_ALLE); tw_bak++) {
 
-				prepare_sg_name(g_text_output_buf + 50, g_savegame_names[tw_bak]);
+				prepare_sg_name(g_text_output_buf + 50, sg_name(tw_bak));
 
 				if ((slot != tw_bak) && !strcmp(g_text_output_buf, g_text_output_buf + 50)) {
 
@@ -1157,10 +1279,9 @@ signed int save_game_state(void)
 		} while (flag != 0);
 
 		/* delete the previous file of that slot */
-		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
-		strcat(g_text_output_buf, g_savegame_suffix2);
+		sg_datei(g_text_output_buf, slot);
 		unlink(g_text_output_buf);
-		strcpy(g_savegame_names[slot], g_text_input_buf);
+		strcpy(sg_name(slot), g_text_input_buf);
 
 		/* create a CHR-file for each hero in TEMP */
 		for (tw_bak = 0; tw_bak < 6; tw_bak++) {
@@ -1173,11 +1294,7 @@ signed int save_game_state(void)
 #ifndef M302de_FEATURE_MOD
 				/* Feature mod 4: In the original game, when creating a savegame while not being in a temple, the AP of all heroes is decrease by 1. This feature mod stops the AP decrease.
 				 * Here, the actual decrease is executed */
-#if FIX_SPEICHERN
 				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0) && !ohne_ap)
-#else
-				if ((g_game_state != GAME_STATE_VICTORY) && (gs_town_loc_type != LOCTYPE_TEMPLE) && (get_hero(tw_bak)->ap > 0))
-#endif
 				{
 					add_hero_ap(get_hero(tw_bak), -1L);
 				}
@@ -1207,8 +1324,10 @@ signed int save_game_state(void)
 		status_length = STATUS_DOS_LENGTH;
 #endif
 
-		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
-		strcat(g_text_output_buf, g_savegame_suffix3);
+		if (slot >= SG_ORIGINAL) {
+			sg_mehr_ordner_anlegen();
+		}
+		sg_datei(g_text_output_buf, slot);
 
 		/* TODO: should be O_BINARY | O_RWONLY */
 		while ((handle_sg = _creat(g_text_output_buf, 0)) == -1) {
@@ -1406,6 +1525,11 @@ signed int save_game_state(void)
 #endif
 
 		close(handle_sg);
+
+		if (slot >= SG_ORIGINAL) {
+			sg_mehr_namen_schreiben();
+			return 1;
+		}
 
 		/* rewrite GAMES.NAM */
 		handle_sg = _creat(g_fnames_v302de[207], 0);

@@ -97,7 +97,11 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_KLICK_SOFORT=1`: Nach einem Linksklick wartet das Spiel nicht mehr auf einen möglichen Doppelklick. Auf Heldenbildern wartet es weiterhin, dort öffnet der Doppelklick den Charakterbogen.
 - `DSA_EXTRA_KLICKTON_AUS=1`: Der Klickton bleibt stumm, alle anderen Geräusche nicht.
 - `DSA_EXTRA_HELDENBILDER=1`: Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.
+- `DSA_EXTRA_MEHR_SPIELSTAENDE=1`: 50 statt 5 Plätze zum Laden und Speichern, auf fünf Seiten. Die ersten fünf sind die gewohnten (`GAMES.NAM`), die übrigen liegen im Ordner `Weitere_Spielstaende` neben den Spielständen. Am Spielende, beim Spielstand für die Fortsetzung, stehen nur die ersten fünf zur Wahl.
 - `DSA_EXTRA_EFFEKTE_LAUTSTAERKE=1..100`: Lautstärke der Soundeffekte in Prozent, die Musik bleibt gleich laut.
+- `DSA_EXTRA_KLANG=windows|soundfont|mt32`: Klang der Musik im Modus Synth / GM. `soundfont` spielt eine .sf2-Datei (`DSA_EXTRA_SOUNDFONT`, sonst `GeneralUser-GS.sf2` neben der EXE), `mt32` einen nachgebildeten Roland MT-32. Dafür brauchst du eigene `MT32_CONTROL.ROM` und `MT32_PCM.ROM` (Ordner in `DSA_EXTRA_MT32_ROMS`, sonst `mt32-roms` neben der EXE). Fehlt etwas, spielt der Windows-Synth. Das Extra steckt nur in EXEs, die mit `tools/bauen_windows_mit_klang.sh` gebaut sind.
+- `DSA_EXTRA_SPEICHERN_OHNE_AP=1`: Speichern kostet auch außerhalb von Tempeln keine Abenteuerpunkte, der Hinweis im Speicherfenster entfällt. Das ist eine Regeländerung. `APFREI.AN` wirkt weiterhin, aber nicht in der Fassung ohne Fixes.
+- `DSA_EXTRA_MINIMAP=1`: Zeichnet die Karte von Stadt und Dungeon in einem eigenen Fenster mit (nur Windows). F9 blendet es aus und wieder ein. Lage und Größe stehen in `minimap.ini` neben der EXE.
 
 ### Mods (Probefassung)
 
@@ -108,7 +112,7 @@ Eine Mod ist ein Ordner mit eigenen Texten oder Dateien, die das Spiel statt der
 | :--- | :--- | :--- |
 | `--music=cd` *(Standard)* | **CD-Audio (OGG oder CUE/BIN)** | Spielt wie die GOG-Fassung (`DSA1_CD.BAT`) und `MobileEyes` (`g_use_cdaudio_flag = 1`) die 14 CD-Audio-Spuren `MUSIC/Track02.OGG` .. `Track15.OGG` ab. Fehlt die OGG-Datei, folgen CUE/BIN und dann der Synth. |
 | `--music=off` | **Aus** | Die Musik ist aus, die Effekte bleiben hörbar. |
-| `--music=gm` | **General MIDI (MPU-401)** | Setzt die XMIDI-Sequenzen (`*.XMI` aus `SCHICK.DAT`) in Echtzeit für den Windows-MIDI-Synthesizer (*Microsoft GS Wavetable Synth*) um. |
+| `--music=gm` | **General MIDI (MPU-401)** | Setzt die XMIDI-Sequenzen (`*.XMI` aus `SCHICK.DAT`) in Echtzeit für den Windows-MIDI-Synthesizer (*Microsoft GS Wavetable Synth*) um. Die Stücke sind für den Roland MT-32 gesetzt, die Instrumentnummern werden deshalb nach General MIDI übersetzt. |
 | `--music=opl` | **AdLib / OPL2 (DOSBox DBOPL)** | Exakte OPL2-Hardware-Emulation (DOSBox 0.74 `DBOPL`, 44100 Hz) mit den 79 Original-FM-Instrumenten aus `SAMPLE.AD` und dem 9-Stimmen-AIL-2.0-Algorithmus. |
 
 ### Vorspann (Original-Intro) & Sondertasten im Spiel
