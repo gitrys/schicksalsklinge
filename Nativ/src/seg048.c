@@ -113,6 +113,8 @@ void status_menu(signed int hero_pos)
 	signed int num_options;
 	signed int tw_bak;
 	signed int trade_mode;
+	signed int ohne_auswahl = 0;	/* Extra "Rechtsklick unter dem Mauszeiger": kein Gegenstand ausgewaehlt */
+	signed int auswahl_neu;		/* Rahmen und Name wieder zeichnen, auch wenn das Feld gleich bleibt */
 	struct nvf_extract_desc nvf;
 
 	done = 0;
@@ -162,7 +164,7 @@ void status_menu(signed int hero_pos)
 
 			if (g_status_page_mode < 3) {
 
-				if (owner_hero == shown_hero) {
+				if ((owner_hero == shown_hero) && !ohne_auswahl) {
 					/* set the new red border */
 					do_border(g_vga_memstart,
 						g_invslot_borderxy_table[g_statuspage_sel_slot].x,
@@ -172,7 +174,7 @@ void status_menu(signed int hero_pos)
 						9);
 				}
 
-				if (owner_hero->inventory[g_statuspage_sel_slot].item_id != ITEM_ID_NONE) {
+				if ((owner_hero->inventory[g_statuspage_sel_slot].item_id != ITEM_ID_NONE) && !ohne_auswahl) {
 
 					sprintf(g_dtp2, g_extraspace_separated_strings,
 						(char*)GUI_name_base_form(g_itemsname[owner_hero->inventory[g_statuspage_sel_slot].item_id]),
@@ -203,6 +205,18 @@ void status_menu(signed int hero_pos)
 		}
 
 		handle_input();
+
+		/* Pfeiltasten, Eingabetaste und Klick auf ein Feld waehlen wieder aus, die Eingabetaste erst nur das bisherige Feld */
+		auswahl_neu = 0;
+		if (ohne_auswahl && (g_status_page_mode < 3) &&
+			((g_action_id == KEY_SCAN_CODE_ARROW_LEFT) || (g_action_id == KEY_SCAN_CODE_ARROW_RIGHT) ||
+			(g_action_id == KEY_SCAN_CODE_ARROW_UP) || (g_action_id == KEY_SCAN_CODE_ARROW_DOWN) ||
+			(g_action_id == KEY_SCAN_CODE_ENTER) || ((g_action_id >= 128) && (g_action_id <= 150))))
+		{
+			ohne_auswahl = 0;
+			auswahl_neu = 1;
+			if (g_action_id == KEY_SCAN_CODE_ENTER) g_action_id = 0;
+		}
 
 		/* RIGHT_KEY */
 		if ((g_action_id == KEY_SCAN_CODE_ARROW_RIGHT) && (gs_group_member_counts[gs_active_group_id] > 1)) {
@@ -330,7 +344,35 @@ void status_menu(signed int hero_pos)
 				}
 			}
 
-			if ((g_statuspage_sel_slot_drawn != g_statuspage_sel_slot) && (owner_hero == shown_hero)) {
+			/* Extra "Rechtsklick unter dem Mauszeiger": Das Menue gilt fuer den Gegenstand unter dem Zeiger, auf einer freien
+			 * Stelle fuer keinen. Beim Verschieben und beim Weitergeben an einen anderen Helden bleibt alles wie im Original. */
+			if (g_mouse_rightclick_event && !g_action_id && (g_statuspage_target_slot == -1) && (owner_hero == shown_hero) &&
+				dsa_platform_extra_aktiv("DSA_EXTRA_RECHTSKLICK_ZEIGER"))
+			{
+				const signed int slot = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_status) - 128;
+
+				if ((slot >= 0) && (slot < HERO_INVENTORY_SLOT_EYE) && (shown_hero->inventory[slot].item_id != ITEM_ID_NONE)) {
+					g_statuspage_sel_slot = slot;
+					auswahl_neu = ohne_auswahl;
+					ohne_auswahl = 0;
+				} else if (!ohne_auswahl) {
+					ohne_auswahl = 1;
+
+					/* remove the old frame (background color 30) and the item name */
+					do_border(g_vga_memstart,
+						g_invslot_borderxy_table[g_statuspage_sel_slot].x,
+						g_invslot_borderxy_table[g_statuspage_sel_slot].y,
+						g_invslot_borderxy_table[g_statuspage_sel_slot].x + 17,
+						g_invslot_borderxy_table[g_statuspage_sel_slot].y + 17,
+						30);
+
+					memset(g_dtp2, ' ', 60);
+					*(g_dtp2 + 60) = '\0';
+					GUI_print_string(g_dtp2, 16, 192);
+				}
+			}
+
+			if (((g_statuspage_sel_slot_drawn != g_statuspage_sel_slot) || auswahl_neu) && (owner_hero == shown_hero)) {
 
 				/* remove the old frame (background color 30) */
 				do_border(g_vga_memstart,
@@ -524,6 +566,14 @@ void status_menu(signed int hero_pos)
 					}
 				}
 
+				if (ohne_auswahl) {
+					/* ohne GGST. BENUTZEN und GGST. WEGWERFEN */
+					answer = GUI_radio(NULL, (signed char)(num_options - 2),
+							get_tx2(69), get_ttx(212), get_ttx(213),
+							g_radio_name_list[0], g_radio_name_list[1], g_radio_name_list[2],
+							g_radio_name_list[3], g_radio_name_list[4]);
+					if (answer > 1) answer += 2;
+				} else
 				answer = GUI_radio(NULL, (signed char)num_options,
 						get_tx2(69), get_tx2(16), get_tx2(17), get_ttx(212), get_ttx(213), /* "NAME ÄNDERN" / "GGST. BENUTZEN" / "GGST. WEGWERFEN" / "TALENT ANWENDEN" / "ZAUBER SPRECHEN" */
 						g_radio_name_list[0], g_radio_name_list[1], g_radio_name_list[2],
@@ -644,6 +694,12 @@ void status_menu(signed int hero_pos)
 			case 2: {
 				/* from ATPA-page */
 
+				if (ohne_auswahl) {
+					/* ohne GGST. BENUTZEN und GGST. WEGWERFEN */
+					answer = GUI_radio((char*)NULL, 6, get_ttx(212), get_ttx(213),
+							get_tx2(24), get_tx2(20), get_tx2(21), get_tx2(15));
+					if (answer != -1) answer += 2;
+				} else
 				answer = GUI_radio((char*)NULL, 8,
 						get_tx2(16), get_tx2(17), get_ttx(212),	get_ttx(213), /* "GGST. BENUTZEN" / "GGST. WEGWERFEN" / "TALENT ANWENDEN" / "ZAUBER SPRECHEN" */
 						get_tx2(24), get_tx2(20), get_tx2(21), get_tx2(15)); /* "GRUNDWERTE" / "TALENTE" / "ZAUBERFERT." / "ZURÜCK" */

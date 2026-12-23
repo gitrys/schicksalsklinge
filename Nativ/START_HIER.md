@@ -90,6 +90,12 @@ Die Spieldateien bleiben im Spielordner. Die CUE-Datei verweist auf eine oder me
 
 Beim Direktstart setzt `DSA_CUE` den Pfad zur CUE-Datei. Die Umgebungsvariable `DSA_MUSIC=cd|gm|opl|off` wählt den Musikmodus. Der Haken **WSAD zum Bewegen** aktiviert zusätzlich zu den Pfeilen W/S für vor und zurück und A/D zum Drehen in Stadt und Dungeon. Dafür gibt es auch `DSA_WSAD=1|0`.
 
+### Extras
+
+Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schalter nichts ändern. Beim Direktstart setzt man sie mit Umgebungsvariablen:
+
+- `DSA_EXTRA_RECHTSKLICK_ZEIGER=1`: Ein Rechtsklick auf einen Gegenstand im Inventar wählt ihn aus, das Menü (benutzen, wegwerfen) gilt dann für ihn. Auf einer freien Stelle ist danach nichts ausgewählt, und das Menü enthält die beiden Punkte nicht. Beim Verschieben und beim Weitergeben an einen anderen Helden bleibt es wie bisher.
+
 ### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |

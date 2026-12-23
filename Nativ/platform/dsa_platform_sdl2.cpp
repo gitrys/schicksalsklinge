@@ -3926,6 +3926,11 @@ int dsa_platform_get_music_volume(void) {
     return g_music_volume;
 }
 
+int dsa_platform_extra_aktiv(const char *schalter) {
+    const char *wert = getenv(schalter);
+    return (wert && wert[0] == '1') ? 1 : 0;
+}
+
 int dsa_platform_play_voc(const unsigned char *voc_data, uint32_t voc_len) {
     if (!voc_data || voc_len < 32) return 0;
     if (memcmp(voc_data, "Creative Voice File\x1a", 20) != 0) return 0;
