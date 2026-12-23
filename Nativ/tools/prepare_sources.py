@@ -2407,6 +2407,7 @@ static inline uint16_t schick_rotl16(const uint16_t op, const uint8_t count)
 #include <sys/stat.h>
 #if defined(_WIN32)
 #include <io.h>
+#include <direct.h>
 #else
 #include <strings.h>
 #define _stricmp strcasecmp
@@ -3101,6 +3102,241 @@ static signed int open_file_ci(const char *fname, int flags)
 
 		return 1;""",
         "seg026.c:save_sync_savegames",
+    )
+    # Extra "Mehr Spielstaende" (DSA_EXTRA_MEHR_SPIELSTAENDE): 45 weitere Plaetze in einem eigenen Ordner.
+    # GAMES.NAM und die fuenf bisherigen Plaetze bleiben, wie sie sind, auch fuer die DOS-Fassung.
+    mehr_spielstaende_code = """#if !defined(__BORLANDC__)
+/* ---- Extra "Mehr Spielstaende" ----
+ * Platz 0..4 sind die Plaetze des Originals. Platz 5..49 liegen samt eigener Namensliste
+ * in SG_MEHR_ORDNER, damit gleiche Namen nie eine Datei der ersten fuenf Plaetze treffen. */
+#define SG_ORIGINAL     (5)
+#define SG_ALLE         (50)
+#define SG_JE_SEITE     (10)
+#define SG_MEHR_ORDNER  "Weitere_Spielstaende"
+#define SG_MEHR_NAMEN   SG_MEHR_ORDNER "/NAMEN.NAM"
+
+static char g_sg_mehr_namen[SG_ALLE - SG_ORIGINAL][9];
+static signed int g_sg_seite = 0;
+
+static char *sg_name(const signed int platz)
+{
+	return (platz < SG_ORIGINAL) ? g_savegame_names[platz] : g_sg_mehr_namen[platz - SG_ORIGINAL];
+}
+
+/* Dateiname eines Platzes samt Ordner und Endung */
+static void sg_datei(char *dst, const signed int platz)
+{
+	char name[20];
+
+	prepare_sg_name(name, sg_name(platz));
+	sprintf(dst, "%s%s%s", (platz < SG_ORIGINAL) ? "" : SG_MEHR_ORDNER "/", name, g_savegame_suffix);
+}
+
+static void sg_mehr_namen_lesen(void)
+{
+	signed int i;
+	const signed int handle = _open(SG_MEHR_NAMEN, O_BINARY | O_RDONLY);
+
+	memset(g_sg_mehr_namen, 0, sizeof(g_sg_mehr_namen));
+
+	if (handle != -1) {
+		_read(handle, g_sg_mehr_namen, sizeof(g_sg_mehr_namen));
+		close(handle);
+	}
+
+	for (i = SG_ORIGINAL; i < SG_ALLE; i++) {
+		sg_name(i)[8] = '\\0';
+		if (!*sg_name(i)) {
+			sprintf(sg_name(i), "SPIEL %d", i);
+		}
+	}
+}
+
+static void sg_mehr_namen_schreiben(void)
+{
+	const signed int handle = _creat(SG_MEHR_NAMEN, 0);
+
+	if (handle != -1) {
+		write(handle, g_sg_mehr_namen, sizeof(g_sg_mehr_namen));
+		close(handle);
+	}
+}
+
+static void sg_mehr_ordner_anlegen(void)
+{
+#if defined(_WIN32)
+	_mkdir(SG_MEHR_ORDNER);
+#else
+	mkdir(SG_MEHR_ORDNER, 0777);
+#endif
+}
+
+/**
+ * \\brief   fragt nach einem Spielstand
+ *
+ * \\param   mehr        0 = nur die fuenf Plaetze des Originals, 1 = alle Plaetze seitenweise
+ * \\return  Platz oder -2 = abgebrochen ("KEINEN"/ESC)
+ */
+static signed int sg_waehlen(char *kopf, const signed int mehr)
+{
+	char kopf_kopie[1024];
+	char zeilen[SG_JE_SEITE][24];
+	char weiter[32];
+	char datei[64];
+	signed int antwort;
+	signed int platz;
+	signed int handle;
+	signed int i;
+
+	if (!mehr) {
+		antwort = GUI_radio(kopf, 6, g_savegame_names[0], g_savegame_names[1],
+					g_savegame_names[2], g_savegame_names[3],
+					g_savegame_names[4], get_ttx(737)) - 1; /* "KEINEN" */
+
+		return (antwort == SG_ORIGINAL) ? -2 : antwort;
+	}
+
+	sg_mehr_namen_lesen();
+
+	while (1) {
+
+		for (i = 0; i < SG_JE_SEITE; i++) {
+
+			platz = g_sg_seite * SG_JE_SEITE + i;
+			sg_datei(datei, platz);
+			handle = _open(datei, O_BINARY | O_RDONLY);
+			sprintf(zeilen[i], "%s%s", sg_name(platz), (handle == -1) ? " (LEER)" : "");
+
+			if (handle != -1) {
+				close(handle);
+			}
+		}
+
+		sprintf(weiter, "WEITERE (SEITE %d/%d)", (g_sg_seite + 1) % (SG_ALLE / SG_JE_SEITE) + 1, SG_ALLE / SG_JE_SEITE);
+
+		/* GUI_radio() bricht den Text im Puffer um, daher jedes Mal eine frische Kopie */
+		strncpy(kopf_kopie, kopf, sizeof(kopf_kopie) - 1);
+		kopf_kopie[sizeof(kopf_kopie) - 1] = '\\0';
+
+		antwort = GUI_radio(kopf_kopie, SG_JE_SEITE + 2, zeilen[0], zeilen[1], zeilen[2], zeilen[3], zeilen[4],
+					zeilen[5], zeilen[6], zeilen[7], zeilen[8], zeilen[9],
+					weiter, get_ttx(737)) - 1; /* "KEINEN" */
+
+		if (antwort != SG_JE_SEITE) {
+			return ((antwort < 0) || (antwort > SG_JE_SEITE)) ? -2 : (g_sg_seite * SG_JE_SEITE + antwort);
+		}
+
+		/* naechste Seite, der Zeiger bleibt auf "WEITERE" stehen */
+		g_sg_seite = (g_sg_seite + 1) % (SG_ALLE / SG_JE_SEITE);
+		g_menu_default_select = SG_JE_SEITE;
+	}
+}
+#endif
+
+"""
+    s26_txt = replace_once(
+        s26_txt,
+        "\nsigned int load_game_state(void)\n{\n#if 1",
+        "\n" + mehr_spielstaende_code + "signed int load_game_state(void)\n{\n#if 1",
+        "seg026.c:extra_mehr_spielstaende",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """	answer = GUI_radio(get_ttx(0), 6, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
+			g_savegame_names[1], g_savegame_names[2],
+			g_savegame_names[3], g_savegame_names[4],
+			get_ttx(737)) - 1; /* "KEINEN" */
+
+	/* sanity check if answer is in range */
+	if (answer != -2 && answer != 5) {
+
+		prepare_sg_name(g_text_output_buf, g_savegame_names[answer]);
+		/* concat with ".gam" */
+		strcat(g_text_output_buf, g_savegame_suffix);
+""",
+        """	answer = sg_waehlen(get_ttx(0), dsa_platform_extra_aktiv("DSA_EXTRA_MEHR_SPIELSTAENDE")); /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
+
+	if (answer != -2) {
+
+		sg_datei(g_text_output_buf, answer);
+""",
+        "seg026.c:extra_mehr_spielstaende_laden",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """	slot = GUI_radio(g_text_output_buf, 6, g_savegame_names[0], g_savegame_names[1],
+					g_savegame_names[2], g_savegame_names[3],
+					g_savegame_names[4], get_ttx(737)) - 1; /* "KEINEN" */
+""",
+        """	/* Der Spielstand fuer die Fortsetzung muss auf einem der Originalplaetze liegen, sonst findet Teil 2 ihn nicht. */
+	slot = sg_waehlen(g_text_output_buf,
+			(g_game_state != GAME_STATE_VICTORY) && dsa_platform_extra_aktiv("DSA_EXTRA_MEHR_SPIELSTAENDE"));
+""",
+        "seg026.c:extra_mehr_spielstaende_speichern",
+    )
+    s26_txt = replace_once(s26_txt, "	if (slot != -2 && slot != 5) {\n", "	if (slot != -2) {\n", "seg026.c:extra_mehr_spielstaende_abbruch")
+    s26_txt = replace_once(
+        s26_txt,
+        "strcpy(g_text_input_buf, g_savegame_names[slot]);",
+        "strcpy(g_text_input_buf, sg_name(slot));",
+        "seg026.c:extra_mehr_spielstaende_eingabe",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """			for (tw_bak = 0; tw_bak < 5; tw_bak++) {
+
+				prepare_sg_name(g_text_output_buf + 50, g_savegame_names[tw_bak]);
+""",
+        """			/* nur Plaetze im selben Ordner koennen sich die Datei streitig machen */
+			for (tw_bak = (slot < SG_ORIGINAL) ? 0 : SG_ORIGINAL; tw_bak < ((slot < SG_ORIGINAL) ? SG_ORIGINAL : SG_ALLE); tw_bak++) {
+
+				prepare_sg_name(g_text_output_buf + 50, sg_name(tw_bak));
+""",
+        "seg026.c:extra_mehr_spielstaende_doppelt",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
+		strcat(g_text_output_buf, g_savegame_suffix2);
+		unlink(g_text_output_buf);
+		strcpy(g_savegame_names[slot], g_text_input_buf);
+""",
+        """		sg_datei(g_text_output_buf, slot);
+		unlink(g_text_output_buf);
+		strcpy(sg_name(slot), g_text_input_buf);
+""",
+        "seg026.c:extra_mehr_spielstaende_loeschen",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
+		strcat(g_text_output_buf, g_savegame_suffix3);
+""",
+        """		if (slot >= SG_ORIGINAL) {
+			sg_mehr_ordner_anlegen();
+		}
+		sg_datei(g_text_output_buf, slot);
+""",
+        "seg026.c:extra_mehr_spielstaende_schreiben",
+    )
+    s26_txt = replace_once(
+        s26_txt,
+        """		/* rewrite GAMES.NAM */
+		handle_sg = _creat(g_fnames_v302de[207], 0);
+		write(handle_sg, &g_savegame_names[0][0], 45);
+		close(handle_sg);
+""",
+        """		if (slot >= SG_ORIGINAL) {
+			sg_mehr_namen_schreiben();
+			return 1;
+		}
+
+		/* rewrite GAMES.NAM */
+		handle_sg = _creat(g_fnames_v302de[207], 0);
+		write(handle_sg, &g_savegame_names[0][0], 45);
+		close(handle_sg);
+""",
+        "seg026.c:extra_mehr_spielstaende_namen",
     )
     s26_txt += """
 #if defined(__EMSCRIPTEN__)
@@ -4880,7 +5116,7 @@ def instrument_coverage_and_stubs() -> None:
         r"^(?:static\s+)?(?:inline\s+)?(?:const\s+|unsigned\s+|signed\s+|struct\s+\w+\s*|[A-Za-z_]\w*\s+)+[\*\s]*([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\n\{\n",
         re.M,
     )
-    skip_names = {"if", "for", "while", "switch", "schick_format_crash_state", "status_to_dos", "status_from_dos", "has_suffix_ci", "open_file_ci", "sdl_timer_emulation", "sdl_poll_input", "sdl_wait_vsync", "readb", "readws", "readds", "schick_rotl16", "dsa_web_reload_savegame_names"}
+    skip_names = {"if", "for", "while", "switch", "schick_format_crash_state", "status_to_dos", "status_from_dos", "has_suffix_ci", "open_file_ci", "sg_name", "sg_datei", "sg_mehr_namen_lesen", "sg_mehr_namen_schreiben", "sg_mehr_ordner_anlegen", "sg_waehlen", "sdl_timer_emulation", "sdl_poll_input", "sdl_wait_vsync", "readb", "readws", "readds", "schick_rotl16", "dsa_web_reload_savegame_names"}
     catalog_lines = ["# id\tmodul\tfunktion"]
     # Die neuen Helfer aus PR 6 und 8 behalten ihre IDs, ebenso alle bisherigen Funktionen.
     extra_ids = {("seg039", "fix_free_start_square"): 1205, ("seg041", "fix_equip_replacement"): 1206}
