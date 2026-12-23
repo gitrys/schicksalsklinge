@@ -5709,9 +5709,12 @@ void fix_loot_corpse(struct struct_chest *chest_ptr, const char *text, int8_t *f
  * \param   handicap    may be positive or negative. The higher the value, the harder the test.
  * \return              the result of the test. > 0: success; <= 0: failure; -99: critical failure
  */
-signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, const signed int handicap)
+signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, signed int handicap)
 {
 	dsa_trace_enter(115, "seg002:test_attrib");
+#if DSA_LUA
+	handicap = dsa_lua_eigenschaftsprobe(hero, attrib_id, handicap);
+#endif
 #if FIX_PROBENLOG
 	/* Probenlog: dieselbe Probe (gleich viele Wuerfe, gleiches Ergebnis), dazu eine Zeile Art 1:
 	 * Eigenschaft, Eigenschaftswert, Zuschlag, W20, Ergebnis */

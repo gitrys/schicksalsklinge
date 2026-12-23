@@ -25,6 +25,7 @@
 
 #include "v302de.h"
 #include "common.h"
+#include "dsa_lua.h"
 
 #include "seg002.h"
 #include "seg007.h"
@@ -224,10 +225,16 @@ void FIG_add_msg(const signed int f_action, const signed int damage)
  * \param   preserve_renegade  impact on 'renegade' flag. 0: reset 'renegade' to 0 (enemy will be hostile again).
  *                             != 0: not affected (former text had it the wrong way round)
  */
-void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const signed int preserve_renegade)
+void FIG_damage_enemy(struct enemy_sheet *enemy, signed int damage, const signed int preserve_renegade)
 {
 	dsa_trace_enter(384, "seg041:FIG_damage_enemy");
 	signed int i;
+
+#if DSA_LUA
+	if (damage > 0) {
+		damage = dsa_lua_gegner_schaden(enemy->monster_id, damage);
+	}
+#endif
 
 	/* subtract the damage from the enemies LE */
 	enemy->le -= damage;

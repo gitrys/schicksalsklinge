@@ -3,7 +3,8 @@
  *
  * Inhalt:    laedt mods/<id>/skript.lua der aktiven Mods, ruft bei Ereignissen die mit bei() angemeldeten
  *            Funktionen auf und stellt den Skripten einige Befehle bereit (g_befehle, g_held_befehle).
- * Aufrufer:  Haken in seg002 (Schaden, AP), seg026 (Speichern, Laden), seg066 (Schritt in der Stadt), seg103 (Talentprobe).
+ * Aufrufer:  Haken in seg002 (Schaden, AP), seg026 (Speichern, Laden),
+ *            seg041 (Schaden an Gegnern), seg066 (Schritt in der Stadt), seg098 (Zauberprobe), seg103 (Talentprobe).
  * Besonders: Jede Mod hat ihren eigenen Lua-Zustand ohne Zugriff auf Dateien oder Programme. Ein Fehler, zu viel
  *            Speicher oder eine Endlosschleife schaltet nur diese Mod bis zum naechsten Start ab (Grund in protokoll.txt).
  *            Was eine Mod in der Tabelle "speicher" ablegt, steht in NAME.MOD neben NAME.GAM. NAME.GAM bleibt unveraendert.
@@ -14,6 +15,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32)
+#include <fcntl.h>
+#endif
 
 #pragma pack(push, 16)
 #include "../third_party/lua/lua.h"
@@ -69,7 +73,11 @@ static const char *const g_talent_namen[] = {
 };
 STATIC_ASSERT(sizeof(g_talent_namen) / sizeof(g_talent_namen[0]) == TA__END, talent_namen_vollstaendig);
 
-static const char *const g_ereignisse[] = { "talentprobe", "held_schaden", "abenteuerpunkte", "stadt_schritt", NULL };
+static const char *const g_eigenschaft_namen[7] = { "MU", "KL", "CH", "FF", "GE", "IN", "KK" };
+
+static const char *const g_ereignisse[] = {
+	"talentprobe", "eigenschaftsprobe", "zauberprobe", "held_schaden", "gegner_schaden", "abenteuerpunkte", "stadt_schritt", NULL
+};
 
 static struct lua_mod *mod_von(lua_State *L)
 {
@@ -296,7 +304,6 @@ static const luaL_Reg g_held_befehle[] = {
 
 static int held_lesen(lua_State *L)
 {
-	static const char *const eigenschaften[] = { "MU", "KL", "CH", "FF", "GE", "IN", "KK" };
 	const struct struct_hero *hero = hole_held(L, 1);
 	const char *feld = luaL_checkstring(L, 2);
 	signed int i;
@@ -308,7 +315,7 @@ static int held_lesen(lua_State *L)
 		}
 	}
 	for (i = 0; i < 7; i++) {
-		if (!strcmp(feld, eigenschaften[i])) {
+		if (!strcmp(feld, g_eigenschaft_namen[i])) {
 			lua_pushinteger(L, hero->attrib[i].current + hero->attrib[i].mod);
 			return 1;
 		}
@@ -532,6 +539,10 @@ static int richte_ein(lua_State *L)
 	for (i = 0; i < TA__END; i++) setze_zahl(L, g_talent_namen[i], i);
 	lua_setglobal(L, "TALENT");
 
+	lua_newtable(L);
+	for (i = 0; i < 7; i++) setze_zahl(L, g_eigenschaft_namen[i], i);
+	lua_setglobal(L, "EIGENSCHAFT");
+
 	/* Die Tabelle steht auch in der Registry, damit sie gefunden wird, wenn ein Skript die Variable ueberschreibt */
 	lua_newtable(L);
 	lua_pushvalue(L, -1);
@@ -547,6 +558,14 @@ static char *lies_ganz(const char *pfad, size_t *laenge)
 	long n;
 
 	*laenge = 0;
+#if !defined(_WIN32)
+	/* Das Spiel nennt seine Dateien mal gross, mal klein */
+	if (!f) {
+		const signed int handle = dsa_platform_open_ci(pfad, O_RDONLY, 0);
+
+		if (handle != -1) f = fdopen(handle, "rb");
+	}
+#endif
 	if (!f) return NULL;
 	if (!fseek(f, 0, SEEK_END) && ((n = ftell(f)) >= 0) && (n < 8 * 1024 * 1024) && !fseek(f, 0, SEEK_SET) &&
 		((daten = (char*)malloc(n + 1)) != NULL))
@@ -623,12 +642,15 @@ static void ereignis(const char *name, const signed int platz, const signed int 
 {
 	static unsigned int zaehler;
 	const unsigned int aufruf_bak = g_aufruf;
+	const signed int dialog_bak = g_dialog_erlaubt;
 	signed int i;
 
 	if (!bereit()) return;
 
 	if (!++zaehler) zaehler = 1;
 	g_aufruf = zaehler;
+	/* auch fuer ein Ereignis, das mitten in einem anderen ausgeloest wird */
+	g_dialog_erlaubt = !strcmp(name, "stadt_schritt");
 
 	for (i = 0; i < g_lua_anzahl; i++) {
 		struct lua_mod *m = &g_lua_mods[i];
@@ -670,14 +692,39 @@ static void ereignis(const char *name, const signed int platz, const signed int 
 		lua_pop(L, 1);
 	}
 	g_aufruf = aufruf_bak;
+	g_dialog_erlaubt = dialog_bak;
 }
 
-int dsa_lua_talentprobe(const struct struct_hero *hero, int talent, int zuschlag)
+static signed int probe(const char *name, const struct struct_hero *hero, const signed int worauf, const signed int zuschlag)
 {
 	const signed int platz = bereit() ? held_platz(hero) : -1;
 	int32_t wert = zuschlag;
 
-	if (platz >= 0) ereignis("talentprobe", platz, &talent, &wert, -100, 100);
+	/* -100 bis 100: der Zuschlag muss auch nach Abzug des Talentwerts noch in ein signed char passen */
+	if (platz >= 0) ereignis(name, platz, &worauf, &wert, -100, 100);
+	return wert;
+}
+
+int dsa_lua_talentprobe(const struct struct_hero *hero, int talent, int zuschlag)
+{
+	return probe("talentprobe", hero, talent, zuschlag);
+}
+
+int dsa_lua_eigenschaftsprobe(const struct struct_hero *hero, int eigenschaft, int zuschlag)
+{
+	return probe("eigenschaftsprobe", hero, eigenschaft, zuschlag);
+}
+
+int dsa_lua_zauberprobe(const struct struct_hero *hero, int zauber, int zuschlag)
+{
+	return probe("zauberprobe", hero, zauber, zuschlag);
+}
+
+int dsa_lua_gegner_schaden(int monster, int le)
+{
+	int32_t wert = le;
+
+	ereignis("gegner_schaden", -1, &monster, &wert, 0, 30000);
 	return wert;
 }
 
@@ -712,9 +759,7 @@ void dsa_lua_stadt_schritt(void)
 		GUI_output(text);
 	}
 
-	g_dialog_erlaubt = 1;
 	ereignis("stadt_schritt", -1, NULL, NULL, 0, 0);
-	g_dialog_erlaubt = 0;
 }
 
 /* ---- Spielstand: NAME.MOD neben NAME.GAM ----
@@ -890,7 +935,6 @@ void dsa_lua_gespeichert(const char *gam_datei)
 void dsa_lua_geladen(const char *gam_datei)
 {
 	char pfad[80];
-	char voll[512];
 	char *daten;
 	char *zeile;
 	size_t laenge;
@@ -911,7 +955,7 @@ void dsa_lua_geladen(const char *gam_datei)
 	if ((daten = lies_ganz(pfad, &laenge)) == NULL) return;
 
 	if ((sscanf(daten, "DSA-MOD 1 %8x", &summe) != 1) ||
-		((summe != pruefsumme(gam_datei)) && (summe != pruefsumme(dsa_platform_resolve_path(gam_datei, voll, sizeof(voll))))))
+		!summe || (summe != pruefsumme(gam_datei)))
 	{
 		dsa_platform_mod_melde("SPEICHER   Mod-Daten passen nicht zum Spielstand und werden nicht benutzt");
 		free(daten);

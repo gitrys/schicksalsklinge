@@ -4390,6 +4390,15 @@ def patch_lua_haken() -> None:
 """),
             ("void add_hero_ap(struct struct_hero *hero, const int32_t ap)\n{",
              "void add_hero_ap(struct struct_hero *hero, int32_t ap)\n{"),
+            ("""signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, const signed int handicap)
+{
+""",
+             """signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, signed int handicap)
+{
+#if DSA_LUA
+	handicap = dsa_lua_eigenschaftsprobe(hero, attrib_id, handicap);
+#endif
+"""),
             ("	hero->ap += ap;\n",
              """#if DSA_LUA
 	if (ap > 0) {
@@ -4426,6 +4435,20 @@ def patch_lua_haken() -> None:
 			sg_mehr_namen_schreiben();
 """),
         ],
+        "seg041.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const signed int preserve_renegade)\n{",
+             "void FIG_damage_enemy(struct enemy_sheet *enemy, signed int damage, const signed int preserve_renegade)\n{"),
+            ("	/* subtract the damage from the enemies LE */\n",
+             """#if DSA_LUA
+	if (damage > 0) {
+		damage = dsa_lua_gegner_schaden(enemy->monster_id, damage);
+	}
+#endif
+
+	/* subtract the damage from the enemies LE */
+"""),
+        ],
         "seg066.c": [
             ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
             ("""			options = enter_location(gs_town_id);
@@ -4440,6 +4463,21 @@ def patch_lua_haken() -> None:
 		}
 #endif
 """),
+        ],
+        "seg098.c": [
+            ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),
+            ("""	if ((spell_id >= 1) && (spell_id <= 85)) {
+
+#if !defined(__BORLANDC__)
+		D1_INFO("%s Zauberprobe""",
+             """	if ((spell_id >= 1) && (spell_id <= 85)) {
+
+#if DSA_LUA
+		handicap = dsa_lua_zauberprobe(hero, spell_id, handicap);
+#endif
+
+#if !defined(__BORLANDC__)
+		D1_INFO("%s Zauberprobe"""),
         ],
         "seg103.c": [
             ('#include "common.h"\n', '#include "common.h"\n#include "dsa_lua.h"\n'),

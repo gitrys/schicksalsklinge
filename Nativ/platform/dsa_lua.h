@@ -15,6 +15,9 @@
 struct struct_hero;
 
 int     dsa_lua_talentprobe(const struct struct_hero *hero, int talent, int zuschlag); /* neuer Zuschlag */
+int     dsa_lua_eigenschaftsprobe(const struct struct_hero *hero, int eigenschaft, int zuschlag);
+int     dsa_lua_zauberprobe(const struct struct_hero *hero, int zauber, int zuschlag);
+int     dsa_lua_gegner_schaden(int monster, int le);                                   /* neuer Schaden, 0 = keiner */
 int     dsa_lua_schaden(struct struct_hero *hero, int le);                             /* neuer Schaden, 0 = keiner */
 int32_t dsa_lua_ap(struct struct_hero *hero, int32_t ap);                              /* neue Abenteuerpunkte */
 void    dsa_lua_stadt_schritt(void);
