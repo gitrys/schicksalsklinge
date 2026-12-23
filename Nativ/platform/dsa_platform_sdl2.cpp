@@ -2855,6 +2855,11 @@ static int          g_xmi_active   = 0;
 static int          g_xmi_paused   = 0;
 static float        g_tick_sample_accum = 0.0f;
 
+/* Extra Ship Voyage: gerade laufendes Stueck, Noten ueber die XMIDI-Wiedergabe, Aufnahme ueber den Mischer */
+#include "dsa_ship_voyage.h"
+static int          g_ship_playing = shipvoyage::FEHLT;
+static uint32_t     g_ship_pos     = 0;
+
 /* Digitale VOC-Soundeffekte (resampelt auf 44100 Hz 16-Bit signed Mono) */
 static int16_t     *g_voc_samples = NULL;
 static uint32_t     g_voc_len     = 0;
@@ -3128,6 +3133,18 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
         play_note = (int)(uint8_t)t->transpose;
     } else {
         t = &g_adlib_patches[g_chan_prog[ch] & 0x7F];
+        AdlibTimbre ship;
+        if (g_ship_playing && shipvoyage::g_hat_klang) { /* Klang der Diskette */
+            const uint8_t *k = shipvoyage::g_klang;
+            ship = AdlibTimbre();
+            ship.mod_avekm = k[0]; ship.car_avekm  = k[1];
+            ship.mod_ksl_tl = k[2]; ship.car_ksl_tl = k[3];
+            ship.mod_ad = k[4]; ship.car_ad = k[5];
+            ship.mod_sr = k[6]; ship.car_sr = k[7];
+            ship.mod_ws = k[8]; ship.car_ws = k[9];
+            ship.fb_c = k[10];
+            t = &ship;
+        }
         play_note = (int)note + (int)t->transpose;
     }
 
@@ -3374,7 +3391,8 @@ static void xmi_step_tick(void) {
                 if (g_xmi_pos + 2 > g_xmi_evnt_len) { g_xmi_pos = g_xmi_evnt_len; break; }
                 uint8_t prog = g_xmi_evnt_buf[g_xmi_pos + 1] & 0x7F;
                 g_xmi_pos += 2;
-                g_chan_prog[ch] = prog;
+                /* Die AdLib-Klaenge des Spiels haben MT-32-Nummern: 59 = Gitarre */
+                g_chan_prog[ch] = g_ship_playing ? 59 : prog;
                 if (g_music_mode == DSA_MUSIC_MODE_GM) {
                     gm_send_short((uint8_t)(0xC0 | ch), prog, 0);
                 }
@@ -3485,12 +3503,17 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
         if (use_opl) {
             g_opl_chip.GenerateBlock2((Bitu)chunk, opl_buf);
         }
+        int use_ship = (g_ship_playing == shipvoyage::AUFNAHME && g_music_mode != DSA_MUSIC_MODE_OFF && !g_cd_paused && !g_xmi_paused && g_music_volume > 0);
         float mus_gain = (float)g_music_volume / 127.0f;
 
         for (int i = 0; i < chunk; ++i) {
             int32_t il = 0;
             int32_t ir = 0;
-            if (use_cd) {
+            if (use_ship) {
+                il += (int32_t)((float)shipvoyage::g_pcm[g_ship_pos * 2 + 0] * mus_gain);
+                ir += (int32_t)((float)shipvoyage::g_pcm[g_ship_pos * 2 + 1] * mus_gain);
+                if (++g_ship_pos >= shipvoyage::g_pcm.size() / 2) g_ship_pos = 0;
+            } else if (use_cd) {
                 int32_t cl = (int32_t)((float)g_cd_samples[g_cd_pos * 2 + 0] * mus_gain);
                 int32_t cr = (int32_t)((float)g_cd_samples[g_cd_pos * 2 + 1] * mus_gain);
                 il += cl;
@@ -3571,6 +3594,8 @@ static bool cd_tracks_present(void) {
 }
 
 static int load_cd_track(int track_no) {
+    /* Aufnahme laeuft neben dem CD-Betrieb, fuer Noten wird wie bei einer fehlenden Spur ausgewichen. */
+    if (track_no == DSA_TRACK_SHIP_VOYAGE) return shipvoyage::lade(DSA_AUDIO_FREQ) == shipvoyage::AUFNAHME;
     if (g_cd_active && g_cd_current_track == track_no && g_cd_samples) return 1;
     char found_path[1024];
     cd_track_path(track_no, found_path, sizeof(found_path));
@@ -3629,7 +3654,8 @@ static int load_cd_track(int track_no) {
 }
 
 int dsa_platform_play_cd_track(int track_no) {
-    if (track_no < 2 || track_no > 15) return 0;
+    if (track_no == DSA_TRACK_SHIP_VOYAGE) dsa_platform_stop_cd_audio();
+    else if (track_no < 2 || track_no > 15) return 0;
     g_cd_requested_track = track_no;
     /* Bei einer Luecke nur fuer diesen Titel ausweichen. F10 und explizite
      * Synth-Auswahl dagegen bis zum naechsten manuellen Wechsel beibehalten. */
@@ -3845,6 +3871,34 @@ static void dsa_audio_shutdown(void) {
     if (g_voc_samples)  { free(g_voc_samples);  g_voc_samples  = NULL; }
 }
 
+int dsa_platform_ship_voyage_available(void) {
+    return shipvoyage::lade(DSA_AUDIO_FREQ) != shipvoyage::FEHLT;
+}
+
+int dsa_platform_play_ship_voyage(void) {
+    int art = shipvoyage::lade(DSA_AUDIO_FREQ);
+    if (art == shipvoyage::NOTEN) {
+        const uint32_t n = (uint32_t)shipvoyage::g_evnt.size();
+        const uint8_t kopf[8] = { 'E', 'V', 'N', 'T', (uint8_t)(n >> 24), (uint8_t)(n >> 16), (uint8_t)(n >> 8), (uint8_t)n };
+        shipvoyage::Bytes xmi(kopf, kopf + 8);
+        xmi.insert(xmi.end(), shipvoyage::g_evnt.begin(), shipvoyage::g_evnt.end());
+        if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
+        g_ship_playing = art; /* vor dem ersten Tick */
+        if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
+        return dsa_platform_play_xmidi(xmi.data(), (uint32_t)xmi.size(), 1);
+    }
+    if (art == shipvoyage::AUFNAHME) {
+        if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
+        g_ship_pos     = 0;
+        g_ship_playing = art;
+        g_xmi_paused   = g_cd_paused;
+        g_stat_music_notes++;
+        if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
+        return 1;
+    }
+    return 0;
+}
+
 int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int loop) {
     if (!xmi_data || xmi_len < 32) return 0;
     /* Suche EVNT-Chunk innerhalb des XMIDI-Puffers */
@@ -3890,6 +3944,7 @@ void dsa_platform_stop_music(void) {
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     g_xmi_active = 0;
     g_xmi_pos    = 0;
+    g_ship_playing = shipvoyage::FEHLT;
     gm_all_notes_off();
     opl_all_notes_off();
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);

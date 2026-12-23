@@ -90,6 +90,12 @@ Die Spieldateien bleiben im Spielordner. Die CUE-Datei verweist auf eine oder me
 
 Beim Direktstart setzt `DSA_CUE` den Pfad zur CUE-Datei. Die Umgebungsvariable `DSA_MUSIC=cd|gm|opl|off` wählt den Musikmodus. Der Haken **WSAD zum Bewegen** aktiviert zusätzlich zu den Pfeilen W/S für vor und zurück und A/D zum Drehen in Stadt und Dungeon. Dafür gibt es auch `DSA_WSAD=1|0`.
 
+### Extras
+
+Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schalter nichts ändern. Der Starter setzt sie über **Extras …** beim Zahnrad, beim Direktstart geht es mit Umgebungsvariablen:
+
+- `DSA_EXTRA_SHIP_VOYAGE=1`: Auf Schiffsreisen läuft „Ship Voyage“ statt der Händlermusik. Das Stück gab es nur in der deutschen Diskettenversion und liegt nicht bei. `DSA_EXTRA_SHIP_VOYAGE_DATEI` nennt deshalb deren `SCHICK.DAT` oder eine eigene Musikdatei (MIDI, WAV oder OGG).
+
 ### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |

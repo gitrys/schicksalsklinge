@@ -465,7 +465,7 @@ void do_harbor(void)
 
 				mod_clock_pos(gs_town_id);
 
-				set_audio_track(ARCHIVE_FILE_TERMS_XMI);
+				set_audio_track(dsa_platform_ship_voyage_available() ? AUDIO_TRACK_SHIP : ARCHIVE_FILE_TERMS_XMI);
 
 				g_wallclock_x = g_basepos_x + 120;
 				g_wallclock_y = g_basepos_y + 87;
@@ -793,7 +793,7 @@ void sea_travel(const signed int route_id, const signed int reverse)
 
 			set_palette(gs_travel_map_ptr + 64002, 0, 0x20);
 
-			set_audio_track(ARCHIVE_FILE_TERMS_XMI);
+			set_audio_track(dsa_platform_ship_voyage_available() ? AUDIO_TRACK_SHIP : ARCHIVE_FILE_TERMS_XMI);
 
 			gs_trv_i = 0;
 
