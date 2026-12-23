@@ -98,6 +98,7 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_KLICKTON_AUS=1`: Der Klickton bleibt stumm, alle anderen Geräusche nicht.
 - `DSA_EXTRA_HELDENBILDER=1`: Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.
 - `DSA_EXTRA_EFFEKTE_LAUTSTAERKE=1..100`: Lautstärke der Soundeffekte in Prozent, die Musik bleibt gleich laut.
+- `DSA_EXTRA_MINIMAP=1`: Zeichnet die Karte von Stadt und Dungeon in einem eigenen Fenster mit (nur Windows). F9 blendet es aus und wieder ein. Lage und Größe stehen in `minimap.ini` neben der EXE.
 
 ### Musikschalter
 | Schalter | Modus | Beschreibung |

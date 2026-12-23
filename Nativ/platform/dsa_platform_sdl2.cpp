@@ -519,6 +519,8 @@ static void dsa_install_crash_handlers_once(void) {
 }
 #endif
 
+#include "dsa_minimap.h"
+
 void dsa_platform_register_crash_state_cb(void (*cb)(char *buf, int buf_size)) {
     g_crash_state_cb = cb;
     dsa_install_crash_handlers_once();
@@ -1888,6 +1890,7 @@ void dsa_platform_shutdown(void) {
     if (g_coverage_fp) { fclose(g_coverage_fp); g_coverage_fp = NULL; }
     if (!g_initialized) return;
     dsa_audio_shutdown();
+    minimap::schliessen();
     if (g_display_tex) { SDL_DestroyTexture(g_display_tex); g_display_tex = NULL; }
     if (g_display_buf) { free(g_display_buf); g_display_buf = NULL; }
     if (g_texture)  { SDL_DestroyTexture(g_texture);   g_texture  = NULL; }
@@ -2054,7 +2057,8 @@ static void poll_sdl_events_internal(void) {
                 break;
             }
             if (down && !(mod & (KMOD_CTRL | KMOD_ALT))) {
-                /* S1: F9 bleibt frei (keine Grafikfilter-Umschaltung mehr) */
+                /* F9: Minimap aus- und einblenden (ohne das Extra ohne Wirkung) */
+                if (dos_sc == 0x43 && minimap::umschalten(ev.key.repeat)) break;
                 if (dos_sc == 0x44) { /* F10: nur einmal pro Tastendruck */
                     if (!ev.key.repeat)
                         dsa_platform_set_music_mode((dsa_platform_get_music_mode() + 1) % 4);
@@ -2408,6 +2412,7 @@ void dsa_platform_present(void) {
         SDL_RenderPresent(g_renderer);
     }
     g_last_present_ms = SDL_GetTicks();
+    minimap::aktualisieren();
 
     if (autotest_enabled) {
         uint32_t now = g_last_present_ms;
