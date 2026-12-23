@@ -25,6 +25,7 @@
 
 #include "v302de.h"
 #include "common.h"
+#include "dsa_lua.h"
 
 #include "seg002.h"
 #include "seg007.h"
@@ -198,6 +199,10 @@ signed int test_talent(const struct struct_hero* hero, const signed int talent_i
 
 	/* only talents from Schusswaffen on: no test for melee weapon talents */
 	if ((talent_id >= TA_SCHUSSWAFFEN) && (talent_id <= TA_SINNESSCHAERFE)) {
+
+#if DSA_LUA
+		handicap = dsa_lua_talentprobe(hero, talent_id, handicap);
+#endif
 
 #if !defined(__BORLANDC__)
 		D1_INFO("%s Talentprobe %s %+d (TaW %d)", hero->alias, names_talent[talent_id], handicap, hero->talents[talent_id]);

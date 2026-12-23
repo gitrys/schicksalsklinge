@@ -1,0 +1,3 @@
+Lua 5.4.8 (github.com/lua/lua, Tag v5.4.8), unveraendert. MIT-Lizenz, Text am Ende von lua.h.
+Nur Kern und die Bibliotheken base, math, string, table und utf8. io, os, debug, package und coroutine fehlen
+absichtlich, damit Mods weder Dateien noch Programme erreichen. Uebersetzt wird alles ueber src/seg_lua_bibliothek.c.

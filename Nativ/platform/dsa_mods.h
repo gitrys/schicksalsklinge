@@ -1,10 +1,11 @@
 /*
  * dsa_mods.h - Probefassung eines Mod-Systems (wird nur von dsa_platform_sdl2.cpp eingebunden)
  *
- * Eine Mod ist ein Ordner und braucht keinen Programmcode:
+ * Eine Mod ist ein Ordner:
  *   mods/<id>/mod.json             Name, Beschreibung, Abhaengigkeiten (liest nur der Starter)
  *   mods/<id>/dateien/COMPASS      ersetzt die gleichnamige Datei aus SCHICK.DAT
  *   mods/<id>/texte/TEXT.LTX.txt   ersetzt einzelne Texte, je Zeile "Nummer = neuer Text" (UTF-8)
+ *   mods/<id>/skript.lua           Lua-Skript, laeuft in den Stufen Wichtig und Alle (src/seg_lua.c)
  *
  * DSA_MODS=<id>;<id>  aktive Mods in Ladereihenfolge, bei Ueberschneidungen gewinnt die spaetere.
  * DSA_MODS_DIR        Ordner mit den Mods (voller Pfad).
@@ -40,6 +41,7 @@ struct Mod {
     std::string id;
     std::map<std::string, std::string> dateien;                /* NAME -> Pfad */
     std::map<std::string, std::map<int, std::string> > texte;  /* NAME -> Nummer -> Text (Zeichensatz des Spiels) */
+    std::string skript;                                        /* Pfad von skript.lua oder leer */
 };
 
 static std::vector<Mod>      g_mods;
@@ -173,6 +175,10 @@ static void lade(void) {
             if (n.size() > 4 && n.compare(n.size() - 4, 4, ".TXT") == 0)
                 lies_texte(mod, n.substr(0, n.size() - 4), pfad + "/texte/" + namen[i]);
         }
+        if (FILE *fp = fopen((pfad + "/skript.lua").c_str(), "rb")) {
+            fclose(fp);
+            mod.skript = pfad + "/skript.lua";
+        }
         g_mods.push_back(mod);
         melde("MOD        %d. %s", (int)g_mods.size(), id.c_str());
     }
@@ -290,6 +296,18 @@ static int oeffne(const char *dateiname, int original_fd, uint32_t laenge) {
         else melde("ABGELEHNT  %s: %s ist keine Textdatei", mod.id.c_str(), name.c_str());
     }
     return temporaere_datei(daten);
+}
+
+/* Die nr-te aktive Mod mit Skript, in Ladereihenfolge */
+static int skript(int nr, const char **id, const char **pfad) {
+    if (!g_geladen) lade();
+    for (size_t i = 0; i < g_mods.size(); ++i) {
+        if (g_mods[i].skript.empty() || nr-- > 0) continue;
+        *id = g_mods[i].id.c_str();
+        *pfad = g_mods[i].skript.c_str();
+        return 1;
+    }
+    return 0;
 }
 
 } /* namespace dsa_mods */

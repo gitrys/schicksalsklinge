@@ -93,6 +93,7 @@
 #define MKDIR_PORT_S2(p) mkdir(p, 0755)
 #endif
 #include "dsa_platform.h"
+#include "dsa_lua.h"
 #include "vgalib.h"
 void minimap_zeichnen(uint32_t *bild, const int maus_x, const int maus_y); /* seg074_minimap.c */
 static int g_skip_copy_protection = 
@@ -5328,7 +5329,7 @@ void add_hero_ae(struct struct_hero* hero, const signed int ae)
  * \param   hero        pointer to the hero
  * \param   le          LE the hero looses
  */
-void sub_hero_le(struct struct_hero *hero, const signed int le)
+void sub_hero_le(struct struct_hero *hero, signed int le)
 {
 	dsa_trace_enter(107, "seg002:sub_hero_le");
 	signed int i; /* multi use: disease_id, poison_id, hero_pos */
@@ -5336,6 +5337,12 @@ void sub_hero_le(struct struct_hero *hero, const signed int le)
 	signed int old_le;
 	struct struct_fighter *p_fighter;
 	struct struct_hero *hero_i;
+
+#if DSA_LUA
+	if (!hero->flags.dead && (le > 0)) {
+		le = dsa_lua_schaden(hero, le);
+	}
+#endif
 
 	if (!hero->flags.dead && (le > 0)) {
 
@@ -6125,9 +6132,14 @@ void add_party_money(const int32_t money)
  * \param   hero        pointer to the hero
  * \param   ap          AP the hero should get
  */
-void add_hero_ap(struct struct_hero *hero, const int32_t ap)
+void add_hero_ap(struct struct_hero *hero, int32_t ap)
 {
 	dsa_trace_enter(121, "seg002:add_hero_ap");
+#if DSA_LUA
+	if (ap > 0) {
+		ap = dsa_lua_ap(hero, ap);
+	}
+#endif
 	hero->ap += ap;
 }
 
