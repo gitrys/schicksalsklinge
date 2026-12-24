@@ -1,7 +1,7 @@
 /* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)
  *
- * TESTSTAND (1.5s): 271 von 306 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 35 offen:
- * 3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
+ * TESTSTAND (1.5u): 275 von 313 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 8 offen:
+ * Nr. 3, 333 und 461 bis 466. Weitere 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
  *
  * Stufenschalter (BCC -D..., Vorgabe: Original):
  *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)
@@ -15,7 +15,7 @@
  * ---------  -------  --------- ------- ---------  -----
  * FIX_0001   wichtig  mittel    -       nein       Speer wird als Fernkampfwaffe behandelt
  * FIX_0002   wichtig  mittel    -       nein       Wurfwaffe Schneidzahn hat keine Entfernungstabelle
- * FIX_0003   wichtig  mittel    -       nein       MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewuerfelt
+ * FIX_0003   wichtig  Daten     -       ja (NDP)   MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewuerfelt
  * FIX_0004   alles    egal      -       nein       Doppelgegner ueberschreibt beim Zug ueber eine Leiche deren Feldinhalt
  * FIX_0005   alles    egal      -       nein       Schwanzteil fliehender oder selbst getoeteter Doppelgegner bleibt auf dem Feld
  * (6)        -        egal      -       kein Fehler "Orig_BUG: I had this loop running infinitely"
@@ -173,7 +173,7 @@
  * FIX_0158   wichtig  mittel    -       ja         Steilhang: Strickleiter macht den Sturz schlimmer
  * FIX_0159   wichtig  mittel    ja      ja         Gorahs Huette: Silentium-Auswahl wird nie wiederholt
  * FIX_0160   alles    egal      -       ja         Huette bei Orvil: Frage passt nicht zu den Antworten
- * FIX_0161   wichtig  mittel    -       ja         Kraeuterbonus fuer Gegenstaende ueber 127 greift nie
+ * Nr. 161: kein Fehler im Original. Bytevergleich in seg051 auch im Port aller Stufen.
  * FIX_0162   wichtig  mittel    ja      ja         Wegzoll 15 Dukaten insgesamt statt pro Person
  * FIX_0163   alles    egal      -       ja         Tatzelwurm-Spuren: Name aus einem Nullzeiger
  * FIX_0164   wichtig  kritisch  -       ja         Waten durch den Bach mit uninitialisiertem Helden
@@ -345,7 +345,7 @@
  * (330)      -        egal      -       kein Fehler Zufaellige Zugreihenfolge statt Initiative
  * FIX_0331   alles    egal      ja      nein       Markt- und Hafenangebot stehen nicht im Spielstand
  * FIX_0332   alles    egal      -       ja         Oeffnungszeit 8-19 Uhr gilt auch fuer Strassenhaendler und Treborn Kolberg
- * FIX_0333   alles    egal      -       nein       Tavernengeruechte in Serske: Lesen hinter dem Dateiende
+ * FIX_0333   wichtig  Daten     -       ja (NDP)   Tavernengeruechte in Serske: Lesen hinter dem Dateiende
  * FIX_0334   alles    egal      -       ja         Beleidigter Wirt wirft nicht hinaus
  * FIX_0335   alles    egal      -       nein       Wein und Schnaps ohne Zechenprobe
  * FIX_0336   alles    egal      -       ja         Essen in der Taverne verbraucht zusaetzlich Proviant
@@ -981,9 +981,6 @@
 #ifndef FIX_0160
 #define FIX_0160 FIX_STUFE_A
 #endif
-#ifndef FIX_0161
-#define FIX_0161 FIX_STUFE_W
-#endif
 #ifndef FIX_0162
 #define FIX_0162 FIX_STUFE_WX
 #endif
@@ -1447,7 +1444,7 @@
 #define FIX_0332 FIX_STUFE_A
 #endif
 #ifndef FIX_0333
-#define FIX_0333 FIX_STUFE_A
+#define FIX_0333 FIX_STUFE_W
 #endif
 #ifndef FIX_0334
 #define FIX_0334 FIX_STUFE_A

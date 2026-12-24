@@ -189,6 +189,7 @@ function Build-Stufe([int]$FixBugs, [string]$ExeName, [bool]$CopyDefault) {
 
         if ($RootDir -ne $NativDir) {
             Copy-Item $OutExe (Join-Path $RootDir $ExeName) -Force
+            Copy-Item (Join-Path $NativDir "SCHICK.DAT.ndp") (Join-Path $RootDir "SCHICK.DAT.ndp") -Force
         }
         if ($CopyDefault) {
             Copy-Item $OutExe (Join-Path $NativDir "SCHICK_PORT.EXE") -Force

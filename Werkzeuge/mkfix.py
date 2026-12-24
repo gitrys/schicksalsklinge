@@ -17,12 +17,12 @@ Ausgabe:
 Stufen: FIX_BUGS 0 = Original (bytegleich), 1 = "wichtig" (Auswirkung kritisch oder mittel), 2 = "alles".
         FIX_EXPLOITS 1 = auch Fehler beheben, die dem Spieler nuetzen (Vorgabe 1, sobald FIX_BUGS > 0).
 Jeder Schalter FIX_nnnn laesst sich einzeln uebersteuern (BCC -DFIX_0040=0, TASM /dFIX_0040=0).
-"Kein Fehler" laut Raster (36 Nummern): kein Schalter.
+"Kein Fehler" laut Raster (37 Nummern): kein Schalter.
 """
 import csv, glob, os, re, sys
 
 P = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEIN = {6, 23, 75, 103, 118, 125, 144, 154, 176, 219, 228, 236, 239, 241, 247, 257, 267, 272, 283, 290, 301, 307, 328,
+KEIN = {161, 6, 23, 75, 103, 118, 125, 144, 154, 176, 219, 228, 236, 239, 241, 247, 257, 267, 272, 283, 290, 301, 307, 328,
         329, 330, 344, 363, 364, 376, 377, 378, 387, 388, 389, 408, 417}
 ALIAS = {51: 50}     # Nr -> Nr, wenn zwei Nummern dieselbe Stelle meinen (Schalter folgt dem anderen)
 
@@ -82,6 +82,8 @@ def main():
         src = used.get(ALIAS.get(nr, nr), set())
         um, grund = status.get(nr, ('', ''))
         um = um or ('ja' if src else 'nein')
+        if nr in (3, 333):
+            stufe, src = 'wichtig', {'SCHICK.DAT.ndp'}
         if not src and um != 'nein':
             print(f'mkfix: WARNUNG Nr. {nr} als "{um}" gefuehrt, aber kein #if FIX_{nr:04d} im Quelltext')
             um = 'nein'
@@ -99,8 +101,8 @@ def main():
     # C-Header
     L = ['/* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)',
          ' *',
-         ' * TESTSTAND (1.5s): 271 von 306 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 35 offen:',
-         ' * 3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.',
+         ' * TESTSTAND (1.5u): 275 von 313 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 8 offen:',
+         ' * Nr. 3, 333 und 461 bis 466, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.',
          ' *',
          ' * Stufenschalter (BCC -D..., Vorgabe: Original):',
          ' *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)',
@@ -176,8 +178,8 @@ def main():
     def zelle(t):
         return (t or '').replace('|', '/').replace('\n', ' ')
     M = ['# Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge', '',
-         '**Teststand (1.5s):** 271 von 306 Korrekturen von Andrean im Spiel getestet. 35 gelten noch als offen: '
-         '3 von uns im Spiel nachgestellt, 2 neue Fixes mit kontrollierten Quelltests, 30 nicht gezielt pruefbar. '
+         '**Teststand (1.5u):** 275 von 313 Korrekturen von Andrean im Spiel getestet. 8 gelten noch als offen. '
+         '30 sind nicht gezielt pruefbar. '
          'Alle Nummern und Nachweise: `BUGFIXES.md`, Abschnitt Teststand.', '',
          'Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus '
          '`Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.', '',
@@ -189,7 +191,7 @@ def main():
          '**Bauen:** `Bauen\\BAUEN.bat wichtig` bzw. `Bauen\\BAUEN.bat alles` -> `Build\\BLADEM_FIX_WICHTIG.EXE` bzw. '
          '`Build\\BLADEM_FIX_ALLES.EXE`; starten mit `BLADEM_FIX_WICHTIG_STARTEN.bat` / `BLADEM_FIX_ALLES_STARTEN.bat` '
          '(eigener Ordner, eigene Testspielstaende).', '',
-         '**Grenzen:** Keine Behebung aendert Strukturen, das Spielstandformat, das Datensegment, die Spieldaten oder die Lage '
+         '**Grenzen:** Keine Behebung aendert Strukturen, das Spielstandformat, das Datensegment oder die Lage '
          'der residenten Segmente. Fehler, die das braeuchten, und Fehler mit unklarer Absicht (Balance) sind mit Grund '
          'als "nein" gefuehrt. Der Kopierschutz ist unberuehrt.', '',
          '**Spalten:** Stufe = ab welcher Stufe der Schalter an ist; umgesetzt = ja / teilweise / nein; "Aenderung / Grund" '

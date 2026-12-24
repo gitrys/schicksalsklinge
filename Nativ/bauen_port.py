@@ -302,6 +302,7 @@ def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], co
     build_out_dir = LINUX_OUT_DIR or (PORT_DIR / "build")
     build_out_dir.mkdir(parents=True, exist_ok=True)
     out_bin = build_out_dir / bin_name
+    shutil.copy2(PORT_DIR / "SCHICK.DAT.ndp", build_out_dir / "SCHICK.DAT.ndp")
     shutil.copy2(linux_build_dir / bin_name, out_bin)
     os.chmod(out_bin, 0o755)
     print(f"      Gebaut (Linux): {out_bin} ({out_bin.stat().st_size:,} Bytes)")
@@ -422,6 +423,7 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
 
     build_out_dir = PORT_DIR / "build"
     build_out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(PORT_DIR / "SCHICK.DAT.ndp", build_out_dir / "SCHICK.DAT.ndp")
     out_exe = build_out_dir / exe_name
     shutil.copy2(WIN_BUILD_DIR / exe_name, out_exe)
     print(f"      Gebaut: {out_exe} ({out_exe.stat().st_size:,} Bytes)")
@@ -499,7 +501,7 @@ def main() -> int:
         print(f"[2/3] Synchronisiere Quellen nach {linux_build_dir}...")
         linux_build_dir.mkdir(parents=True, exist_ok=True)
         (linux_build_dir / "src" / "AIL").mkdir(parents=True, exist_ok=True)
-        stage_src = Path("/tmp/schick_src_stage") if Path("/tmp/schick_src_stage/seg002.c").exists() else (PORT_DIR / "src")
+        stage_src = PORT_DIR / "src"
         for src_item in stage_src.rglob("*"):
             if src_item.is_file():
                 rel = src_item.relative_to(stage_src)
@@ -524,7 +526,7 @@ def main() -> int:
     print("[2/3] Synchronisiere Quellen nach C:/Windows/Temp/schick_port_build...")
     WIN_BUILD_DIR.mkdir(parents=True, exist_ok=True)
     (WIN_BUILD_DIR / "src" / "AIL").mkdir(parents=True, exist_ok=True)
-    stage_src = Path("/tmp/schick_src_stage") if Path("/tmp/schick_src_stage/seg002.c").exists() else (PORT_DIR / "src")
+    stage_src = PORT_DIR / "src"
     for src_item in stage_src.rglob("*"):
         if src_item.is_file():
             rel = src_item.relative_to(stage_src)

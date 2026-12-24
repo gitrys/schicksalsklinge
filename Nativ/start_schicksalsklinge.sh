@@ -148,17 +148,10 @@ if [[ -z "$PORT_BIN" ]]; then
     exit 1
 fi
 
-# 4. Pruefen, ob Spielordner beschreibbar ist; sonst nach Spielstaende/ neben dem Binary umleiten
-SAVEDIR="$SPIELPFAD"
-if [[ "${DSA_FORCE_READONLY_GAMEDIR:-0}" == "1" ]] || ! touch "$SPIELPFAD/.schick_wtest_$$" 2>/dev/null; then
-    SAVEDIR="$(dirname "$PORT_BIN")/Spielstaende"
-    export DSA_SAVE_DIR="$SAVEDIR"
-    mkdir -p "$SAVEDIR/TEMP"
-    echo "[HINWEIS] Der Spielordner '$SPIELPFAD' ist nicht beschreibbar."
-    echo "          Spielstaende und PROBEN.CSV werden nach '$SAVEDIR' umgeleitet."
-else
-    rm -f "$SPIELPFAD/.schick_wtest_$$"
-fi
+# 4. Nur im Spielstandordner schreiben, auch bei beschreibbarer Installation.
+SAVEDIR="$(dirname "$PORT_BIN")/Spielstaende"
+export DSA_SAVE_DIR="$SAVEDIR"
+mkdir -p "$SAVEDIR/TEMP" || echo "[HINWEIS] Spielstandordner nicht beschreibbar."
 
 # 5. Probenlog: altes PROBEN.CSV mit Datum nach Probenlogs/ verschieben
 if [[ -f "$SAVEDIR/PROBEN.CSV" ]]; then

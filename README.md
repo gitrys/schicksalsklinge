@@ -1,10 +1,10 @@
 # Die Schicksalsklinge – Quelltext im Attic-Stil
 
-## 312 Fehler behoben – 34 Jahre nach Release
+## 313 Fehler behoben – 34 Jahre nach Release
 
 **Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
 
-**Neu in Version 1.5t** · WICHTIG behebt doppelte Startfelder und den Ersatz von Kukriswaffen. ALLES korrigiert außerdem die LE des Lindwurms, zwei Reiseereignisse und das Talent beim Speerwurf. Danke an Ralf1108 (GitHub) für fünf Pull Requests einschließlich der Pufferkorrektur für die native Fassung und den Browser. Von 312 Korrekturen sind 276 getestet, 30 nicht gezielt prüfbar und sechs offen. Nr. 461 bis 466 hat noch kein Mensch im Spiel getestet. [Windows 1.5](https://github.com/MeowMuhMuhCow/schicksalsklinge/releases/tag/nativ-1.5-test) und Linux 1.0.4 enthalten dieselben Korrekturen.
+**Neu in Version 1.5u** · Die Datenkorrekturen greifen jetzt auch in [Windows 1.6](https://github.com/MeowMuhMuhCow/schicksalsklinge/releases/tag/nativ-1.6-test), Linux 1.0.5 und im Browser ab WICHTIG. Alle 19 Gegner und die Gerüchte von Serske sind erfasst. Der Kräuterbonus entspricht in jeder Stufe dem DOS-Original. 275 von 313 Korrekturen sind im Spiel bestätigt, 30 nicht gezielt prüfbar und acht offen.
 
 **Neu in Version 1.5q: Testspielstände, Probenlog für Göttergunst und Krankheiten, Blaue Keuche, Stufenanstieg.** In den Testspielständen fehlte Held JOERG unter DOSBox (Name mit Ö) – repariert. Das Probenlog zeigt jetzt jede Änderung der Göttergunst mit Anlass (Nr. 70 prüfbar), den täglichen Krankheitsverlauf (Nr. 266) und den freien Gegenschlag nach einem Patzer (Nr. 31). Der Dauerschaden am Genesungstag der Blauen Keuche tötet nicht mehr (Nr. 456), nicht magiebegabte Helden werden beim Stufenanstieg nicht mehr nach Zaubersteigerungen gefragt (Nr. 457). Testfassung mit häufigem Taschendieb (Nr. 64), neuer Testspielstand `KRANK2`, berichtigte Prüfhinweise u. a. zu Nr. 187.
 
@@ -70,7 +70,7 @@ Documentation is in German.*
 
 Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von GOG, sonst nichts: kein Python, kein Compiler. (Linux: siehe unten.)
 
-1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5t.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
+1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5u.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
 2. **`PATCHEN.bat`** doppelklicken. Es findet den GOG-Spielordner (oder fragt danach), prüft per Prüfsumme, ob die
    eigene EXE genau die passende ist, und erzeugt daraus `Build\BLADEM_FIX_WICHTIG.EXE` und `Build\BLADEM_FIX_ALLES.EXE`.
    **Die Original-EXE wird nicht verändert**, das Spiel bleibt wie es ist.
@@ -139,7 +139,7 @@ sich per Schalter beheben.
 | Spielstände | **kompatibel**, das Speicherformat ist unverändert |
 | Bauen | `Bauen\BAUEN.bat wichtig` oder `Bauen\BAUEN.bat alles` (Linux: `python3 Bauen/bauen.py wichtig`) → `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `BLADEM_FIX_ALLES.EXE` |
 | Spielen | `BLADEM_FIX_WICHTIG_STARTEN.bat` bzw. `BLADEM_FIX_ALLES_STARTEN.bat` (eigene Spielstand-Ordner) |
-| Stand | statisch vollständig geprüft, in DOSBox gestartet, **276 von 312 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 30 nicht gezielt prüfbar, 6 offen ( [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
+| Stand | statisch vollständig geprüft, in DOSBox gestartet, **275 von 313 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 30 nicht gezielt prüfbar, 8 offen ( [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
 
 Welcher Fehler wie behoben ist und was bewusst nicht geändert wurde: [Bauen/FIXES.md](Bauen/FIXES.md).
 

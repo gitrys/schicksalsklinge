@@ -70,6 +70,7 @@ void     dsa_platform_delay_ms(uint32_t ms);
 void        dsa_platform_set_game_dir(const char *path);
 const char *dsa_platform_get_game_dir(void);
 void        dsa_platform_set_save_dir(const char *path);
+const char *dsa_platform_archive(int fix_level);
 const char *dsa_platform_get_save_dir(void);
 int         dsa_platform_is_save_dir_redirected(void);
 int         dsa_platform_is_replay_active(void);

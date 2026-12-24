@@ -1,6 +1,6 @@
 # Das Schwarze Auge: Die Schicksalsklinge — Nativer Port (V3.02de)
 
-**Nativ 1.5 · Fanpatch 1.5t.** WICHTIG korrigiert doppelte Startfelder und den Ersatz verbrauchter Kukriswaffen. ALLES ergänzt den Lindwurm, den Kräuterplatz am Hjaldorval, Garzlokhs Kampfruf und die Talentwahl beim Speerwurf. Der Bildschirmpuffer umfasst 65.536 Byte. Dank an Ralf1108 auf GitHub. Von 312 Korrekturen sind 276 im Spiel getestet und 30 nicht gezielt prüfbar. Die sechs neuen sind offen.
+**Nativ 1.6 · Fanpatch 1.5u.** SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
 
 Willkommen beim nativen C/SDL2-Port von **Das Schwarze Auge: Die Schicksalsklinge** (deutsche CD-/Disketten-Version V3.02de, 1992/1993 Attic Entertainment Software).
 Der Port läuft direkt unter Windows und Linux **ohne DOSBox** — einschließlich eingebauter **Heldenerschaffung (`ngen`)**, **100 % kompatibler `.GAM`- und `.CHR`-Spielstände** zum DOS-Original, **CD-Audio (OGG oder CUE/BIN)**, **General MIDI** und **DOSBox-OPL2-AdLib-Emulation**.
@@ -62,10 +62,10 @@ cmake --build build -j4
    ```bat
    start_schicksalsklinge.bat "C:\GOG Games\Realms of Arkania - Blade of Destiny German"
    ```
-   *(Ohne Angabe sucht das Startskript automatisch im aktuellen Ordner sowie in den typischen GOG-Installationspfaden. Ist der Spielordner schreibgeschützt, werden Spielstände und `PROBEN.CSV` automatisch in einen Ordner `Spielstaende\` neben der EXE umgeleitet.)*
+   *(Ohne Angabe sucht das Startskript automatisch im aktuellen Ordner sowie in den typischen GOG-Installationspfaden. Die Startskripte legen Spielstände und `PROBEN.CSV` im Ordner `Spielstaende\` neben der EXE ab.)*
 
 ### Probenlog (`Probenlog\`)
-- Beim Start über `*_MIT_PROBENLOG.bat` wird `PROBEN.CSV` im Spielordner (bzw. bei Schreibschutz in `Spielstaende\PROBEN.CSV`) angelegt (ein vorhandenes altes Log wandert vorher mit Datum im Namen nach `Probenlogs\`) und neben dem Spiel öffnet sich das Live-Fenster (`Probenlog\probenlog_fenster.ps1`).
+- Beim Start über `*_MIT_PROBENLOG.bat` wird `Spielstaende\PROBEN.CSV` angelegt (ein vorhandenes altes Log wandert vorher mit Datum im Namen nach `Probenlogs\`) und neben dem Spiel öffnet sich das Live-Fenster (`Probenlog\probenlog_fenster.ps1`).
 - Zum nachträglichen Auswerten liegt [`Probenlog/Probenlog_Schicksalsklinge.html`](Probenlog/Probenlog_Schicksalsklinge.html) samt Anleitung [`Probenlog/LIESMICH.md`](Probenlog/LIESMICH.md) bei.
 
 ### Unter Linux (`start_schicksalsklinge.sh`)
@@ -80,7 +80,7 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 
 ## 4. Musik- & Ton-Modi, Sammelstufen & Sondertasten
 
-### Musik und Bewegung in der nativen Testversion 1.5
+### Musik und Bewegung in der nativen Testversion 1.6
 
 Klicke beim Zahnrad der Schicksalsklinge unter **Nativ · Musik** auf **CUE wählen …** und öffne die `.cue` deines eigenen CD-Images. Der Starter merkt sich die Datei und wählt **CD-Audio**. Mit **×** hebst du die Auswahl auf. Pro Stück sucht das Spiel zuerst eine OGG-Datei, dann die Audiospur im Image. Fehlen beide, übernimmt im Spiel der Synth. Für Musik und Sprache im Vorspann brauchst du die CD-Spuren 02 und 03.
 

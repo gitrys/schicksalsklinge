@@ -1,7 +1,7 @@
 nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 1	nein	unsicher (Wurfspeer moeglich); braucht Aenderungen der Waffentabelle im Datensegment
 2	nein	braucht eine Fernkampftabelle im Datensegment
-3	nein	Datenfehler in MONSTER.DAT (Spieldaten)
+3	ja	MONSTER.DAT, alle 19 MR-Würfelbytes von FF auf 11, Zuschläge unverändert. Sechs Ergänzungen in 1.5u. Gemeinsamer Datenpatch ab WICHTIG.
 4	nein	residentes Modul seg005 hat keinen Platz (die Behebung wuerde das Segment um 6 Byte verlaengern, dort gibt es keinen toten Code zum Ausgleich)
 5	nein	residentes Modul seg005 hat keinen Platz (+68 Byte, kein toter Code zum Ausgleich); der Teil fuer den Patzer-Tod steht unter Nr. 8 (seg032)
 10	nein	Mit allen 7 Plaetzen koennte der NSC allein durch einen anderen Ausgang fliehen und eine reine NSC-Gruppe bilden - die kennt das Spiel nicht (siehe Nr. 80, 243); ohne Fix bleibt der NSC bei der Restgruppe, folgenlos
@@ -12,7 +12,7 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 35	nein	ohne Wirkung: FIG_remove_from_list(..., 1) laesst die alten Werte des Gegners in g_fig_list_elem stehen, double_size ist also schon richtig
 37	nein	Absicht unklar (unsicher): ob der Gegnerzauber laenger wirken soll als der Heldenzauber, ist nicht belegbar
 42	nein	ohne Wirkung: keine Stadt hat die Kombination (Haustyp 1 und 2 fehlen)
-44	nein	Absicht unklar: die gemischten Antworten zu benutzen waere eine sichtbare Spielaenderung, das Mischen zu streichen aendert nichts Sichtbares
+44	nein	CD 3.02de mischt in seg031 bei Wirten und Händlern Text und Folgezustand gemeinsam. In seg030 etwa bei Jurge wird die Mischung verworfen. Laut dsrys mischt die Diskette gar nicht. Ob die festen Antworten geändert werden sollten, bleibt offen. Kein Eingriff.
 47	teilweise	nach dem Lager in Stadt und Dungeon und nach dem Strassenhaendler wird die Drehung zurueckgenommen (Bright-Eyes-Fix); die mehrfachen Aufrufe in Haeusern mit Taverne und Herberge (THO_tav_inn_combi, do_special_buildings) bleiben, dort haengt die Richtung vom Ablauf ab
 51	ja	dieselbe Stelle wie Nr. 50 (FIX_0051 folgt FIX_0050)
 53	teilweise	der gute Preis verschlechtert den Verkauf nicht mehr (Haendler setzen g_price_modificator nicht mehr auf 3); welche Verguenstigung gemeint war (Rabatt beim Kauf oder mehr Erloes), ist nicht belegbar (Spielbalance)
@@ -91,7 +91,7 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 326	nein	eigene Wirkungen je Gift waeren neue Regeln; welche Wirkung gedacht war, ist nicht belegbar (Spielbalance)
 327	teilweise	nach verlorenem oder abgebrochenem Kampf kein Ausruestungsbildschirm; welche Folgen eine Flucht haben soll, ist offen
 331	nein	Neuberechnen beim Laden aenderte das Angebot gegenueber dem Original auch ohne Ausnutzen; welcher Stand gelten soll, ist offen
-333	nein	Tabelle der Geruechte im Datensegment, Datenfehler
+333	ja	SERSKE.LTX enthält im DOS-Datenpatch bereits die von seg073 gewählten Texte 6 bis 19. Seit 1.5u auch nativ ab WICHTIG.
 334	ja	Beleg: Osterpatch NRS 2016; der Rauswurf gilt fuer den naechsten Besuch und wird danach geloescht (alte Spielstaende mit Merkern aus Fehler 425 sperren so keine Herberge fuer immer) (Version 1.2)
 335	nein	unsicher: ob Wein/Schnaps eine Zechenprobe haben sollen, ist nicht belegt (Balance)
 337	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)
@@ -144,7 +144,7 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 412	nein	die Formatstrings des Tagebuchs (Datensegment) verlangen Tag und Monatsnamen; eine eigene Zeile fuer die Namenlosen Tage braucht einen neuen Text
 413	nein	keine Fehlfunktion des Spiels, haengt vom Rechner bzw. den DOSBox-Zyklen ab
 414	teilweise	Beleg: Osterpatch NRS 2016 (SEG116, setzt dort nur den Segmentteil des Zeigers auf das Segment von g_heroes); die Position statt des Segments ist robuster. Nach dem Laden behoben; tauschen Helden zwischen den Begegnungen die Plaetze, trifft es wie im Original den neuen Platzinhaber (dafuer waere ein neues Feld noetig). (Version 1.2)
-415	nein	es gibt keine eigene Reisemusik; welches Stueck gemeint war, ist nicht belegbar
+415	nein	Die Schiffsreise ruft in seg063 zweimal TERMS.XMI wie der Händler in seg055 auf. Im CD-Archiv ist kein eigener Schiffstitel ausgewiesen. Laut dsrys gab es auf Diskette ein eigenes Stück. Keine belegte Alternative auf der CD, kein Austausch.
 416	nein	folgenlos: do_fight() prueft selbst, ob der Kampf erledigt ist
 418	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)
 425	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)
@@ -170,3 +170,4 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 464	ja	Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken.
 465	ja	Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt.
 466	ja	Beim Werfen beider Speere gilt Wurfwaffen.
+161	kein Fehler	Kein Fehler im Original. SCHICKM.EXE vergleicht bei 422C6 und 42354 hex AL mit dem Byte DS 66D0. Der Port bildet den Bytevergleich in allen Stufen nach.

@@ -237,6 +237,8 @@ def main() -> int:
     vorlage = args.vorlage.resolve()
     ziel.mkdir(parents=True, exist_ok=True)
     teile = sorted(vorlage.glob("start_*.sh")) + sorted(vorlage.glob("*_starten_*.sh")) + [vorlage / n for n in ("LIESMICH_LINUX.txt", "BAUEN_LINUX.md")]
+    if "SCHICK_PORT" in sp["programme"]:
+        teile.append(vorlage / "SCHICK.DAT.ndp")
     teile += sorted(p for p in (vorlage / "Probenlog").glob("*") if p.is_file())
     for quelle in teile:
         if not quelle.is_file():

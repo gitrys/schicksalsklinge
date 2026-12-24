@@ -1223,10 +1223,7 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 #if defined(__BORLANDC__)
 	if ( (handle = open(g_fname_schick_dat, O_BINARY | O_RDONLY)) != -1) {
 #else
-	char schick_dat_buf[512];
-	const char *schick_dat_path = (access(g_fname_schick_dat, 0) == 0)
-		? g_fname_schick_dat
-		: dsa_platform_resolve_path(g_fname_schick_dat, schick_dat_buf, sizeof(schick_dat_buf));
+	const char *schick_dat_path = dsa_platform_archive(FIX_BUGS);
 	if ( (handle = _open(schick_dat_path, O_BINARY | O_RDONLY)) != -1) {
 #endif
 
@@ -8444,6 +8441,7 @@ int main(int argc, char** argv)
 		}
 		{
 			const char *sd = dsa_platform_get_save_dir();
+			dsa_platform_archive(FIX_BUGS);
 			if (sd && sd[0]) {
 				chdir(sd);
 			} else if (access("SCHICK.DAT", 0) != 0) {

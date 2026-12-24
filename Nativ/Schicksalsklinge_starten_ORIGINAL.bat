@@ -94,17 +94,7 @@ echo [FEHLER] %PORT_EXE_NAME% konnte nicht gefunden oder gebaut werden.
 exit /b 1
 
 :exe_ok
-REM 5. Pruefen, ob der Spielordner beschreibbar ist; sonst Spielstaende/PROBEN.CSV
-REM    in den Ordner "Spielstaende" neben der EXE umleiten und einmal melden.
-set "SAVEDIR=%SPIELPFAD%"
-if "%DSA_FORCE_READONLY_GAMEDIR%"=="1" goto umleiten_spielstaende
-set "WTEST=%SPIELPFAD%\.schick_wtest_%RANDOM%.tmp"
-type nul > "%WTEST%" 2>nul
-if not exist "%WTEST%" goto umleiten_spielstaende
-del "%WTEST%" >nul 2>nul
-goto ordner_bereit
-
-:umleiten_spielstaende
+REM 5. Nur im Spielstandordner schreiben, auch bei beschreibbarer Installation.
 for %%D in ("%PORT_EXE%") do set "EXE_DIR=%%~dpD"
 set "SAVEDIR=%EXE_DIR%Spielstaende"
 set "DSA_SAVE_DIR=%SAVEDIR%"
@@ -114,7 +104,7 @@ if exist "%SPIELPFAD%\GAMES.NAM" if not exist "%SAVEDIR%\GAMES.NAM" copy /y "%SP
 for %%F in ("%SPIELPFAD%\*.GAM" "%SPIELPFAD%\*.CHR") do (
     if not exist "%SAVEDIR%\%%~nxF" copy /y "%%~fF" "%SAVEDIR%\%%~nxF" >nul 2>nul
 )
-echo [HINWEIS] Der Spielordner "%SPIELPFAD%" ist nicht beschreibbar.
+echo [HINWEIS] Der Spielordner "%SPIELPFAD%" bleibt unveraendert.
 echo           Spielstaende und PROBEN.CSV werden in den Ordner "Spielstaende" neben der EXE umgeleitet:
 echo           "%SAVEDIR%"
 

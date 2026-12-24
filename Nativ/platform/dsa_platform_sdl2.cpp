@@ -810,10 +810,6 @@ static int  g_save_dir_redirected = 0;
 static int  g_save_dir_reported = 0;
 
 static int is_dir_writable(const char *dir) {
-    const char *force_ro = getenv("DSA_FORCE_READONLY_GAMEDIR");
-    if (force_ro && force_ro[0] == '1') {
-        return 0;
-    }
     if (!dir || !dir[0]) return 0;
     char test_path[600];
 #ifdef _WIN32
@@ -938,6 +934,17 @@ static void seed_save_dir_from_dir(const char *src_dir, const char *dst_dir) {
     closedir(d);
 }
 
+static void absolute_dir(char *dir) {
+#ifdef _WIN32
+    char path[1024];
+    DWORD n = GetFullPathNameA(dir, sizeof path, path, NULL);
+    if (n && n < sizeof g_game_dir) strcpy(dir, path);
+#else
+    char path[PATH_MAX];
+    if (realpath(dir, path) && strlen(path) < sizeof g_game_dir) strcpy(dir, path);
+#endif
+}
+
 static void setup_save_dir(void) {
     init_exe_dir_once();
     const char *env_sd = getenv("DSA_SAVE_DIR");
@@ -948,6 +955,13 @@ static void setup_save_dir(void) {
         chosen_sd = env_sd;
     }
 
+    char absolute[sizeof g_save_dir];
+    if (chosen_sd && strlen(chosen_sd) >= sizeof absolute) chosen_sd = NULL;
+    if (chosen_sd) {
+        strcpy(absolute, chosen_sd);
+        absolute_dir(absolute);
+        chosen_sd = absolute;
+    }
     if (chosen_sd && chosen_sd[0] && STRICMP(chosen_sd, g_game_dir) == 0) {
         chosen_sd = NULL;
     }
@@ -963,10 +977,6 @@ static void setup_save_dir(void) {
         strncpy(g_save_dir, chosen_sd, sizeof(g_save_dir) - 1);
         g_save_dir[sizeof(g_save_dir) - 1] = '\0';
         g_save_dir_redirected = 1;
-    } else if (is_dir_writable(g_game_dir)) {
-        strncpy(g_save_dir, g_game_dir, sizeof(g_save_dir) - 1);
-        g_save_dir[sizeof(g_save_dir) - 1] = '\0';
-        g_save_dir_redirected = 0;
     } else {
 #ifdef _WIN32
         snprintf(g_save_dir, sizeof(g_save_dir), "%s\\Spielstaende", g_exe_dir);
@@ -979,6 +989,7 @@ static void setup_save_dir(void) {
     if (g_save_dir[0]) {
         char sub[600];
         MKDIR(g_save_dir);
+        absolute_dir(g_save_dir);
 #ifdef _WIN32
         snprintf(sub, sizeof(sub), "%s\\TEMP", g_save_dir);
 #else
@@ -990,7 +1001,7 @@ static void setup_save_dir(void) {
     if (g_save_dir_redirected) {
         seed_save_dir_from_dir(g_game_dir, g_save_dir);
         if (!g_save_dir_reported) {
-            fprintf(stderr, "[HINWEIS] Spielordner \"%s\" ist nicht beschreibbar -> Spielstaende und PROBEN.CSV werden nach \"%s\" umgeleitet.\n",
+            fprintf(stderr, "[HINWEIS] Spielordner \"%s\" bleibt unveraendert -> Spielstaende und PROBEN.CSV werden nach \"%s\" umgeleitet.\n",
                     g_game_dir, g_save_dir);
             fflush(stderr);
             g_save_dir_reported = 1;
@@ -1267,8 +1278,35 @@ static void discover_game_dir(const char *explicit_dir) {
     strcpy(g_game_dir, ".");
 }
 
+#include "schick_ndp.h"
+
+// Vor dem Wechsel ins Spielstandverzeichnis einmal festlegen. Der andere Name
+// verhindert, dass die Spielsuche die Kopie als Installation erkennt.
+const char *dsa_platform_archive(int fix_level) {
+    static char original[1024], target[1024];
+    static const char *selected = NULL;
+    if (selected) return selected;
+    const char *sd = dsa_platform_get_save_dir();
+    dsa_platform_resolve_path("SCHICK.DAT", original, sizeof original);
+    selected = original;
+    if (!fix_level) return selected;
+    char patch[1024];
+#ifdef __EMSCRIPTEN__
+    strcpy(patch, "/SCHICK.DAT.ndp");
+    strcpy(target, "/spiel/SCHICK_FIX.DAT");
+#else
+    build_tool_log_path("SCHICK.DAT.ndp", patch, sizeof patch);
+    snprintf(target, sizeof target, "%s/SCHICK_FIX.DAT", sd);
+#endif
+    const char *reason = schick_ndp::prepare(original, patch, target);
+    if (reason) fprintf(stderr, "SCHICK.DAT: %s, verwende Original\n", reason);
+    else selected = target;
+    return selected;
+}
+
 void dsa_platform_set_game_dir(const char *path) {
     discover_game_dir(path);
+    absolute_dir(g_game_dir);
     setup_save_dir();
 }
 

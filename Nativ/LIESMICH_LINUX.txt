@@ -1,7 +1,14 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.4 (22.12.2026)
+Version 1.0.5 (24.12.2026)
 ===========================================================================
+
+NEU IN 1.0.5
+------------
+- Fanpatch 1.5u. SCHICK.DAT.ndp neben den Programmen lassen. Ab WICHTIG
+  wird SCHICK_FIX.DAT automatisch im Spielstandordner erzeugt und geprueft.
+  Ohne passenden Patch, Original oder Schreibrecht bleibt die Originaldatei
+  in Gebrauch. Der Kraeuterbonus greift in allen Stufen wie unter DOS.
 
 NEU IN 1.0.4
 ------------

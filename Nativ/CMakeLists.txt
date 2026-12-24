@@ -83,3 +83,7 @@ endif()
 if(SDL2_FOUND)
     target_link_libraries(SCHICK_PORT PRIVATE ${SDL2_LIBRARIES})
 endif()
+
+add_custom_command(TARGET SCHICK_PORT POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/SCHICK.DAT.ndp" "$<TARGET_FILE_DIR:SCHICK_PORT>/SCHICK.DAT.ndp")

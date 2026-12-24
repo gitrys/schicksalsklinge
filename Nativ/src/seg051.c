@@ -500,8 +500,8 @@ signed int gather_herbs(struct struct_hero *hero, const signed int hours, const 
 	for (unique_herbs_count = herb_index = 0; herb_index < 12; herb_index++, ptr++) {
 
 		/* check if this is a special place for collecting the considered herb.. */
-#if FIX_0161
-		/* Fix 161: Kraeuternummern ueber 127 (int8_t) richtig vergleichen */
+#if !defined(__BORLANDC__)
+		/* Nr. 161: Wie der DOS-Compiler nur die unteren acht Bit vergleichen */
 		if (ptr->item_id == (uint8_t)g_gather_herbs_special) {
 #else
 		if (ptr->item_id == g_gather_herbs_special) {
@@ -522,7 +522,7 @@ signed int gather_herbs(struct struct_hero *hero, const signed int hours, const 
 			}
 		}
 
-#if FIX_0161
+#if !defined(__BORLANDC__)
 		if (ptr->item_id == (uint8_t)g_gather_herbs_special) {
 #else
 		if (ptr->item_id == g_gather_herbs_special) {
