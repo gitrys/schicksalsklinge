@@ -67,6 +67,14 @@
       "schalter": "DSA_EXTRA_MENUE_AUFRAEUMEN"
     },
     {
+      "id": "portraet_menue",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Rechtsklick-Menü auf Heldenporträts",
+      "beschreibung": "Ein Rechtsklick auf ein Porträt öffnet ein Menü nur für diesen Helden: ansehen, zaubern, Talent anwenden, umsetzen. Ein Rechtsklick ins Fenster öffnet wie bisher das Menü des Ortes. Ist „Heldenbilder mit einem Klick bedienen“ auch an, verschiebst du Helden über „Umsetzen“ in diesem Menü.",
+      "schalter": "DSA_EXTRA_PORTRAET_MENUE"
+    },
+    {
       "id": "minimap",
       "spiel": "schicksalsklinge",
       "art": "haken",

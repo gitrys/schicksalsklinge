@@ -2241,6 +2241,8 @@ signed int zeiger_puffer(const signed int mode, uint8_t *bak, const signed int r
 }
 #endif
 
+#include "extra_portraet_menue.h"
+
 static void read_gui_input(int movement);
 void handle_gui_input(void) { read_gui_input(0); }
 void handle_movement_input(void) { read_gui_input(1); }
@@ -2291,7 +2293,8 @@ static void read_gui_input(int movement)
 		}
 	}
 
-	if (heldenbilder_neu && g_mouse_rightclick_event && !g_mouse1_event2 && !action_id && g_action_table_primary) {
+	/* Mit dem Extra "Rechtsklick auf ein Heldenportraet" oeffnet der Rechtsklick dessen Menue, verschoben wird dort */
+	if (heldenbilder_neu && (g_action_table_secondary || !dsa_platform_extra_aktiv("DSA_EXTRA_PORTRAET_MENUE")) && g_mouse_rightclick_event && !g_mouse1_event2 && !action_id && g_action_table_primary) {
 		const signed int held = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_primary) - ACTION_ID_HERO_1;
 
 		if ((held >= 0) && (held < 6) && (get_hero(held)->typus != HERO_TYPE_NONE) && (get_hero(held)->group_id == gs_active_group_id)) {
@@ -2422,6 +2425,8 @@ static void read_gui_input(int movement)
 
 		}
 	}
+
+	action_id = portraet_menue(movement, action_id);
 
 	mouse_motion();
 	g_action_id = action_id;

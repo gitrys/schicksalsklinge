@@ -1830,7 +1830,8 @@ static void read_gui_input(int movement)
 
 		g_always_zero3 = 0;
 """,
-        """	if (heldenbilder_neu && g_mouse_rightclick_event && !g_mouse1_event2 && !action_id && g_action_table_primary) {
+        """	/* Mit dem Extra "Rechtsklick auf ein Heldenportraet" oeffnet der Rechtsklick dessen Menue, verschoben wird dort */
+	if (heldenbilder_neu && (g_action_table_secondary || !dsa_platform_extra_aktiv("DSA_EXTRA_PORTRAET_MENUE")) && g_mouse_rightclick_event && !g_mouse1_event2 && !action_id && g_action_table_primary) {
 		const signed int held = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_primary) - ACTION_ID_HERO_1;
 
 		if ((held >= 0) && (held < 6) && (get_hero(held)->typus != HERO_TYPE_NONE) && (get_hero(held)->group_id == gs_active_group_id)) {
@@ -4089,6 +4090,76 @@ void dsa_web_reload_savegame_names(void)
 							g_request_refresh = 1;
 """ + alt)
     s48_p.write_text(s48_txt, encoding="latin-1")
+
+    # Extra "Rechtsklick auf ein Heldenportraet" (DSA_EXTRA_PORTRAET_MENUE), Menue in platform/extra_portraet_menue.h
+    s02x_p = SRC_DIR / "seg002.c"
+    s02x_txt = s02x_p.read_text(encoding="latin-1")
+    s02x_txt = replace_once(
+        s02x_txt,
+        "static void read_gui_input(int movement);\nvoid handle_gui_input(void)",
+        '#include "extra_portraet_menue.h"\n\nstatic void read_gui_input(int movement);\nvoid handle_gui_input(void)',
+        "seg002.c:extra_portraet_menue_include",
+    )
+    s02x_txt = replace_once(
+        s02x_txt,
+        """			g_gui_text_centered = 0;
+			g_textbox_width = tw_bak;
+
+		}
+	}
+
+	mouse_motion();
+	g_action_id = action_id;
+""",
+        """			g_gui_text_centered = 0;
+			g_textbox_width = tw_bak;
+
+		}
+	}
+
+	action_id = portraet_menue(movement, action_id);
+
+	mouse_motion();
+	g_action_id = action_id;
+""",
+        "seg002.c:extra_portraet_menue",
+    )
+    s02x_p.write_text(s02x_txt, encoding="latin-1")
+    s47_p = SRC_DIR / "seg047.c"
+    s47_txt = s47_p.read_text(encoding="latin-1")
+    s47_txt = replace_once(
+        s47_txt,
+        """	struct struct_hero *hero;
+
+	tw_bak = g_textbox_width;
+	g_textbox_width = 3;
+	cnt = 0;
+
+	for (hero = get_hero(0), i = 0; i <= 6; i++, hero++) {
+
+		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) && check_hero(hero) && (g_hero_sel_exclude != i)) {
+""",
+        """	struct struct_hero *hero;
+	extern signed int g_portraet_vorwahl;	/* seg002.c, Extra "Rechtsklick auf ein Heldenportraet" */
+
+	if (g_portraet_vorwahl != -1) {
+		/* der Held steht durch das Portraet schon fest */
+		answer = g_portraet_vorwahl;
+		g_portraet_vorwahl = g_hero_sel_exclude = g_talented_hero_pos = -1;
+		return answer;
+	}
+
+	tw_bak = g_textbox_width;
+	g_textbox_width = 3;
+	cnt = 0;
+
+	for (hero = get_hero(0), i = 0; i <= 6; i++, hero++) {
+
+		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) && check_hero(hero) && (g_hero_sel_exclude != i)) {
+""",
+        "seg047.c:extra_portraet_menue_vorwahl",
+    )
+    s47_p.write_text(s47_txt, encoding="latin-1")
 
     # seg049.c: GRP_move_hero bounds check (prevent UB & GCC VRP removing dst_pos < 0 clamp when !FIX_0298)
     s49_p = SRC_DIR / "seg049.c"

@@ -643,6 +643,14 @@ signed int select_hero_ok(char *title)
 	signed int basepos_x_bak;
 	signed int basepos_y_bak;
 	struct struct_hero *hero;
+	extern signed int g_portraet_vorwahl;	/* seg002.c, Extra "Rechtsklick auf ein Heldenportraet" */
+
+	if (g_portraet_vorwahl != -1) {
+		/* der Held steht durch das Portraet schon fest */
+		answer = g_portraet_vorwahl;
+		g_portraet_vorwahl = g_hero_sel_exclude = g_talented_hero_pos = -1;
+		return answer;
+	}
 
 	tw_bak = g_textbox_width;
 	g_textbox_width = 3;
