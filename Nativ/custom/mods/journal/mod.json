@@ -1,0 +1,7 @@
+{
+  "name": "Journal",
+  "version": "1.0",
+  "autor": "gitrys",
+  "beschreibung": "Ein eigenes Fenster mit allen Aufträgen und den Hinweisen dazu: wer es gesagt hat, wo, wann und im Wortlaut. Es füllt sich beim Spielen von selbst und zeigt nur, was die Gruppe schon weiß. Eigene Notizen gehen auch. F8 blendet es aus und wieder ein. Andere Mods können Hinweise beisteuern.",
+  "schalter": { "DSA_EXTRA_JOURNAL": "1" }
+}

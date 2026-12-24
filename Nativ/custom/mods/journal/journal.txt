@@ -1,0 +1,507 @@
+# Aufträge und Hinweise des Grundspiels. Aufbau der Datei: siehe LIESMICH.txt im Ordner mods.
+# "wenn = text DATEI NUMMER": gilt als erfahren, sobald das Spiel diesen Text zeigt.
+# Der Wortlaut kommt aus dem Spiel selbst, hier stehen nur eigene Zusammenfassungen.
+
+
+# ---------- Grimring ----------
+
+[auftrag grimring]
+titel = Grimring, das Schwert Hyggeliks
+vorher = Gerüchte aus Thorwal
+von = Hetmann Tronde
+text = Die Orks sammeln sich im oberen Bodirtal. Ihr sollt im Orkland das Grab Hyggeliks finden und sein Schwert Grimring holen. Die Nachfahren seiner Expedition könnten wissen, wo es liegt.
+beginnt = text THORWAL1.LTX 14 | Hetmann Tronde
+beginnt = text THORWAL1.LTX 15 | Hetmann Tronde
+beginnt = merker got_main_quest 1
+erledigt = merker got_grimring 1
+zaehle = merker treasure_maps 9 | Kartenstücke gefunden
+
+[hinweis hetmann_sucht]
+auftrag = grimring
+text = Hetmann Tronde sucht Helden für eine gefährliche Suche. Melden soll man sich bei ihm in Thorwal.
+person = Hetmann Tronde
+ort = Thorwal
+wenn = text TAVERN.TLK 210 | Ausrufer
+erledigt = merker got_main_quest 1
+
+[hinweis isleif]
+auftrag = grimring
+text = Isleif Olgardsson ist ein direkter Nachfahre von Hyggelik und wohnt in Felsteyn.
+person = Isleif Olgardsson
+ort = Felsteyn
+wenn = text THORWAL1.LTX 14 | Hetmann Tronde
+wenn = text THORWAL1.LTX 15 | Hetmann Tronde
+wenn = text INFO3.TLK 21
+wenn = text TEXT.LTX 662
+wenn = text TEXT.LTX 719
+wenn = text FEATURE.LTX 58
+wenn = informant ISLEIF 1
+erledigt = informant ISLEIF 2
+
+[hinweis jurge]
+auftrag = grimring
+text = Jurge Torfinsson wohnt in Skjal. Seine Familie stammt von Hyggeliks Braut Bryda ab.
+person = Jurge Torfinsson
+ort = Skjal
+wenn = text INFO3.TLK 24
+wenn = text INFO6.TLK 18
+wenn = text INFO6.TLK 49
+wenn = text TEXT.LTX 658
+wenn = text TEXT.LTX 715
+wenn = informant JURGE 1
+erledigt = informant JURGE 2
+
+[hinweis jurge_schreiben]
+auftrag = grimring
+text = Jurge hilft erst, wenn ihr ihm ein Schreiben des Hetmanns bringt. Das gibt es in Thorwal.
+person = Hetmann Tronde
+ort = Thorwal
+wenn = text INFO1.TLK 20
+wenn = text INFO1.TLK 23
+wenn = text INFO1.TLK 25
+wenn = text INFO1.TLK 28
+wenn = merker jurge_awaits_letter 1
+erledigt = merker got_letter_het 1
+erledigt = informant JURGE 2
+
+[hinweis hjore]
+auftrag = grimring
+text = Hjore Ahrensson in Ottarje soll mit Hyggelik verwandt sein und eine alte Karte haben.
+person = Hjore Ahrensson
+ort = Ottarje
+wenn = text INFO2.TLK 33
+wenn = text INFO3.TLK 48
+wenn = text INFO3.TLK 61
+wenn = text INFO5.TLK 72
+wenn = text TEXT.LTX 642 | Schuldbuch eines toten Abenteurers
+wenn = text TEXT.LTX 659
+wenn = text TEXT.LTX 716
+wenn = text FEATURE.LTX 55
+wenn = informant HJORE 1
+erledigt = informant HJORE 2
+
+[hinweis yasma]
+auftrag = grimring
+text = Yasma Thinmarsdotter wohnt in Thoss, dort aber erst seit kurzem.
+person = Yasma Thinmarsdotter
+ort = Thoss
+wenn = text INFO1.TLK 43
+wenn = text TEXT.LTX 717
+wenn = text FEATURE.LTX 56
+erledigt = informant YASMA 2
+
+[hinweis yasma_clanegh]
+auftrag = grimring
+text = Yasma Thinmarsdotter könnte mehr über Hyggelik wissen. Ihre Familie lebt in Clanegh.
+person = Yasma Thinmarsdotter
+ort = Clanegh
+wenn = text INFO1.TLK 68
+wenn = text INFO4.TLK 17
+wenn = text TEXT.LTX 660
+erledigt = hinweis yasma
+erledigt = informant YASMA 2
+
+# Der Spielstand weiß nur, dass Yasma bekannt ist, aber nicht, welcher Ort genannt wurde.
+[hinweis yasma_irgendwo]
+auftrag = grimring
+text = Yasma Thinmarsdotter könnte mehr über Hyggelik wissen.
+person = Yasma Thinmarsdotter
+wenn = informant YASMA 1
+ausser = hinweis yasma
+ausser = hinweis yasma_clanegh
+erledigt = hinweis yasma
+erledigt = informant YASMA 2
+
+[hinweis raeuberruine]
+auftrag = grimring
+text = Yasma wurde ihr Kartenstück gestohlen. Der Dieb haust in einer alten Ruine: etwa 12 Meilen von Thoss führt ein kleiner Pfad um den Berg herum.
+person = Yasma Thinmarsdotter
+ort = Thoss
+wenn = text INFO2.TLK 23
+erledigt = merker treasure_maps[1] 1
+
+[hinweis umbrik]
+auftrag = grimring
+text = Umbrik Siebenstein, ein alter Druide in Orvil, kennt viele Leute.
+person = Umbrik Siebenstein
+ort = Orvil
+wenn = text INFO2.TLK 34
+wenn = text INFO4.TLK 75
+wenn = text TEXT.LTX 661
+wenn = text TEXT.LTX 718
+wenn = text FEATURE.LTX 57
+wenn = text FEATURE6.LTX 63 | Hirte
+wenn = informant UMBRIK 1
+erledigt = informant UMBRIK 2
+
+[hinweis ragna]
+auftrag = grimring
+text = Ragna Firunjasdotter in Vidsand gehört zur Verwandtschaft von Hyggeliks Braut.
+person = Ragna Firunjasdotter
+ort = Vidsand
+wenn = text INFO1.TLK 43
+wenn = text INFO3.TLK 48
+wenn = text INFO3.TLK 61
+wenn = text INFO5.TLK 72
+wenn = text TEXT.LTX 663
+wenn = text TEXT.LTX 720
+wenn = text FEATURE.LTX 59
+wenn = informant RAGNA 1
+erledigt = informant RAGNA 2
+
+[hinweis beorn]
+auftrag = grimring
+text = Beorn Hjallasson in Angbodirtal ist ein Nachfahre Hyggeliks.
+person = Beorn Hjallasson
+ort = Angbodirtal
+wenn = text INFO1.TLK 63
+wenn = text INFO2.TLK 70
+wenn = text TEXT.LTX 664
+wenn = text TEXT.LTX 721
+wenn = text FEATURE.LTX 60
+wenn = informant BEORN 1
+erledigt = informant BEORN 2
+
+[hinweis asgrimm]
+auftrag = grimring
+text = Asgrimm Thurboldsson in Breida erzählt gern von Hyggelik. Einer seiner Vorfahren soll die Expedition ins Orkland überlebt haben.
+person = Asgrimm Thurboldsson
+ort = Breida
+wenn = text INFO3.TLK 83
+wenn = text INFO4.TLK 15
+wenn = text TEXT.LTX 665
+wenn = text TEXT.LTX 722
+wenn = text THORWAL.LTX 95
+wenn = text F_TJOILA.LTX 12
+wenn = text MERSKE.LTX 18
+wenn = text TJOILA.LTX 13
+wenn = text VAERMHAG.LTX 17
+wenn = text VARNHEIM.LTX 22
+wenn = text FEATURE.LTX 61
+wenn = informant ASGRIMM 1
+erledigt = informant ASGRIMM 2
+
+[hinweis eliane]
+auftrag = grimring
+text = Die Gelehrte Eliane Windenbek in Varnheim weiß zu fast jedem Thema etwas.
+person = Eliane Windenbek
+ort = Varnheim
+wenn = text TEXT.LTX 666
+wenn = text TEXT.LTX 723
+wenn = text THORWAL.LTX 94
+wenn = text F_TJOILA.LTX 11
+wenn = text MERSKE.LTX 17
+wenn = text TJOILA.LTX 12
+wenn = text VAERMHAG.LTX 16
+wenn = text VARNHEIM.LTX 21
+wenn = text FEATURE.LTX 62
+wenn = informant ELIANE 1
+erledigt = informant ELIANE 2
+
+[hinweis swafnild]
+auftrag = grimring
+text = Swafnild Egilsdotter ist mit Hyggelik verwandt. Sie kommt aus Skjal, ist aber meist mit ihrem Schiff "Hjallandsstolz" auf See.
+person = Swafnild Egilsdotter
+ort = Skjal
+wenn = text INFO1.TLK 44
+wenn = text INFO3.TLK 21
+wenn = text INFO3.TLK 48
+wenn = text INFO3.TLK 62
+wenn = text INFO4.TLK 16
+wenn = text TEXT.LTX 668
+wenn = text FEATURE.LTX 64
+wenn = informant SWAFNILD 1
+erledigt = informant SWAFNILD 2
+
+[hinweis algrid]
+auftrag = grimring
+text = Algrid Trondesdotter in Hjalsingor ist mit Trutzke verwandt, der im Orkland dabei war.
+person = Algrid Trondesdotter
+ort = Hjalsingor
+wenn = text INFO1.TLK 44
+wenn = text INFO6.TLK 15
+wenn = text INFO6.TLK 46
+wenn = text TEXT.LTX 671
+wenn = text TEXT.LTX 728
+wenn = text FEATURE.LTX 66
+wenn = informant ALGRID 1
+erledigt = informant ALGRID 2
+
+[hinweis tiomar]
+auftrag = grimring
+text = Tiomar Swafnildsson in Brendhil auf Manrek soll mit Hyggelik verwandt sein.
+person = Tiomar Swafnildsson
+ort = Brendhil
+wenn = text INFO2.TLK 69
+wenn = text INFO3.TLK 84
+wenn = text TEXT.LTX 672
+wenn = text FEATURE.LTX 67
+wenn = informant TIOMAR 1
+erledigt = informant TIOMAR 2
+
+[hinweis tiomar_empfehlung]
+auftrag = grimring
+text = Tiomar hat ein Erbstück von Hyggelik, gibt es aber nur gegen eine gute Empfehlung her.
+person = Tiomar Swafnildsson
+ort = Brendhil
+wenn = text INFO4.TLK 79
+wenn = merker tiomar_awaits_letter 1
+erledigt = informant TIOMAR 2
+
+[hinweis kolberg]
+auftrag = grimring
+text = Der fahrende Händler Treborn Kolberg kauft und verkauft Kartenstücke. Zu Hause ist er in Clanegh.
+person = Treborn Kolberg
+ort = Clanegh
+wenn = text INFO6.TLK 11
+wenn = text INFO6.TLK 25
+wenn = text INFO6.TLK 32
+wenn = text FEATURE.LTX 65
+erledigt = merker treasure_maps[7] 1
+erledigt = informant TREBORN 2
+
+[hinweis kollborn]
+auftrag = grimring
+text = Ein Händler, der Kollborn oder so ähnlich heißt, kauft alte Kartenstücke auf. Das von Algrid hat er schon.
+person = Treborn Kolberg
+wenn = text INFO3.TLK 75
+wenn = text INFO3.TLK 89
+erledigt = merker treasure_maps[7] 1
+erledigt = informant TREBORN 2
+
+[hinweis phexcaer]
+auftrag = grimring
+text = In Phexcaer soll es noch Verwandte von Hyggelik geben: Alrik Derondan und einen Gerbald oder so ähnlich.
+ort = Phexcaer
+wenn = text INFO1.TLK 63
+wenn = text INFO3.TLK 24
+
+[hinweis derondan]
+auftrag = grimring
+text = Alrik Derondan aus Phexcaer hat sein Kartenstück an Eliane Windenbek verkauft.
+person = Eliane Windenbek
+ort = Varnheim
+wenn = text INFO4.TLK 18
+erledigt = informant ELIANE 2
+
+[hinweis einhorn]
+auftrag = grimring
+text = Das Einhorn will eine Karte holen und kommt damit zurück.
+person = Einhorn
+wenn = text INFO6.TLK 83
+wenn = merker unicorn_get_map 1
+erledigt = text INFO7.TLK 69
+
+[hinweis grab]
+auftrag = grimring
+text = Die Kartenstücke reichen aus. Mit ihnen lässt sich der Weg zu Hyggeliks Grab im Orkland finden.
+ort = Orkland
+wenn = text TEXT.LTX 727
+wenn = merker find_hyggelik 1
+erledigt = merker got_grimring 1
+
+
+# ---------- Orks ----------
+
+[auftrag orks]
+titel = Mit Grimring gegen die Orks
+von = Hyggelik
+text = Ihr sollt mit Grimring ins Orkland ziehen, den Anführer der Orks zum Zweikampf fordern und so Thorwal retten.
+beginnt = text HYGGELIK.TLK 9 | Hyggelik
+beginnt = merker got_grimring 1
+
+[hinweis orklager]
+auftrag = orks
+text = Das Hauptlager der Orks ist gefunden.
+ort = Orkland
+wenn = text FEATURE8.LTX 10
+
+
+# ---------- Gorah ----------
+
+[auftrag gorah]
+titel = Der Druide Gorah
+von = Umbrik Siebenstein
+text = Gorah hetzt bei Orvil wilde Tiere auf die Menschen. Umbrik will seinen Runenknochen sehen, dann hilft er euch weiter.
+beginnt = text INFO2.TLK 62
+beginnt = merker umbrik_quest_gorah 1
+erledigt = text INFO2.TLK 67
+
+[hinweis gorah_ort]
+auftrag = gorah
+text = Gorah haust auf einer Lichtung am Bergpfad, nicht weit von Orvil. Das geheime Zeichen sind drei Weißdornbüsche.
+person = Gorah
+ort = Orvil
+wenn = text INFO2.TLK 62
+wenn = merker umbrik_quest_gorah 1
+erledigt = text FEATURE3.LTX 64
+erledigt = merker tevent064_flag 1
+
+[hinweis gorah_macht]
+auftrag = gorah
+text = Ein übler Druide namens Gorah herrscht in der Gegend von Orvil über die wilden Tiere und schickt Wölfe aus.
+person = Gorah
+ort = Orvil
+wenn = text FEATURE6.LTX 63 | Hirte
+erledigt = text FEATURE3.LTX 64
+erledigt = merker tevent064_flag 1
+
+[hinweis gorah_knochen]
+auftrag = gorah
+text = Der Runenknochen gehört zu Umbrik nach Orvil.
+person = Umbrik Siebenstein
+ort = Orvil
+wenn = gegenstand 164
+erledigt = text INFO2.TLK 67
+
+
+# ---------- Tempel des Namenlosen ----------
+
+[auftrag namenloser]
+titel = Der Tempel des Namenlosen
+von = Eliane Windenbek
+text = Auf Hjalland steht ein Tempel des Namenlosen. Eliane überlässt euch Hyggeliks Karte, wenn ihr dessen Dienern das Handwerk legt.
+beginnt = text INFO4.TLK 35
+beginnt = merker eliane_quest_nameless 1
+erledigt = text INFO4.TLK 30
+erledigt = text INFO4.TLK 33
+
+[hinweis tempel_ort]
+auftrag = namenloser
+text = Der Tempel liegt irgendwo auf der Insel Hjalland.
+ort = Hjalland
+wenn = text INFO4.TLK 22
+wenn = text INFO4.TLK 35
+erledigt = merker quest_nameless_done 1
+
+[hinweis tempel_statue]
+auftrag = namenloser
+text = Eliane will einen Beweis sehen: die Statue aus dem Tempel.
+person = Eliane Windenbek
+ort = Varnheim
+wenn = text INFO4.TLK 36
+erledigt = gegenstand 248
+erledigt = text INFO4.TLK 30
+
+[hinweis tempel_statuette]
+auftrag = namenloser
+text = Die schwarze Statuette aus dem Tempel gehört als Beweis zu Eliane nach Varnheim.
+person = Eliane Windenbek
+ort = Varnheim
+wenn = gegenstand 248
+erledigt = text INFO4.TLK 30
+erledigt = text INFO4.TLK 33
+
+
+# ---------- Zwingfeste ----------
+
+[auftrag zwingfeste]
+titel = Die Keller der alten Zwingfeste
+vorher = Die alte Zwingfeste in Thorwal
+von = Meister Dramosch
+text = Aus den Lagern der Kriegerakademie in Thorwal verschwinden Ausrüstung und Waffen. Ihr sollt in den Gewölben darunter nachsehen. 20 Dukaten vorab, 50 nach getaner Arbeit.
+beginnt = text THORWAL2.LTX 33 | Meister Dramosch
+beginnt = text THORWAL2.LTX 35 | Meister Dramosch
+beginnt = merker quest_ugdalf 1
+erledigt = text THORWAL2.LTX 36
+erledigt = merker quest_ugdalf 4
+
+[hinweis akademie]
+auftrag = zwingfeste
+text = In der alten Zwingfeste Ugdalf ist eine Kriegerakademie. Sie hatte zuletzt einige Schwierigkeiten.
+ort = Thorwal
+wenn = text THORWAL.LTX 63
+erledigt = merker quest_ugdalf 1
+
+[hinweis zwingfeste_lager]
+auftrag = zwingfeste
+text = Aus dem Lager der Akademie verschwinden immer wieder Waffen, obwohl der Zugang zu den Kellern darunter verrammelt ist.
+person = Meister Dramosch
+ort = Thorwal
+wenn = text THORWAL2.LTX 29
+erledigt = merker quest_ugdalf 3
+
+[hinweis zwingfeste_lohn]
+auftrag = zwingfeste
+text = Die Keller sind gesäubert. Dramosch schuldet euch noch 50 Dukaten.
+person = Meister Dramosch
+ort = Thorwal
+wenn = merker quest_ugdalf 3
+erledigt = merker quest_ugdalf 4
+
+
+# ---------- Totenschiff ----------
+
+[auftrag totenschiff]
+titel = Das Totenschiff
+von = Fahrensmann in der Schenke
+text = Auf See soll ein Geisterschiff mit untoter Mannschaft treiben.
+beginnt = text TAVERN.TLK 209 | Fahrensmann
+beginnt = merker quest_deadship 1
+erledigt = text SHIP.DTX 16
+erledigt = merker quest_deadship_done 1
+
+[hinweis marbo]
+auftrag = totenschiff
+text = Der Fluch soll von Marbo stammen, der Tochter Borons. Seeleute hatten sie auf dem Schiff überfallen.
+wenn = text TAVERN.TLK 209 | Fahrensmann
+erledigt = merker quest_deadship_done 1
+
+[hinweis totenschiff_name]
+auftrag = totenschiff
+text = Wer den Namen dessen nennt, der die Mannschaft verflucht hat, bekommt den Schlüssel zu ihren Seelen.
+wenn = text SHIP.DTX 2 | Totenschiff
+erledigt = merker quest_deadship_done 1
+
+[hinweis totenschiff_truhe]
+auftrag = totenschiff
+text = Zum Versenken braucht ihr einen zierlichen goldenen Schlüssel. Er passt zur Truhe im Steuerhaus.
+person = Ardora von Greifenfurt
+wenn = text SHIP.DTX 8 | Ardora von Greifenfurt
+erledigt = merker quest_deadship_done 1
+
+[hinweis ardora]
+auftrag = totenschiff
+text = Ardora von Greifenfurt steht in eurer Schuld. Ihr findet sie in den "Vier Winden" in Thorwal.
+person = Ardora von Greifenfurt
+ort = Thorwal
+wenn = text SHIP.DTX 10 | Ardora von Greifenfurt
+
+
+# ---------- Daspota-Schatz ----------
+
+[auftrag daspota]
+titel = Der Schatz von Daspota
+text = Eine sterbende Frau hat euch vom Schatz der Piraten aus Daspota erzählt.
+beginnt = text FEATURE2.LTX 33 | Verwundete Frau
+beginnt = merker daspota_treasure_hint 1
+erledigt = text F094.DTX 36
+erledigt = merker dng06_dasptreas_found 1
+
+[hinweis rybon]
+auftrag = daspota
+text = Der Schatz soll zehn Meilen hinter Rybon liegen.
+ort = Rybon
+wenn = text FEATURE2.LTX 33 | Verwundete Frau
+wenn = merker daspota_treasure_hint 1
+erledigt = merker dng06_dasptreas_found 1
+
+
+# ---------- Drache ----------
+
+[auftrag drache]
+titel = Der gefesselte Drache
+von = Drache
+text = Ein Drache ist durch Magie gefesselt. Wer ihn befreit, bekommt einen Teil seines Horts.
+beginnt = text F129.DTX 32 | Drache
+beginnt = merker dng10_dragon_quest 1
+erledigt = text F129.DTX 36
+erledigt = merker dng10_dragon_quest 2
+
+[hinweis platinschluessel]
+auftrag = drache
+text = Ein kleiner Schlüssel aus Platin befreit den Drachen. Einer der rothaarigen großen Menschen trägt ihn um den Hals.
+wenn = text F129.DTX 32 | Drache
+wenn = merker dng10_dragon_quest 1
+erledigt = gegenstand 201
+erledigt = merker dng10_dragon_quest 2

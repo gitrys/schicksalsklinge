@@ -1,0 +1,37 @@
+# Das Spiel schreibt alles in Großbuchstaben, das Journal schreibt normal. Hier stehen die Wörter, die dabei nicht
+# einfach klein werden: Hauptwörter, Namen und Wörter mit ß. Satzanfänge macht das Journal selbst groß.
+Aargh Abend Abenteurer Ahrensson Akademie Algrid Alrik Angbodirtal Angeber Angelegenheit Anwohner Arbeit Ardora
+Asgrimm Aufgabe Auftrag Auge Augen Augenblick Augenklappe Ausdruck Ausrüstung Ausrüstungsgegenstände Axt Bach Bahn
+Bann Banner Bannzeichen Base Bau Befreiung Beorn Berg Bergpfad Bestimmungshafen Bestreben Besuch Betrunkenen Bewegung
+Beweis Beweise Bier Bilge Blut Boron Borons Braut Breida Brendhil Brücke Bryda Bunde Bursche Clanegh Dämonen Dank
+Dankbarkeit Dankes Daspota Derondan Dienern Dienste Diensten Dorf Drache Drachen Dramosch Drecksnest Druiden Dukaten
+Durchsuchung Ecke Eckturm Efferds Egilsdotter Einhorn Eisenplatten Eliane Empfehlung Empfehlungsschreiben Ende
+Entscheidung Erbstück Erfolg Essen Estorik Etagen Expedition Expeditionsmitglieder Fahrensmann Fall Fallen Familie
+Fässer Felsteyn Felstir Fertigkeiten Festungsanlagen Fetzen Finsternis Firunjasdotter Fluch Frau Freund Frist Fürsten
+Fuß Garaus Gasse Gefahr Gegend Geisterschiff Geld Gelehrte Gemäuer Gerbald Geschichte Geschichten Geschmeide Geschöpfe
+Geschwätz Gestalt Glanz Glück Gnade Gold Goldmünze Goldstücke Gorah Greifenfurt Grimring Großenkel Großenkelin
+Großinquisitors Großmutter Großnichte Großvater Guddasunden Halle Hals Hand Handelspartner Händen Händler Hasgars
+Haufen Hauptlager Haus Heerlager Helden Herberge Hetmann Hjalland Hjallandsprotz Hjallandsstolz Hjallandstolz
+Hjallasson Hjalsingor Hjore Höhe Holzbein Horde Hort Hütte Hyggelik Hyggeliks Informationen Interesse Isleif Jahre
+Jahren Jurge Kadaver Kahn Kampf Karte Karten Keim Keller Kenntnisse Kerl Kleinzeug Knaben Kneipe Knochen Kolberg
+Kollberg Kollborn Kraft Kreatur Kriegsmantel Kürze Küste Kutsche Lage Lager Lagerräume Land Landstrich Leben Legende
+Leiche Leute Leuten Lichtung Linie Ljasdahl Macht Mädchen Magie Mannschaft Manrek Marbo Marbos Märchen Marktplatz Meer
+Meeres Meilen Meister Menge Menschen Menschlein Moment Monaten Morgen Mut Nachbartisch Nachfahre Nachfahren Nachkomme
+Nachkommen Nachlass Nähe Name Namen Namenlose Namenlosen Nebenzimmer Norden Ohr Olgardsson Onkel Ork Orkfürst
+Orkfürsten Orkland Orklandexpedition Orks Ort Ortsausgang Orvil Osten Ottarje Pergament Pergamentes Pergamentfetzen
+Pergamentstück Pfad Pfeile Phex Phexcaer Phexcaers Piraten Platin Platz Problem Ragna Rahen Rat Reihe Reise Rest
+Richtung Rondra Rondras Rücken Ruhe Ruhm Ruine Runenknochen Rybon Sache Sachen Schädel Schäfer Schankstube Schatz
+Schatzkarte Schatzsuche Schiff Schiffskoch Schlüssel Schreiben Schuld Schuldbuch Schüler Schulter Schurke Schwein
+Schwert Schwertes Schwertwunden Schwierigkeiten See Seefrau Seele Seelen Seeleute Seemannsgarn Seite Siebenstein
+Signalhorn Skjal Sog Spelunke Spezielles Sphären Spiel Stadt Starre Statue Stelle Stellen Steuerhaus Stimme Straße
+Strecke Stück Stücke Suche Süden Swafnild Swafnildsson Swafnir Swafnirs Tage Talismane Taverne Tempel Thema
+Thinmarsdotter Thomar Thorwal Thorwaler Thoss Thurbold Thurboldsson Tiefe Tiere Tierreich Tiomar Tochter Tor
+Torbensson Torffinsson Torfinsson Toten Totengottes Totenschiff Travia Traviatempel Trebeorn Treborn Treppen Tronde
+Trondesdotter Truhe Trutzke Tunnel Tür Überlebende Ugdalf Umbrik Untergeschossen Unterricht Untersuchung Untoten
+Urenkel Ururenkel Ururenkelin Ururgroßvater Varnheim Vater Verfügung Vergleich Verwandten Verwandter Vetter Vidsand
+Vollmacht Vorfahr Vorschlag Waffen Wagen Wald Wasser Weg Wege Weiden Weile Weißdornbüsche Wellenschlag Weltbewegendes
+Westen Westküste Wildnis Wimpel Winde Windenbek Wirt Wissens Wölfe Yasma Zahler Zauberei Zeichen Zeit Zeug Zeughaus
+Ziel Zöglinge Zugang Zwanzigfache Zweikampf Zwölfe Zwölfen
+
+Gruße Grüße aufgespießten außen außer außerdem draußen dreißig groß große großen großer großes großtun größer größere
+größten heiß heißen heißt hieß reißen reißt schließen schließlich schließt weiß
