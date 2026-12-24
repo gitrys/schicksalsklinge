@@ -9,6 +9,8 @@ An, aus und die Reihenfolge stellst du im Starter unter "Mods ..." ein.
                              oder nur eine Stelle darin: Nummer: falsch => richtig
     dateien\COMPASS          eine ganze Datei aus SCHICK.DAT ersetzen
     skript.lua               Spielregeln ändern, siehe unten
+    aenderungen.txt          Liste zum Nachlesen, muss nicht sein. Der Starter zeigt dann
+                             "Alle Änderungen ansehen"
 
 mod.json:
   {
