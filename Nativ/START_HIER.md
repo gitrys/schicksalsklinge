@@ -103,6 +103,7 @@ Extras sind kleine Zusätze, die in allen drei Fix-Stufen stecken und ohne Schal
 - `DSA_EXTRA_SPEICHERN_OHNE_AP=1`: Speichern kostet auch außerhalb von Tempeln keine Abenteuerpunkte, der Hinweis im Speicherfenster entfällt. Das ist eine Regeländerung. `APFREI.AN` wirkt weiterhin, aber nicht in der Fassung ohne Fixes.
 - `DSA_EXTRA_MENUE_AN_MAUS=1`: Grüne Auswahlfenster beginnen bei dem Eintrag, der dem Mauszeiger am nächsten ist, statt immer beim obersten. Mit der Tastatur geöffnet beginnen sie wie bisher oben.
 - `DSA_EXTRA_MENUE_AN_MAUS=1`: Grüne Auswahlfenster beginnen bei dem Eintrag, der dem Mauszeiger am nächsten ist, statt immer beim obersten. Mit der Tastatur geöffnet beginnen sie wie bisher oben.
+- `DSA_EXTRA_RECHTSKLICK_ZEIGER=1`: Ein Rechtsklick auf einen Gegenstand im Inventar wählt ihn aus, das Menü (benutzen, wegwerfen) gilt dann für ihn. Auf einer freien Stelle ist danach nichts ausgewählt, und die beiden Punkte bewirken nichts. Beim Verschieben und beim Weitergeben an einen anderen Helden bleibt es wie bisher.
 - `DSA_EXTRA_MINIMAP=1`: Zeichnet die Karte von Stadt und Dungeon in einem eigenen Fenster mit (nur Windows). F9 blendet es aus und wieder ein. Lage und Größe stehen in `minimap.ini` neben der EXE.
 - `DSA_EXTRA_JOURNAL=1`: Journal mit Aufträgen und Hinweisen im eigenen Fenster (nur Windows), braucht die Mod `journal`. F8 blendet es aus und wieder ein, Lage und Größe stehen in `journal.ini` neben der EXE. Welcher Text zu welchem Auftrag gehört, steht in `journal.txt` der Mods. Prüfen: `tools/journal_pruefen.py`.
 

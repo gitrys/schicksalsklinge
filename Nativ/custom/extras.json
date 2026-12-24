@@ -51,6 +51,14 @@
       "schalter": "DSA_EXTRA_MENUE_AN_MAUS"
     },
     {
+      "id": "rechtsklick_zeiger",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Rechtsklick gilt für den Gegenstand unter der Maus",
+      "beschreibung": "Ein Rechtsklick auf einen Gegenstand im Inventar wählt ihn sofort aus, „Ggst. benutzen“ und „Ggst. wegwerfen“ gelten dann für ihn. Auf einer freien Stelle ist nichts ausgewählt, und die beiden Punkte bewirken nichts.",
+      "schalter": "DSA_EXTRA_RECHTSKLICK_ZEIGER"
+    },
+    {
       "id": "minimap",
       "spiel": "schicksalsklinge",
       "art": "haken",
