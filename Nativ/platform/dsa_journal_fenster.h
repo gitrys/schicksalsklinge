@@ -3,8 +3,8 @@
  *
  * Oben Reiter, Suche und Schalter, unten das Feld fuer eigene Notizen, dazwischen eine Liste mit Rollbalken. Kopf, Fuss
  * und Rollbalken sind immer da, und fette Schrift hat ihren Platz vorab, damit sich beim Bedienen nichts verschiebt.
- * Das Spiel behaelt den Tastaturfokus, ausser man klickt in ein Textfeld. F8 blendet das Fenster aus und wieder ein,
- * Lage und Groesse merkt sich journal.ini neben der EXE.
+ * Das Spiel behaelt den Tastaturfokus, ausser man klickt in ein Textfeld. F8 blendet das Fenster aus und wieder ein
+ * und holt ein verdecktes nach vorn, Lage und Groesse merkt sich journal.ini neben der EXE.
  */
 #ifdef _WIN32
 #include <windowsx.h>
@@ -665,12 +665,10 @@ static void notiz_speichern(void) {
     auffrischen();
 }
 
-static int umschalten(int wiederholt);
-
 static LRESULT CALLBACK edit_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     if (msg == WM_KEYDOWN && wp == VK_RETURN && hwnd == g_notiz) { notiz_speichern(); return 0; }
     if (msg == WM_KEYDOWN && wp == VK_ESCAPE) { if (hwnd == g_suche) SetWindowTextW(hwnd, L""); zum_spiel(); return 0; }
-    if (msg == WM_KEYDOWN && wp == VK_F8) { umschalten(0); return 0; }
+    if ((wp == VK_F8 || wp == VK_F9) && nebenfenster::taste_ans_spiel(g_spiel, msg, wp, lp)) return 0;
     if (msg == WM_CHAR && (wp == L'\r' || wp == 27)) return 0;   /* sonst piept Windows */
     return CallWindowProcW(g_edit_alt, hwnd, msg, wp, lp);
 }
@@ -741,23 +739,17 @@ static LRESULT CALLBACK fenster_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) 
         ((MINMAXINFO *)lp)->ptMinTrackSize.y = px(320);
         return 0;
     case WM_EXITSIZEMOVE:
+        /* Ziehen an der Titelleiste gibt dem Fenster die Tastatur. Wer gerade in ein Textfeld schreibt, behaelt sie. */
         lage_merken();
+        if (GetFocus() != g_suche && GetFocus() != g_notiz) zum_spiel();
         return 0;
     case WM_CLOSE:
         ShowWindow(hwnd, SW_HIDE);
         zum_spiel();
         return 0;
     }
+    if (nebenfenster::taste_ans_spiel(g_spiel, msg, wp, lp)) return 0;
     return DefWindowProcW(hwnd, msg, wp, lp);
-}
-
-static BOOL CALLBACK finde_spielfenster(HWND hwnd, LPARAM ziel) {
-    wchar_t klasse[40] = L"";
-    if (!IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER)) return TRUE;
-    GetClassNameW(hwnd, klasse, 40);
-    if (wcsncmp(klasse, L"DSA_", 4) == 0) return TRUE;
-    *(HWND *)ziel = hwnd;
-    return FALSE;
 }
 
 static HFONT schrift(const wchar_t *name, int groesse, int staerke) {
@@ -768,7 +760,7 @@ static void oeffnen(void) {
     const DWORD stil = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_CLIPCHILDREN;
     char pfad[600], text[80];
     int x = 0, y = 0, b = 0, h = 0;
-    EnumThreadWindows(GetCurrentThreadId(), finde_spielfenster, (LPARAM)&g_spiel);
+    g_spiel = nebenfenster::spielfenster();
 
     HDC dc = GetDC(NULL);
     g_dpi = GetDeviceCaps(dc, LOGPIXELSY);
@@ -813,12 +805,7 @@ static void oeffnen(void) {
     }
     HWND w = CreateWindowExW(WS_EX_TOOLWINDOW, L"DSA_Journal", L"Journal (F8)", stil, x, y, b, h, g_spiel, NULL, wc.hInstance, NULL);
     if (!w) return;
-    /* dunkle Titelleiste, gibt es erst seit Windows 10 */
-    typedef HRESULT (WINAPI *Attribut)(HWND, DWORD, LPCVOID, DWORD);
-    const HMODULE dwm = LoadLibraryA("dwmapi.dll");
-    const Attribut setze = dwm ? (Attribut)(void *)GetProcAddress(dwm, "DwmSetWindowAttribute") : NULL;
-    const BOOL ja = TRUE;
-    if (setze) setze(w, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &ja, sizeof(ja));
+    nebenfenster::dunkle_titelleiste(w);
     g_liste = CreateWindowExW(0, L"DSA_JournalListe", L"", WS_CHILD | WS_VISIBLE, 0, 0, 10, 10, w, NULL, wc.hInstance, NULL);
     g_suche = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 0, 0, 10, 10, w, NULL, wc.hInstance, NULL);
     g_notiz = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 0, 0, 10, 10, w, NULL, wc.hInstance, NULL);
@@ -844,11 +831,7 @@ static void schliessen(void) {
 /* 0, wenn das Journal aus ist: dann bekommt das Spiel die Taste */
 static int umschalten(int wiederholt) {
     if (!g_fenster) return 0;
-    if (!wiederholt) {
-        const bool sichtbar = IsWindowVisible(g_fenster) != 0;
-        ShowWindow(g_fenster, sichtbar ? SW_HIDE : SW_SHOWNOACTIVATE);
-        if (sichtbar) zum_spiel();
-    }
+    if (!wiederholt) nebenfenster::holen_oder_ausblenden(g_fenster, g_spiel);
     return 1;
 }
 

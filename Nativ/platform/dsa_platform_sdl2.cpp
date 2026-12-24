@@ -523,6 +523,7 @@ static void dsa_install_crash_handlers_once(void) {
 }
 #endif
 
+#include "dsa_fenster.h"
 #include "dsa_minimap.h"
 #include "dsa_journal.h"
 

@@ -6,6 +6,8 @@ set -euo pipefail
 N=$(realpath "$(dirname "$0")/..")
 bash "$N/tools/bauen_windows_mit_klang.sh" "$@"
 cp -r "$N/custom/extras.json" "$N/custom/mods" "$N/custom/Lizenzen" "$1/"
+mkdir -p "$1/Probenlog"
+cp "$N/Probenlog/probenlog_fenster.ps1" "$1/Probenlog/"
 { echo "Gebaut: $(date -u '+%Y-%m-%d %H:%M UTC')"
   echo "schicksalsklinge, custom: $(git -C "$N" log -1 --format='%h %s')$(test -z "$(git -C "$N" status --porcelain)" || echo ' + lokale Aenderungen')"
 } > "$1/STAND.txt"

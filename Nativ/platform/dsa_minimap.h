@@ -1,6 +1,7 @@
 /* Eigenes Fenster fuer die Minimap (DSA_EXTRA_MINIMAP=1). Das Bild malt das Spiel in seinem Rueckruf,
  * hier stehen nur Fenster, Vergroesserung und gemerkte Lage (minimap.ini neben der EXE).
- * Das Fenster nimmt dem Spiel nie den Tastaturfokus. F9 blendet es aus und wieder ein.
+ * Das Spiel behaelt den Tastaturfokus. F9 blendet das Fenster aus und wieder ein, ein verdecktes holt es nach vorn.
+ * Nah am Spielfenster rastet es ein und wandert dann mit ihm mit, bis man es wieder wegzieht.
  * Nur Windows, auf anderen Systemen ohne Wirkung. */
 #pragma once
 
@@ -21,6 +22,13 @@ static uint32_t bild[B * H], neu[B * H], fein[B * FEIN * H * FEIN];
 static int      maus_x = -1, maus_y = -1;
 static DWORD    zuletzt = 0;
 
+enum Seite { FREI, RECHTS, LINKS, UNTEN, OBEN };
+static HWND     spiel = NULL;            /* Hauptfenster, Besitzer der Minimap */
+static WNDPROC  spiel_proc = NULL;
+static int      seite = FREI;            /* an welcher Kante des Spielfensters die Minimap haengt */
+static int      versatz = 0;             /* Abstand entlang dieser Kante von der oberen linken Ecke */
+static POINT    griff;                   /* Mauszeiger beim Ziehen, relativ zum Fenster */
+
 static void ini_pfad(char *pfad, size_t groesse) {
     snprintf(pfad, groesse, "%s\\minimap.ini", g_exe_dir);
 }
@@ -28,10 +36,153 @@ static void ini_pfad(char *pfad, size_t groesse) {
 static void lage_merken() {
     char pfad[600], text[80];
     RECT r;
-    if (!fenster || IsIconic(fenster) || !GetWindowRect(fenster, &r)) return;
+    if (!fenster || IsIconic(spiel) || !GetWindowRect(fenster, &r)) return;
     ini_pfad(pfad, sizeof(pfad));
     snprintf(text, sizeof(text), "%ld %ld %ld %ld", (long)r.left, (long)r.top, (long)(r.right - r.left), (long)(r.bottom - r.top));
     WritePrivateProfileStringA("minimap", "lage", text, pfad);
+    snprintf(text, sizeof(text), "%d %d", seite, versatz);
+    WritePrivateProfileStringA("minimap", "eingerastet", text, pfad);
+}
+
+/* Sichtbarer Rahmen. GetWindowRect zaehlt ab Windows 10 einen unsichtbaren Greifrand mit.
+ * Der Rahmen von DWM ist in echten Bildpunkten, passt also nur, wenn Windows das Fenster nicht selbst skaliert. */
+static RECT sichtbar(HWND hwnd) {
+    typedef HRESULT (WINAPI *Attribut)(HWND, DWORD, PVOID, DWORD);
+    static Attribut attribut = NULL;
+    static int gesucht = 0;
+    RECT r = { 0, 0, 0, 0 };
+    if (!gesucht) {
+        HMODULE dwm = LoadLibraryA("dwmapi.dll");
+        if (dwm && IsProcessDPIAware()) attribut = (Attribut)(void *)GetProcAddress(dwm, "DwmGetWindowAttribute");
+        gesucht = 1;
+    }
+    if (!attribut || attribut(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, &r, sizeof(r)) != S_OK || r.right <= r.left)
+        GetWindowRect(hwnd, &r);
+    return r;
+}
+
+/* Im Vollbild, maximiert oder minimiert gibt es keine Kante zum Einrasten */
+static int spiel_hat_kanten() {
+    return spiel && !IsIconic(spiel) && !IsZoomed(spiel) && (GetWindowLongA(spiel, GWL_STYLE) & WS_CAPTION) == WS_CAPTION;
+}
+
+/* Setzt die eingerastete Minimap an ihre Kante */
+static void folgen() {
+    if (!fenster || seite == FREI || !spiel_hat_kanten()) return;
+    const RECT s = sichtbar(spiel), m = sichtbar(fenster);
+    RECT r;
+    GetWindowRect(fenster, &r);
+    int x = s.left + versatz, y = s.top + versatz;
+    if (seite == RECHTS) x = s.right;
+    if (seite == LINKS)  x = s.left - (m.right - m.left);
+    if (seite == UNTEN)  y = s.bottom;
+    if (seite == OBEN)   y = s.top - (m.bottom - m.top);
+    x += r.left - m.left;
+    y += r.top - m.top;
+    /* Titelleiste ausserhalb aller Bildschirme: ganz auf den Bildschirm des Spiels holen, sonst ist die Karte weg */
+    const int b = (int)(r.right - r.left), h = (int)(r.bottom - r.top), griff_h = GetSystemMetrics(SM_CYCAPTION);
+    const RECT titel = { x + griff_h, y + griff_h / 2, x + b - griff_h, y + griff_h };
+    if (!MonitorFromRect(&titel, MONITOR_DEFAULTTONULL)) {
+        MONITORINFO mi;
+        mi.cbSize = sizeof(mi);
+        GetMonitorInfoA(MonitorFromWindow(spiel, MONITOR_DEFAULTTOPRIMARY), &mi);
+        const RECT &a = mi.rcWork;
+        if (x + b > a.right) x = a.right - b;
+        if (y + h > a.bottom) y = a.bottom - h;
+        if (x < a.left) x = a.left;
+        if (y < a.top) y = a.top;
+    }
+    if (x != r.left || y != r.top)
+        SetWindowPos(fenster, NULL, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER);
+}
+
+static int nah(long a, long b, int abstand) {
+    return a - b <= abstand && b - a <= abstand;
+}
+
+/* Kante, an der m hoechstens abstand Punkte von s entfernt ist */
+static int kante(const RECT &s, const RECT &m, int abstand) {
+    if (m.top < s.bottom && m.bottom > s.top) {
+        if (nah(m.left, s.right, abstand)) return RECHTS;
+        if (nah(m.right, s.left, abstand)) return LINKS;
+    }
+    if (m.left < s.right && m.right > s.left) {
+        if (nah(m.top, s.bottom, abstand)) return UNTEN;
+        if (nah(m.bottom, s.top, abstand)) return OBEN;
+    }
+    return FREI;
+}
+
+/* Beim Ziehen: r ist die gewuenschte Lage des Fensters und wird an die Kante gezogen */
+static void einrasten(RECT *r) {
+    if (!spiel_hat_kanten()) return;
+    const int abstand = GetSystemMetrics(SM_CYCAPTION);
+    const RECT s = sichtbar(spiel), jetzt = sichtbar(fenster);
+    RECT f, m = *r;
+    GetWindowRect(fenster, &f);
+    m.left += jetzt.left - f.left;
+    m.top += jetzt.top - f.top;
+    m.right += jetzt.right - f.right;
+    m.bottom += jetzt.bottom - f.bottom;
+    long dx = 0, dy = 0;
+    const int k = kante(s, m, abstand);
+    if (k == FREI) return;
+    if (k == RECHTS) dx = s.right - m.left;
+    if (k == LINKS)  dx = s.left - m.right;
+    if (k == UNTEN)  dy = s.bottom - m.top;
+    if (k == OBEN)   dy = s.top - m.bottom;
+    /* entlang der Kante buendig mit den Ecken des Spielfensters */
+    if (k == RECHTS || k == LINKS) {
+        if (nah(m.top, s.top, abstand)) dy = s.top - m.top;
+        else if (nah(m.bottom, s.bottom, abstand)) dy = s.bottom - m.bottom;
+    } else {
+        if (nah(m.left, s.left, abstand)) dx = s.left - m.left;
+        else if (nah(m.right, s.right, abstand)) dx = s.right - m.right;
+    }
+    OffsetRect(r, dx, dy);
+}
+
+/* Nach dem Ziehen: haengt die Minimap jetzt an einer Kante? */
+static void kante_merken() {
+    seite = FREI;
+    if (!spiel_hat_kanten()) return;
+    const RECT s = sichtbar(spiel), m = sichtbar(fenster);
+    seite = kante(s, m, 1);
+    versatz = (seite == RECHTS || seite == LINKS) ? (int)(m.top - s.top) : (int)(m.left - s.left);
+}
+
+/* Windows versteckt die Minimap beim Minimieren des Spiels meist selbst mit, Wine nicht */
+static void mit_minimieren() {
+    static int versteckt = 0;
+    if (!fenster) return;
+    if (IsIconic(spiel)) {
+        if (!IsWindowVisible(fenster)) return;
+        versteckt = 1;
+        ShowWindow(fenster, SW_HIDE);
+    } else if (versteckt) {
+        versteckt = 0;
+        ShowWindow(fenster, SW_SHOWNOACTIVATE);
+    }
+}
+
+/* Vorgeschaltet vor die Fensterprozedur des Spiels, damit die Minimap schon beim Ziehen mitwandert */
+static LRESULT CALLBACK spiel_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    const LRESULT erg = IsWindowUnicode(hwnd) ? CallWindowProcW(spiel_proc, hwnd, msg, wp, lp)
+                                              : CallWindowProcA(spiel_proc, hwnd, msg, wp, lp);
+    if (msg == WM_WINDOWPOSCHANGED) {
+        mit_minimieren();
+        folgen();
+    }
+    if (msg == WM_EXITSIZEMOVE && seite != FREI) lage_merken();
+    return erg;
+}
+
+static void spiel_beobachten(int ja) {
+    if (!spiel || ja == (spiel_proc != NULL)) return;
+    const LONG_PTR neu_proc = ja ? (LONG_PTR)spiel_wndproc : (LONG_PTR)spiel_proc;
+    const LONG_PTR alt = IsWindowUnicode(spiel) ? SetWindowLongPtrW(spiel, GWLP_WNDPROC, neu_proc)
+                                                : SetWindowLongPtrA(spiel, GWLP_WNDPROC, neu_proc);
+    spiel_proc = ja ? (WNDPROC)alt : NULL;
 }
 
 /* groesste Flaeche im Seitenverhaeltnis der Karte, mittig im Fenster */
@@ -105,20 +256,35 @@ static LRESULT CALLBACK wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         ((MINMAXINFO *)lp)->ptMinTrackSize.x = B;
         ((MINMAXINFO *)lp)->ptMinTrackSize.y = H;
         return 0;
+    case WM_ENTERSIZEMOVE: {
+        RECT r;
+        GetWindowRect(hwnd, &r);
+        GetCursorPos(&griff);
+        griff.x -= r.left;
+        griff.y -= r.top;
+        return 0;
+    }
+    case WM_MOVING: {
+        /* immer von der Maus aus rechnen, sonst liesse sich das eingerastete Fenster nicht mehr loesen */
+        RECT *r = (RECT *)lp;
+        POINT p;
+        GetCursorPos(&p);
+        OffsetRect(r, p.x - griff.x - r->left, p.y - griff.y - r->top);
+        einrasten(r);
+        return TRUE;
+    }
     case WM_EXITSIZEMOVE:
+        kante_merken();
         lage_merken();
+        if (spiel) SetForegroundWindow(spiel);
         return 0;
     case WM_CLOSE:
         ShowWindow(hwnd, SW_HIDE);
+        if (spiel) SetForegroundWindow(spiel);
         return 0;
     }
+    if (nebenfenster::taste_ans_spiel(spiel, msg, wp, lp)) return 0;
     return DefWindowProcA(hwnd, msg, wp, lp);
-}
-
-static BOOL CALLBACK finde_spielfenster(HWND hwnd, LPARAM ziel) {
-    if (!IsWindowVisible(hwnd)) return TRUE;
-    *(HWND *)ziel = hwnd;
-    return FALSE;
 }
 
 static void oeffnen() {
@@ -126,8 +292,7 @@ static void oeffnen() {
     const DWORD ex = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
     char pfad[600], text[80];
     int x, y, b, h;
-    HWND spiel = NULL;
-    EnumThreadWindows(GetCurrentThreadId(), finde_spielfenster, (LPARAM)&spiel);
+    spiel = nebenfenster::spielfenster();
 
     WNDCLASSA wc;
     memset(&wc, 0, sizeof(wc));
@@ -140,6 +305,8 @@ static void oeffnen() {
     ini_pfad(pfad, sizeof(pfad));
     GetPrivateProfileStringA("minimap", "lage", "", text, sizeof(text), pfad);
     int gemerkt = sscanf(text, "%d %d %d %d", &x, &y, &b, &h) == 4;
+    GetPrivateProfileStringA("minimap", "eingerastet", "", text, sizeof(text), pfad);
+    if (sscanf(text, "%d %d", &seite, &versatz) != 2 || seite < FREI || seite > OBEN) seite = FREI;
     if (gemerkt) {
         RECT r = { x, y, x + b, y + h };
         gemerkt = MonitorFromRect(&r, MONITOR_DEFAULTTONULL) != NULL;
@@ -161,12 +328,19 @@ static void oeffnen() {
         h = innen * H / B + rand_h;
         x = (platz >= b) ? (int)s.right : (int)a.right - b;
         y = (platz >= b && s.top > a.top) ? (int)s.top : (int)a.top;
+        seite = (platz >= b) ? RECHTS : FREI;
+        versatz = 0;
     }
     fenster = CreateWindowExA(ex, "DSA_Minimap", "Karte (F9)", stil, x, y, b, h, spiel, NULL, wc.hInstance, NULL);
-    if (fenster) ShowWindow(fenster, SW_SHOWNOACTIVATE);
+    if (!fenster) return;
+    nebenfenster::dunkle_titelleiste(fenster);
+    ShowWindow(fenster, SW_SHOWNOACTIVATE);
+    folgen();
+    spiel_beobachten(1);
 }
 
 static void schliessen() {
+    spiel_beobachten(0);
     if (fenster) DestroyWindow(fenster);
     fenster = NULL;
     an = 0;
@@ -175,7 +349,7 @@ static void schliessen() {
 /* 0, wenn es keine Minimap gibt: dann bekommt das Spiel die Taste */
 static int umschalten(int wiederholt) {
     if (!fenster) return 0;
-    if (!wiederholt) ShowWindow(fenster, IsWindowVisible(fenster) ? SW_HIDE : SW_SHOWNOACTIVATE);
+    if (!wiederholt) nebenfenster::holen_oder_ausblenden(fenster, spiel);
     return 1;
 }
 
