@@ -1,0 +1,7 @@
+{
+  "name": "Ortskunde",
+  "version": "1.0",
+  "autor": "gitrys",
+  "beschreibung": "Für das Journal: ergänzt zu jedem Ort, von dem die Gruppe bei der Suche nach Grimring gehört hat, was dort zu erwarten ist und wie man hinkommt. Zeigt zugleich, wie eine Mod Hinweise zu einem Auftrag des Grundspiels beisteuert.",
+  "braucht": ["journal"]
+}

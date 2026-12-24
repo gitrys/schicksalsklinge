@@ -9,6 +9,8 @@ An, aus und die Reihenfolge stellst du im Starter unter "Mods ..." ein.
                              oder nur eine Stelle darin: Nummer: falsch => richtig
     dateien\COMPASS          eine ganze Datei aus SCHICK.DAT ersetzen
     skript.lua               Spielregeln ändern, siehe unten
+    journal.txt              Aufträge und Hinweise fürs Journal, siehe ganz unten
+    woerter.txt              Schreibweise von Wörtern im Journal, siehe ganz unten
 
 mod.json:
   {
@@ -63,6 +65,7 @@ Ein Held:
 
 Befehle in jedem Ereignis:
   wuerfel(20)  gruppe()  geld()  gib_geld(50)  ort()  protokoll("Text")
+  journal{ ... }  journal_erledigt("name")   siehe unten
 Nur in stadt_schritt:
   zeige("Text")  frage("Text?")  waehle("Text", {"A", "B"})  gib_gegenstand(nummer, anzahl)
 
@@ -76,3 +79,63 @@ Ein Fehler im Skript schaltet nur diese Mod ab, bis das Spiel neu gestartet wird
 protokoll.txt. Dort landet auch, was du mit protokoll(...) schreibst, gleiche Zeilen aber nur einmal.
 Skripte können keine Dateien lesen oder schreiben und keine Programme starten.
 Vorlagen zum Abschauen: doppelte_ap, milde_regeln, wuerfelspieler.
+
+
+Journal (journal.txt)
+
+Das Journal zeigt Aufträge und darunter die Hinweise dazu. Es weiß von sich aus nichts über das Spiel: Alles steht
+in Listen. Die Liste des Grundspiels ist journal\journal.txt. Jede andere Mod darf eine eigene journal.txt haben und
+sagt darin selbst, zu welchem Auftrag ein Hinweis gehört, auch zu Aufträgen des Grundspiels oder einer anderen Mod.
+Dafür braucht es kein Skript. Ein Hinweis erscheint erst, wenn eine seiner Bedingungen eingetreten ist.
+
+  [auftrag schmugglerbucht]              ein eigener Auftrag, der Name darf nur a-z, 0-9, _ und - enthalten
+  titel = Die Schmugglerbucht
+  vorher = Gerüchte aus Skjal            Titel, solange nur Hinweise bekannt sind (kann wegfallen)
+  von = Fischerin in Skjal
+  text = Worum es geht.
+  beginnt = merker got_main_quest 1      ab wann er im Journal steht
+  erledigt = gegenstand 201              wann er sich selbst abhakt
+  zaehle = merker treasure_maps 9 | Kartenstücke gefunden      ein Zähler (kann wegfallen)
+
+  [hinweis alte_karte]                   ein Hinweis
+  auftrag = grimring                     zu welchem Auftrag er gehört
+  text = Was die Gruppe erfahren hat, in eigenen Worten.
+  person = Isleif Olgardsson             um wen es geht (kann wegfallen)
+  ort = Felsteyn                         um welchen Ort es geht (kann wegfallen)
+  wenn = text INFO3.TLK 21               wann er erscheint, mehrere Zeilen heißen: eine davon genügt
+  wenn = hinweis journal:isleif
+  ausser = hinweis andere_mod:karte      dann nicht (kann wegfallen, gilt nicht für "wenn = text")
+  erledigt = informant ISLEIF 2          wann er sich selbst abhakt
+
+  [hinweis felsteyn]                     eine Ergänzung: steht eingerückt unter einem anderen Hinweis,
+  zu = journal:isleif                    auch dem einer anderen Mod. Erscheint und erledigt sich mit ihm
+  text = In Felsteyn beginnt die Gebirgsroute nach Orkanger.
+
+  [hinweis journal:isleif]               zusätzliche Fundstelle für den Hinweis einer anderen Mod
+  wenn = text TAVERN.TLK 12
+
+"auftrag = grimring" sucht erst in der eigenen Mod, dann im Grundspiel. "auftrag = andere_mod:name" meint genau diesen.
+Fertiges Beispiel: ortskunde. Gibt es den Auftrag nicht, steht der Hinweis unter Sonstiges und protokoll.txt nennt den Grund.
+Die Aufträge des Grundspiels: grimring, orks, gorah, namenloser, zwingfeste, totenschiff, daspota, drache.
+
+Bedingungen:
+  text DATEI NUMMER             dieser Text des Spiels wird gerade angezeigt, auch wenn eine Mod ihn geändert hat
+  text DATEI NUMMER | Name      ebenso, mit Angabe, wer es sagt. Sonst gilt der Name aus dem Gesprächsfenster
+  merker NAME WERT              eine Variable des Spielstands hat mindestens diesen Wert, bei Feldern NAME[NUMMER]
+  informant NAME WERT           1 = die Gruppe weiß von ihm, 2 = er hat alles gesagt
+  gegenstand NUMMER             jemand in der Gruppe trägt ihn bei sich
+  hinweis NAME, auftrag NAME    dieser Hinweis ist bekannt, dieser Auftrag hat begonnen
+
+Aus einem Skript, ohne Eintrag in journal.txt:
+  journal{ auftrag = "grimring", id = "bucht", text = "In der Bucht liegt ein Wrack.", quelle = "Fischerin", ort = "Skjal" }
+  journal_erledigt("bucht")
+Ohne ort gilt der Ort, an dem die Gruppe gerade ist. Dieselbe id trägt nur einmal ein. Steht der Hinweis schon in
+journal.txt, genügt journal{ id = "name" }.
+
+woerter.txt: Das Spiel schreibt alles groß, das Journal normal. Wörter in dieser Datei behalten ihre Schreibweise
+(Hauptwörter, Namen, Wörter mit ß), alle anderen werden klein. Zeilen mit # am Anfang sind in beiden Dateien Kommentar.
+
+Gespeichert wird das Journal zusammen mit dem Spiel, in NAME.JRN neben NAME.GAM. Auch eigene Notizen und Haken sind
+also erst nach dem Speichern sicher. Der Spielstand selbst bleibt unverändert. Wird er ohne Journal überschrieben,
+beginnt das Journal beim nächsten Laden neu mit dem, was der Spielstand weiß. Das alte liegt dann als NAME.JRA daneben.
+Keine Texte des Spiels in journal.txt abschreiben, nur in eigenen Worten zusammenfassen.

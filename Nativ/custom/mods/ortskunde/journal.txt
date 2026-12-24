@@ -1,0 +1,55 @@
+# Beispiel: Diese Mod gehört nicht zum Grundspiel, ihre Hinweise stehen im Journal aber genau dort, wo sie hingehören.
+# "zu = journal:isleif" heißt: Ergänzung zum Hinweis "isleif" aus der Mod journal. Sie erscheint eingerückt darunter,
+# sobald die Gruppe von Isleif weiß, und gilt mit ihm zusammen als erledigt.
+
+[hinweis felsteyn]
+zu = journal:isleif
+text = In Felsteyn beginnt die gefährliche Gebirgsroute nach Orkanger. Danach kommt lange kein Ort mehr, also vorher Vorräte kaufen.
+
+[hinweis skjal]
+zu = journal:jurge
+text = Skjal ist ein kleiner Hafen an der Mündung des Skjaval. Von dort fahren Schiffe zu vielen Orten am Golf von Prem.
+
+[hinweis ottarje]
+zu = journal:hjore
+text = Ottarje ist ein kleiner Fischerort. Von dort kommt man gut per Schiff nach Ljasdahl auf Hjalland.
+
+[hinweis thoss]
+zu = journal:yasma
+text = Thoss liegt am Fluss Thossel und ist für seinen Räucherlachs bekannt. Im Ort selbst bekommt man ihn aber nicht.
+
+[hinweis clanegh]
+zu = journal:yasma_clanegh
+text = Clanegh hat etwa 620 Einwohner und wird häufig von Orks überfallen.
+
+[hinweis orvil]
+zu = journal:umbrik
+text = Orvil liegt am Ende des Roviksfjords und ist ein wichtiger Handelsort. Dort beginnt auch wieder eine ordentliche Straße.
+
+[hinweis vidsand]
+zu = journal:ragna
+text = Von Vidsand aus erreicht man mit dem Schiff alle Häfen am Hjaldingolf.
+
+[hinweis angbodirtal]
+zu = journal:beorn
+text = Bei Angbodirtal gibt es eine Fähre über den Bodir.
+
+[hinweis breida]
+zu = journal:asgrimm
+text = Breida ist das Zentrum der Viehzucht und hat etwa 400 Einwohner.
+
+[hinweis varnheim]
+zu = journal:eliane
+text = Varnheim ist der letzte friedliche Ort vor dem Piratennest Daspota.
+
+[hinweis hjalsingor]
+zu = journal:algrid
+text = Hjalsingor ist nur mit dem Schiff zu erreichen, über Land führt kein Weg hin.
+
+[hinweis brendhil]
+zu = journal:tiomar
+text = Brendhil ist der kleinere der beiden Orte auf der Insel Manrek. Größer ist Manrin.
+
+[hinweis phexcaer]
+zu = journal:phexcaer
+text = Phexcaer gilt als Stadt der Diebe. Auf den Geldbeutel achten.
