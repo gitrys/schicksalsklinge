@@ -3,5 +3,6 @@
   "version": "1.0",
   "autor": "gitrys",
   "beschreibung": "Nur ein Beispiel: zeigt, dass auch andere Mods ins Journal schreiben können. Dafür steht unter manchen Hinweisen zusätzlich ein Satz über den Ort. Am Spiel ändert sich nichts, und das Journal braucht diese Mod nicht.",
-  "braucht": ["journal"]
+  "braucht": ["journal"],
+  "braucht_extra": ["journal"]
 }

@@ -23,7 +23,8 @@ mod.json:
     "braucht": ["andere_mod"],
     "passt_nicht_zu": ["noch_eine"]
   }
-"braucht" und "passt_nicht_zu" können wegfallen. Mit "schalter" kann eine Mod Code einschalten,
+"braucht" und "passt_nicht_zu" können wegfallen. "braucht_extra": ["journal"] nennt Extras, ohne die die Mod
+nichts bewirkt, mit der id aus extras.json. Der Starter weist dann darauf hin. Mit "schalter" kann eine Mod Code einschalten,
 der schon im Spiel steckt, zum Beispiel "schalter": { "DSA_EXTRA_KLICK_SOFORT": "1" }.
 
 Regeln:
@@ -84,6 +85,9 @@ Vorlagen zum Abschauen: doppelte_ap, milde_regeln, wuerfelspieler.
 
 
 Journal (journal.txt)
+
+Das Fenster ist das Extra "Journal in eigenem Fenster". Mods füllen es, die Aufträge des Spiels zum Beispiel die Mod
+"Journal: Hauptstory" (Ordner journal). Eine Mod mit eigener journal.txt nennt deshalb "braucht_extra": ["journal"].
 
 Das Journal zeigt Aufträge und darunter die Hinweise dazu. Es weiß von sich aus nichts über das Spiel: Alles steht
 in Listen. Die Liste des Grundspiels ist journal\journal.txt. Jede andere Mod darf eine eigene journal.txt haben und

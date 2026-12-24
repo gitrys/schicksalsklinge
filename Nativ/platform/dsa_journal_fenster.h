@@ -429,7 +429,9 @@ static void baue_inhalt(void) {
     int y = g_reiter == 0 ? liste_auftraege(g_inhalt, dc, rand, 0, breite, suche) : liste_gruppen(g_inhalt, dc, rand, 0, breite, suche, g_reiter == 1);
     if (y < 0) {
         const W leer = !suche.empty() ? L"Dazu steht nichts im Journal." :
-                       !g_spiel_laeuft ? L"Das Journal beginnt, sobald ein Spielstand geladen ist." : L"Noch keine Einträge. Sie erscheinen von selbst, wenn die Gruppe etwas erfährt.";
+                       !g_spiel_laeuft ? L"Das Journal beginnt, sobald ein Spielstand geladen ist." :
+                       g_auftraege.empty() && g_hinweise.empty() ? L"Im Moment trägt keine Mod etwas ein. Für die Aufträge des Spiels gibt es die Mod „Journal: Hauptstory“. Eigene Notizen kannst du unten schreiben." :
+                       L"Noch keine Einträge. Sie erscheinen von selbst, wenn die Gruppe etwas erfährt.";
         y = px(20);
         y += schreibe(g_inhalt, dc, rand + px(14), y, breite - px(28), leer, NORMAL, MATT) + px(20);
     }
