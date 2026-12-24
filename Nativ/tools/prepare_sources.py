@@ -3986,6 +3986,73 @@ void dsa_web_reload_savegame_names(void)
 			}""",
         "seg097.c:GUI_menu_input_clamp",
     )
+
+    # Extra "Auswahlfenster beginnen beim Mauszeiger" (DSA_EXTRA_MENUE_AN_MAUS), siehe auch ngen:extra_menue_an_maus
+    s97_txt = replace_once(
+        s97_txt,
+        """	signed int done = 0;
+	signed int retval;
+
+	g_menu_selected = g_menu_input_busy = 1;
+""",
+        """	signed int done = 0;
+	signed int retval;
+	signed int mouse_x_start;
+	signed int mouse_y_start;
+	/* Extra "Auswahlfenster beginnen beim Mauszeiger": nur nach Mausbedienung und ohne vorgegebene Zeile */
+	const signed int an_maus = (positions != 0) && !g_menu_default_select && dsa_platform_maus_zuletzt() &&
+		dsa_platform_extra_aktiv("DSA_EXTRA_MENUE_AN_MAUS");
+
+	g_menu_selected = g_menu_input_busy = 1;
+""",
+        "seg097.c:extra_menue_an_maus_var",
+    )
+    s97_txt = replace_once(
+        s97_txt,
+        """		g_mouse_posy_bak = g_mouse_posy = mouse_y_last = opt_y0 + 8 * g_menu_default_select;
+
+		mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+""",
+        """		g_mouse_posy_bak = g_mouse_posy = mouse_y_last = opt_y0 + 8 * g_menu_default_select;
+
+		if (an_maus) {
+			/* Zeiger bleibt stehen, ausserhalb der Auswahl geht er zum naechstgelegenen Punkt darin */
+			g_mouse_posx = mouse_x_bak;
+			if (g_mouse_posx < g_textbox_pos_x) g_mouse_posx = g_textbox_pos_x;
+			if (g_mouse_posx > g_textbox_pos_x + width - 16) g_mouse_posx = g_textbox_pos_x + width - 16;
+			g_mouse_posy = mouse_y_bak;
+			if (g_mouse_posy < opt_y0) g_mouse_posy = opt_y0;
+			if (g_mouse_posy > opt_y0 + 8 * positions - 1) g_mouse_posy = opt_y0 + 8 * positions - 1;
+			g_mouse_posx_bak = g_mouse_posx;
+			g_mouse_posy_bak = mouse_y_last = g_mouse_posy;
+			g_menu_selected = ((mouse_y_last - opt_y0) >> 3) + 1;
+		}
+		mouse_x_start = g_mouse_posx;
+		mouse_y_start = g_mouse_posy;
+
+		if (!an_maus || (g_mouse_posx != mouse_x_bak) || (g_mouse_posy != mouse_y_bak)) {
+			mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+		}
+""",
+        "seg097.c:extra_menue_an_maus_auf",
+    )
+    s97_txt = replace_once(
+        s97_txt,
+        """		call_mouse_bg();
+
+		g_mouse_posx_bak = g_mouse_posx = mouse_x_bak;
+""",
+        """		call_mouse_bg();
+
+		if (an_maus && ((g_mouse_posx != mouse_x_start) || (g_mouse_posy != mouse_y_start))) {
+			/* Im Fenster bewegt: Zeiger bleibt auch beim Schliessen, wo er ist */
+			mouse_x_bak = g_mouse_posx;
+			mouse_y_bak = g_mouse_posy;
+		}
+		g_mouse_posx_bak = g_mouse_posx = mouse_x_bak;
+""",
+        "seg097.c:extra_menue_an_maus_zu",
+    )
     s97_p.write_text(s97_txt, encoding="latin-1")
 
     # seg074.c: g_palette_fight2 size 32 natively
@@ -5422,6 +5489,67 @@ int ngen_run(int init_level, int called_from_game)
 int main_ngen_unused(int argc, char** argv)
 {""",
         "ngen:main_to_ngen_run",
+    )
+
+    # Extra "Auswahlfenster beginnen beim Mauszeiger" wie in seg097.c, hier fuer die Heldenerschaffung
+    txt = replace_once(
+        txt,
+        """	g_mouse_posy_bak = g_mouse_posy = r8 = r7 = upper_border + 8 * (lines_header + 1);
+
+	mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+""",
+        """	g_mouse_posy_bak = g_mouse_posy = r8 = r7 = upper_border + 8 * (lines_header + 1);
+
+	if (an_maus) {
+		g_mouse_posx = mx_bak;
+		if (g_mouse_posx < left_border) g_mouse_posx = left_border;
+		if (g_mouse_posx > left_border + width - 16) g_mouse_posx = left_border + width - 16;
+		g_mouse_posy = my_bak;
+		if (g_mouse_posy < r7) g_mouse_posy = r7;
+		if (g_mouse_posy > r7 + 8 * options - 1) g_mouse_posy = r7 + 8 * options - 1;
+		g_mouse_posx_bak = g_mouse_posx;
+		g_mouse_posy_bak = r8 = g_mouse_posy;
+		l_opt_new = (r8 - r7) / 8 + 1;
+	}
+	mx_start = g_mouse_posx;
+	my_start = g_mouse_posy;
+
+	if (!an_maus || (g_mouse_posx != mx_bak) || (g_mouse_posy != my_bak)) {
+		mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+	}
+""",
+        "ngen:extra_menue_an_maus_auf",
+    )
+    txt = replace_once(
+        txt,
+        """	signed short r7;
+	signed short r8;
+	int height;
+""",
+        """	signed short r7;
+	signed short r8;
+	signed short mx_start;
+	signed short my_start;
+	const int an_maus = dsa_platform_maus_zuletzt() && dsa_platform_extra_aktiv("DSA_EXTRA_MENUE_AN_MAUS");
+	int height;
+""",
+        "ngen:extra_menue_an_maus_var",
+    )
+    txt = replace_once(
+        txt,
+        """	mouse_bg();
+
+	g_mouse_posx_bak = g_mouse_posx = mx_bak;
+""",
+        """	mouse_bg();
+
+	if (an_maus && ((g_mouse_posx != mx_start) || (g_mouse_posy != my_start))) {
+		mx_bak = g_mouse_posx;
+		my_bak = g_mouse_posy;
+	}
+	g_mouse_posx_bak = g_mouse_posx = mx_bak;
+""",
+        "ngen:extra_menue_an_maus_zu",
     )
 
     txt = txt.replace("#if defined(__EMSCRIPTEN__)", "#if 0")

@@ -4246,6 +4246,9 @@ static signed short gui_radio(char *header, const signed int options, ...)
 	signed short my_bak;
 	signed short r7;
 	signed short r8;
+	signed short mx_start;
+	signed short my_start;
+	const int an_maus = dsa_platform_maus_zuletzt() && dsa_platform_extra_aktiv("DSA_EXTRA_MENUE_AN_MAUS");
 	int height;
 	int upper_border;
 
@@ -4311,7 +4314,23 @@ static signed short gui_radio(char *header, const signed int options, ...)
 	g_mouse_posx_bak = g_mouse_posx = left_border + 90;
 	g_mouse_posy_bak = g_mouse_posy = r8 = r7 = upper_border + 8 * (lines_header + 1);
 
-	mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+	if (an_maus) {
+		g_mouse_posx = mx_bak;
+		if (g_mouse_posx < left_border) g_mouse_posx = left_border;
+		if (g_mouse_posx > left_border + width - 16) g_mouse_posx = left_border + width - 16;
+		g_mouse_posy = my_bak;
+		if (g_mouse_posy < r7) g_mouse_posy = r7;
+		if (g_mouse_posy > r7 + 8 * options - 1) g_mouse_posy = r7 + 8 * options - 1;
+		g_mouse_posx_bak = g_mouse_posx;
+		g_mouse_posy_bak = r8 = g_mouse_posy;
+		l_opt_new = (r8 - r7) / 8 + 1;
+	}
+	mx_start = g_mouse_posx;
+	my_start = g_mouse_posy;
+
+	if (!an_maus || (g_mouse_posx != mx_bak) || (g_mouse_posy != my_bak)) {
+		mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+	}
 
 	g_mouse_posx_max = left_border + width - 16;
 	g_mouse_posx_min = left_border;
@@ -4409,6 +4428,10 @@ static signed short gui_radio(char *header, const signed int options, ...)
 
 	mouse_bg();
 
+	if (an_maus && ((g_mouse_posx != mx_start) || (g_mouse_posy != my_start))) {
+		mx_bak = g_mouse_posx;
+		my_bak = g_mouse_posy;
+	}
 	g_mouse_posx_bak = g_mouse_posx = mx_bak;
 	g_mouse_posy_bak = g_mouse_posy = my_bak;
 

@@ -728,6 +728,7 @@ static int           g_mouse_pending_up   = 0;
 static int           g_mouse_moved_ev     = 0;
 static int           g_mouse_left_ev      = 0;
 static int           g_mouse_right_ev     = 0;
+static int           g_mouse_last_used    = 0;  /* 1: letzte Eingabe kam von der Maus, 0: von der Tastatur */
 
 #define KEY_QUEUE_CAP 128
 static unsigned short g_key_queue[KEY_QUEUE_CAP];
@@ -2031,6 +2032,11 @@ static void poll_sdl_events_internal(void) {
             if (g_replay_active) break;
             int mx = ev.motion.x;
             int my = ev.motion.y;
+            /* Windows meldet auch Bewegungen ohne neue Position, die zaehlen nicht als Mausbenutzung */
+            static int last_mx = -1, last_my = -1;
+            if (mx != last_mx || my != last_my) g_mouse_last_used = 1;
+            last_mx = mx;
+            last_my = my;
             if (SDL_PortUsingExternalDLL() && g_vp_w > 0 && g_vp_h > 0) {
                 mx = ((mx - g_vp_x) * g_width) / g_vp_w;
                 my = ((my - g_vp_y) * g_height) / g_vp_h;
@@ -2064,6 +2070,7 @@ static void poll_sdl_events_internal(void) {
             mouse_raw_motion(mx, my);
 
             if (ev.type == SDL_MOUSEBUTTONDOWN) {
+                g_mouse_last_used = 1;
                 g_mouse_buttons |= bit;
                 g_mouse_latched_down |= bit;
                 g_mouse_pending_up &= ~bit;
@@ -2083,6 +2090,7 @@ static void poll_sdl_events_internal(void) {
         case SDL_KEYUP: {
             if (g_replay_active) break;
             int down = (ev.type == SDL_KEYDOWN);
+            if (down) g_mouse_last_used = 0;
             unsigned char dos_sc = 0;
             unsigned char ascii = 0;
             Uint16 mod = ev.key.keysym.mod;
@@ -2743,6 +2751,10 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
             g_mouse_pending_up = 0;
         }
     }
+}
+
+int dsa_platform_maus_zuletzt(void) {
+    return g_mouse_last_used;
 }
 
 void dsa_platform_set_mouse_pos(int x, int y) {

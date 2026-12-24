@@ -43,6 +43,14 @@
       "schalter": "DSA_EXTRA_MEHR_SPIELSTAENDE"
     },
     {
+      "id": "menue_an_maus",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Auswahlfenster beginnen beim Mauszeiger",
+      "beschreibung": "Grüne Auswahlfenster beginnen bei dem Eintrag, der dem Mauszeiger am nächsten ist, statt immer beim obersten. Steht die Maus unten, ist also gleich „Zurück“ markiert. Wer ein Fenster mit der Tastatur öffnet, beginnt wie bisher oben.",
+      "schalter": "DSA_EXTRA_MENUE_AN_MAUS"
+    },
+    {
       "id": "minimap",
       "spiel": "schicksalsklinge",
       "art": "haken",

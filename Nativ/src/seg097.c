@@ -709,6 +709,11 @@ signed int GUI_menu_input(const signed int positions, const signed int h_lines, 
 	signed int height;
 	signed int done = 0;
 	signed int retval;
+	signed int mouse_x_start;
+	signed int mouse_y_start;
+	/* Extra "Auswahlfenster beginnen beim Mauszeiger": nur nach Mausbedienung und ohne vorgegebene Zeile */
+	const signed int an_maus = (positions != 0) && !g_menu_default_select && dsa_platform_maus_zuletzt() &&
+		dsa_platform_extra_aktiv("DSA_EXTRA_MENUE_AN_MAUS");
 
 	g_menu_selected = g_menu_input_busy = 1;
 	g_menu_selected += g_menu_default_select;
@@ -722,7 +727,24 @@ signed int GUI_menu_input(const signed int positions, const signed int h_lines, 
 
 		g_mouse_posy_bak = g_mouse_posy = mouse_y_last = opt_y0 + 8 * g_menu_default_select;
 
-		mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+		if (an_maus) {
+			/* Zeiger bleibt stehen, ausserhalb der Auswahl geht er zum naechstgelegenen Punkt darin */
+			g_mouse_posx = mouse_x_bak;
+			if (g_mouse_posx < g_textbox_pos_x) g_mouse_posx = g_textbox_pos_x;
+			if (g_mouse_posx > g_textbox_pos_x + width - 16) g_mouse_posx = g_textbox_pos_x + width - 16;
+			g_mouse_posy = mouse_y_bak;
+			if (g_mouse_posy < opt_y0) g_mouse_posy = opt_y0;
+			if (g_mouse_posy > opt_y0 + 8 * positions - 1) g_mouse_posy = opt_y0 + 8 * positions - 1;
+			g_mouse_posx_bak = g_mouse_posx;
+			g_mouse_posy_bak = mouse_y_last = g_mouse_posy;
+			g_menu_selected = ((mouse_y_last - opt_y0) >> 3) + 1;
+		}
+		mouse_x_start = g_mouse_posx;
+		mouse_y_start = g_mouse_posy;
+
+		if (!an_maus || (g_mouse_posx != mouse_x_bak) || (g_mouse_posy != mouse_y_bak)) {
+			mouse_move_cursor(g_mouse_posx, g_mouse_posy);
+		}
 
 		g_mouse_posx_max = g_textbox_pos_x + width - 16;
 		g_mouse_posx_min = g_textbox_pos_x;
@@ -794,6 +816,11 @@ signed int GUI_menu_input(const signed int positions, const signed int h_lines, 
 
 		call_mouse_bg();
 
+		if (an_maus && ((g_mouse_posx != mouse_x_start) || (g_mouse_posy != mouse_y_start))) {
+			/* Im Fenster bewegt: Zeiger bleibt auch beim Schliessen, wo er ist */
+			mouse_x_bak = g_mouse_posx;
+			mouse_y_bak = g_mouse_posy;
+		}
 		g_mouse_posx_bak = g_mouse_posx = mouse_x_bak;
 		g_mouse_posy_bak = g_mouse_posy = mouse_y_bak;
 		g_mouse_posx_max = 319;

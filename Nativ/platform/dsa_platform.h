@@ -50,6 +50,8 @@ void dsa_platform_get_palette_range(int first, int count, unsigned char *rgb6_tr
 /* Maus (DOS Int 0x33 kompatibel) */
 void dsa_platform_get_mouse(int *x, int *y, int *buttons);
 void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click, int *right_click);
+/* 1, wenn zuletzt die Maus benutzt wurde (bewegt oder geklickt), 0 nach einem Tastendruck */
+int  dsa_platform_maus_zuletzt(void);
 void dsa_platform_set_mouse_pos(int x, int y);
 void dsa_platform_set_mouse_range_x(int min_x, int max_x);
 void dsa_platform_set_mouse_range_y(int min_y, int max_y);
