@@ -26,6 +26,7 @@
 
 #include "v302de.h"
 #include "common.h"
+#include "dsa_platform.h"
 
 #include "seg001.h"
 #include "seg002.h"
@@ -405,6 +406,8 @@ signed int GUI_input(char *str, const signed int digits)
 	if (!str || !(*str) || g_autofight != 0)
 		return -1;
 
+	dsa_platform_journal_text(str, NULL);
+
 	wc_bak = g_wallclock_update;
 	g_wallclock_update = 0;
 	g_dialogbox_lock = 1;
@@ -572,6 +575,8 @@ signed int GUI_dialogbox(uint8_t* picture, char *name, char *text, signed int op
 
 	usl_bak = g_update_statusline;
 	g_update_statusline = 0;
+
+	dsa_platform_journal_text(text, name);
 
 	disable_ani();
 
@@ -842,6 +847,8 @@ signed int GUI_radio(char *header, const signed int options, ...)
 		GUI_output(header);
 		return 0;
 	}
+
+	dsa_platform_journal_text(header, NULL);
 
 	g_dialogbox_lock = 1;
 	x_bak = g_textline_posx;

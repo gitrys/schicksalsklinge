@@ -8366,6 +8366,7 @@ int main(int argc, char** argv)
 		int explicit_gamedir = (getenv("DSA_GAME_DIR") != NULL || getenv("DSA_GAMEDIR") != NULL) ? 1 : 0;
 		dsa_platform_register_crash_state_cb(schick_format_crash_state);
 		dsa_platform_register_minimap_cb(minimap_zeichnen);
+		dsa_platform_register_journal_cb(journal_merker, journal_lage, journal_hat);
 		const char *env_cp = getenv("DSA_COPY_PROTECTION");
 		if (env_cp && env_cp[0]) {
 			g_skip_copy_protection = (env_cp[0] == '0') ? 1 : 0;

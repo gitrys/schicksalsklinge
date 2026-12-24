@@ -102,6 +102,22 @@ int  dsa_platform_extra_aktiv(const char *schalter);
 typedef void (*dsa_minimap_cb)(uint32_t *bild, const int maus_x, const int maus_y);
 void dsa_platform_register_minimap_cb(dsa_minimap_cb cb);
 
+/* Journal im eigenen Fenster (dsa_journal.h). Die drei Rueckrufe lesen den Spielzustand (src/seg_journal.c). */
+typedef int  (*dsa_journal_merker_cb)(const char *name, const int nr, int *wert);
+typedef void (*dsa_journal_lage_cb)(int *tag, int *monat, int *jahr, const char **ort, int *dungeon);
+typedef int  (*dsa_journal_hat_cb)(const int gegenstand);
+void dsa_platform_register_journal_cb(dsa_journal_merker_cb merker, dsa_journal_lage_cb lage, dsa_journal_hat_cb hat);
+int  journal_merker(const char *name, const int nr, int *wert);
+void journal_lage(int *tag, int *monat, int *jahr, const char **ort, int *dungeon);
+int  journal_hat(const int gegenstand);
+void dsa_platform_journal_text(const char *text, const char *sprecher); /* dieser Text wird gerade angezeigt, sprecher darf NULL sein */
+void dsa_platform_journal_gespraech(int laeuft);         /* waehrend eines Gespraechs werden keine Merker gelesen */
+void dsa_platform_journal_geladen(const char *gam_datei);
+void dsa_platform_journal_gespeichert(const char *gam_datei);  /* schreibt NAME.JRN neben NAME.GAM */
+/* Lua: traegt einen Hinweis ein. mod = id der Mod, id = Kennung darin, Texte in UTF-8, NULL = keine Angabe */
+int  dsa_platform_journal_eintrag(const char *mod, const char *id, const char *auftrag, const char *text, const char *quelle, const char *ort);
+int  dsa_platform_journal_erledigt(const char *mod, const char *id);
+
 /* Mods (dsa_mods.h): liefert ein neues Handle, wenn eine aktive Mod die Datei aus SCHICK.DAT aendert, sonst -1 */
 int  dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t laenge);
 /* nach split_textbuffer(): Mods verbessern einzelne Stellen, die Zeiger zeigen danach auf eigene Kopien */
