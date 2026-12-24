@@ -28,7 +28,7 @@ BE_DOSBOX_DIR = QUELLE_DIR / "BrightEyes_DOSBox"
 FINAL_SRC_DIR = PORT_DIR / "src"
 SRC_DIR = Path("/tmp/schick_src_stage") if os.name != "nt" else FINAL_SRC_DIR
 # Dateien des Ports ohne Gegenstueck in Quelle/, sie werden nicht veraendert
-EIGENE_DATEIEN = ("seg074_minimap.c", "seg_kennung.c", "seg_lua.c", "seg_lua_bibliothek.c")
+EIGENE_DATEIEN = ("seg074_minimap.c", "seg_journal.c", "seg_kennung.c", "seg_lua.c", "seg_lua_bibliothek.c")
 
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:
@@ -1527,6 +1527,7 @@ int main(int argc, char** argv)
 		int explicit_gamedir = (getenv("DSA_GAME_DIR") != NULL || getenv("DSA_GAMEDIR") != NULL) ? 1 : 0;
 		dsa_platform_register_crash_state_cb(schick_format_crash_state);
 		dsa_platform_register_minimap_cb(minimap_zeichnen);
+		dsa_platform_register_journal_cb(journal_merker, journal_lage, journal_hat);
 		const char *env_cp = getenv("DSA_COPY_PROTECTION");
 		if (env_cp && env_cp[0]) {
 			g_skip_copy_protection = (env_cp[0] == '0') ? 1 : 0;
@@ -4555,6 +4556,89 @@ def patch_lua_haken() -> None:
         pfad.write_text(txt, encoding="latin-1")
 
 
+def patch_journal_haken() -> None:
+    """Haken fuer das Journal (platform/dsa_journal.h, src/seg_journal.c), in allen Stufen."""
+    schritte = {
+        "seg026.c": [
+            ("""		dsa_lua_geladen(g_text_output_buf);
+#endif
+""",
+             """		dsa_lua_geladen(g_text_output_buf);
+#endif
+		sg_datei(g_text_output_buf, answer);
+		dsa_platform_journal_geladen(g_text_output_buf);
+"""),
+            ("""		dsa_lua_gespeichert(g_text_output_buf);
+#endif
+""",
+             """		dsa_lua_gespeichert(g_text_output_buf);
+#endif
+		sg_datei(g_text_output_buf, slot);
+		dsa_platform_journal_gespeichert(g_text_output_buf);
+"""),
+        ],
+        "seg030.c": [
+            ("""	g_dialog_informer = tlk_informer;
+	g_tlk_id = talk_id;
+""",
+             """	g_dialog_informer = tlk_informer;
+	g_tlk_id = talk_id;
+	dsa_platform_journal_gespraech(1);
+"""),
+            ("""	} while (g_dialog_done == 0);
+
+	g_text_file_index = -1;
+""",
+             """	} while (g_dialog_done == 0);
+
+	dsa_platform_journal_gespraech(0);
+
+	g_text_file_index = -1;
+"""),
+        ],
+        "seg097.c": [
+            ("""	if (!str || !(*str) || g_autofight != 0)
+		return -1;
+""",
+             """	if (!str || !(*str) || g_autofight != 0)
+		return -1;
+
+	dsa_platform_journal_text(str, NULL);
+"""),
+            ("""	g_update_statusline = 0;
+
+	disable_ani();
+""",
+             """	g_update_statusline = 0;
+
+	dsa_platform_journal_text(text, name);
+
+	disable_ani();
+"""),
+            ("""	if (!options) {
+		GUI_output(header);
+		return 0;
+	}
+""",
+             """	if (!options) {
+		GUI_output(header);
+		return 0;
+	}
+
+	dsa_platform_journal_text(header, NULL);
+"""),
+        ],
+    }
+    for name, ersetzungen in schritte.items():
+        pfad = SRC_DIR / name
+        txt = pfad.read_text(encoding="latin-1")
+        if '#include "dsa_platform.h"' not in txt:
+            txt = replace_once(txt, '#include "common.h"\n', '#include "common.h"\n#include "dsa_platform.h"\n', f"{name}:journal_include")
+        for nr, (alt, neu) in enumerate(ersetzungen):
+            txt = replace_once(txt, alt, neu, f"{name}:journal_{nr}")
+        pfad.write_text(txt, encoding="latin-1")
+
+
 def generate_ngen_embed_c() -> None:
     """
     Erzeugt Port/src/ngen_embed.c aus Port/tools/ngen_base.c (BrightEyes src/gen/ngen.c, GPL v3).
@@ -5827,6 +5911,7 @@ def main() -> int:
     patch_platform_and_headers()
     patch_segments()
     patch_lua_haken()
+    patch_journal_haken()
     generate_ngen_embed_c()
     instrument_coverage_and_stubs()
     generate_datseg_status_h(SRC_DIR / "datseg.c", SRC_DIR / "datseg.h", SRC_DIR / "datseg_status.h")

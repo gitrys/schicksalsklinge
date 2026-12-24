@@ -39,13 +39,13 @@
 #endif
 
 #if defined(_WIN32)
-#define MINIMAP ",\"DSA_EXTRA_MINIMAP\""
+#define FENSTER ",\"DSA_EXTRA_MINIMAP\",\"DSA_EXTRA_JOURNAL\""
 #else
-#define MINIMAP ""
+#define FENSTER ""
 #endif
 
 __attribute__((used)) const char g_dsa_kennung[] =
 	"DSA-KENNUNG:{\"format\":1,\"spiel\":\"schicksalsklinge\",\"fassung\":\"custom\",\"stufe\":\"" STUFE "\","
 	"\"basis\":\"" BASIS "\",\"basis_commit\":\"" BASIS_COMMIT "\",\"mods\":1," LUA_TEIL ",\"klang\":[" KLANG "],"
 	"\"extras\":[\"DSA_EXTRA_KLICK_SOFORT\",\"DSA_EXTRA_KLICKTON_AUS\",\"DSA_EXTRA_HELDENBILDER\","
-	"\"DSA_EXTRA_SPEICHERN_OHNE_AP\",\"DSA_EXTRA_MEHR_SPIELSTAENDE\",\"DSA_EXTRA_EFFEKTE_LAUTSTAERKE\"" MINIMAP KLANG_EXTRAS "]}";
+	"\"DSA_EXTRA_SPEICHERN_OHNE_AP\",\"DSA_EXTRA_MEHR_SPIELSTAENDE\",\"DSA_EXTRA_EFFEKTE_LAUTSTAERKE\"" FENSTER KLANG_EXTRAS "]}";

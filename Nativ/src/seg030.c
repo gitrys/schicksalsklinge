@@ -18,6 +18,7 @@
 
 #include "v302de.h"
 #include "common.h"
+#include "dsa_platform.h"
 
 #include "seg002.h"
 #include "seg007.h"
@@ -193,6 +194,7 @@ void do_talk(const signed int talk_id, const signed int tlk_informer)
 
 	g_dialog_informer = tlk_informer;
 	g_tlk_id = talk_id;
+	dsa_platform_journal_gespraech(1);
 
 	load_informer_tlk(talk_id + ARCHIVE_FILE_DIALOGS_TLK);
 
@@ -557,6 +559,8 @@ void do_talk(const signed int talk_id, const signed int tlk_informer)
 		}
 
 	} while (g_dialog_done == 0);
+
+	dsa_platform_journal_gespraech(0);
 
 	g_text_file_index = -1;
 	g_current_ani = -1;

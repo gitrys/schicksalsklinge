@@ -1167,6 +1167,8 @@ signed int load_game_state(void)
 		sg_datei(g_text_output_buf, answer);
 		dsa_lua_geladen(g_text_output_buf);
 #endif
+		sg_datei(g_text_output_buf, answer);
+		dsa_platform_journal_geladen(g_text_output_buf);
 
 		g_update_statusline = sl_bak;
 		g_ani_enabled = ani_bak;
@@ -1558,6 +1560,8 @@ signed int save_game_state(void)
 		sg_datei(g_text_output_buf, slot);
 		dsa_lua_gespeichert(g_text_output_buf);
 #endif
+		sg_datei(g_text_output_buf, slot);
+		dsa_platform_journal_gespeichert(g_text_output_buf);
 
 		if (slot >= SG_ORIGINAL) {
 			sg_mehr_namen_schreiben();

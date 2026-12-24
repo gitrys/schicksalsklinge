@@ -486,11 +486,42 @@ static int befehl_ort(lua_State *L)
 	return 1;
 }
 
+static const char *feld_text(lua_State *L, const char *name)
+{
+	const char *text;
+
+	/* der Text gehoert zur Tabelle, sie haelt ihn am Leben */
+	text = (lua_getfield(L, 1, name) == LUA_TNIL) ? NULL : luaL_checkstring(L, -1);
+	lua_pop(L, 1);
+	return text;
+}
+
+/* journal{ auftrag = "...", id = "...", text = "...", quelle = "...", ort = "..." }: true, wenn der Hinweis neu ist */
+static int befehl_journal(lua_State *L)
+{
+	const char *id;
+
+	nur_im_ereignis(L);
+	luaL_checktype(L, 1, LUA_TTABLE);
+	id = feld_text(L, "id");
+	if (!id || !id[0] || strpbrk(id, "\t\r\n ")) return luaL_error(L, "journal braucht id = \"kurzer_name\" ohne Leerzeichen");
+	lua_pushboolean(L, dsa_platform_journal_eintrag(mod_von(L)->id, id, feld_text(L, "auftrag"), feld_text(L, "text"),
+		feld_text(L, "quelle"), feld_text(L, "ort")));
+	return 1;
+}
+
+static int befehl_journal_erledigt(lua_State *L)
+{
+	nur_im_ereignis(L);
+	lua_pushboolean(L, dsa_platform_journal_erledigt(mod_von(L)->id, luaL_checkstring(L, 1)));
+	return 1;
+}
+
 static const luaL_Reg g_befehle[] = {
 	{ "bei", befehl_bei }, { "protokoll", befehl_protokoll }, { "print", befehl_protokoll }, { "zeige", befehl_zeige },
 	{ "frage", befehl_frage }, { "waehle", befehl_waehle }, { "wuerfel", befehl_wuerfel }, { "gruppe", befehl_gruppe },
 	{ "geld", befehl_geld }, { "gib_geld", befehl_gib_geld }, { "gib_gegenstand", befehl_gib_gegenstand },
-	{ "ort", befehl_ort }, { NULL, NULL }
+	{ "ort", befehl_ort }, { "journal", befehl_journal }, { "journal_erledigt", befehl_journal_erledigt }, { NULL, NULL }
 };
 
 /* ---- Laden der Skripte ---- */

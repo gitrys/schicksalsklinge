@@ -524,6 +524,7 @@ static void dsa_install_crash_handlers_once(void) {
 #endif
 
 #include "dsa_minimap.h"
+#include "dsa_journal.h"
 
 void dsa_platform_register_crash_state_cb(void (*cb)(char *buf, int buf_size)) {
     g_crash_state_cb = cb;
@@ -1902,6 +1903,7 @@ void dsa_platform_shutdown(void) {
     if (!g_initialized) return;
     dsa_audio_shutdown();
     minimap::schliessen();
+    journal::schliessen();
     if (g_display_tex) { SDL_DestroyTexture(g_display_tex); g_display_tex = NULL; }
     if (g_display_buf) { free(g_display_buf); g_display_buf = NULL; }
     if (g_texture)  { SDL_DestroyTexture(g_texture);   g_texture  = NULL; }
@@ -2120,6 +2122,8 @@ static void poll_sdl_events_internal(void) {
             if (down && !(mod & (KMOD_CTRL | KMOD_ALT))) {
                 /* F9: Minimap aus- und einblenden (ohne das Extra ohne Wirkung) */
                 if (dos_sc == 0x43 && minimap::umschalten(ev.key.repeat)) break;
+                /* F8: ebenso das Journal */
+                if (dos_sc == 0x42 && journal::umschalten(ev.key.repeat)) break;
                 if (dos_sc == 0x44) { /* F10: nur einmal pro Tastendruck */
                     if (!ev.key.repeat)
                         dsa_platform_set_music_mode((dsa_platform_get_music_mode() + 1) % 4);
@@ -2470,6 +2474,7 @@ void dsa_platform_present(void) {
     }
     g_last_present_ms = SDL_GetTicks();
     minimap::aktualisieren();
+    journal::aktualisieren();
 
     if (autotest_enabled) {
         uint32_t now = g_last_present_ms;
@@ -4143,6 +4148,7 @@ int dsa_platform_mod_oeffnen(const char *dateiname, int original_fd, uint32_t la
 }
 void dsa_platform_mod_texte(const char *dateiname, char **texte, const char *puffer, uint32_t laenge) {
     dsa_mods::verbessere(dateiname, texte, puffer, laenge);
+    journal::texte_geladen(dateiname, texte, puffer, laenge);
 }
 int dsa_platform_mod_skript(int nr, const char **id, const char **pfad) {
     return dsa_mods::skript(nr, id, pfad);
