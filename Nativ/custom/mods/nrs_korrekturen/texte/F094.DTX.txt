@@ -1,5 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T761
-34: JARHZEHNTE => JAHRZEHNTE
-# T762
-38: STUNGEN => STUNDEN

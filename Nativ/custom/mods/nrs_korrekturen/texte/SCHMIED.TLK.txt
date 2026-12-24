@@ -1,9 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T726
-1: ECUH => EUCH
-# T727
-2: DUNKELEN => DUNKLEN
-# T728
-8: <INGERIMMM => <INGERIMM
-# T729
-142: HANSCHLAG => HANDSCHLAG

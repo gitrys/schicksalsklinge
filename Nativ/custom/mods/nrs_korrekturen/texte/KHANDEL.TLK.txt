@@ -1,7 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T789
-62: HIER HER?> => HIERHER?>
-# T894
-64: DUMMKOPF.> => DUMMKOPF?>
-# T731
-73: INTERRESSIEREN => INTERESSIEREN

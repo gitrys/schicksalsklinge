@@ -3,3 +3,7 @@
 4: DIESES => DIESEN
 # T49
 4: APRUPT => ABRUPT
+# nur 1.5u (Fehler im Datenpatch)
+24: FINDEN IHR => FINDET IHR
+# nur 1.5u (Fehler im Datenpatch)
+25: HERUM OHNE => HERUM, OHNE

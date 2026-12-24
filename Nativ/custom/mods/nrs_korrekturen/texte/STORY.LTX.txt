@@ -1,7 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T949
-4: HETMAN => HETMANN
-# T950
-10: HETMAN => HETMANN
-# T951
-12: HETMAN => HETMANN

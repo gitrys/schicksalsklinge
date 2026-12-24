@@ -1,5 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T930
-5: GRIMASON => GRIMASSON
-# T931
-15: SWAFNANDSSONS => SWAFNANSSONS

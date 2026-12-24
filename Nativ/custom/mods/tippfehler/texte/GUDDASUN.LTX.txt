@@ -1,3 +1,5 @@
 # Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
 # T14
 6: MARKTAG => MARKTTAG
+# nur 1.5u (Fehler im Datenpatch)
+11: BLEIBT FAST => BLEIBT SICH FAST

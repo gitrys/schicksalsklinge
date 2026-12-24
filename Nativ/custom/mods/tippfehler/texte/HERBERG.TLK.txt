@@ -1,5 +1,3 @@
 # Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T708
-9: VILLEICHT => VIELLEICHT
-# T709
-13: EINEN => EINES
+# nur 1.5u (Fehler im Datenpatch)
+47: JEMANDENEN => JEMANDEN

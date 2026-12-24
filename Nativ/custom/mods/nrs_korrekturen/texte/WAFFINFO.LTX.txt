@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T758
-7: UNTERSICHIEDLICHEN => UNTERSCHIEDLICHEN

@@ -1,7 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T712
-8: ERBÖST. => ERBOST.
-# T779
-26: HAFEN\x0AMEISTER. => HAFENMEISTER.
-# T941
-110: <BEONR => <BEORN

@@ -1,7 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T777
-4: ALRIK'S => ALRIKS
-# T933
-6: INGRAMSON => INGRAMSSON
-# T931
-16: SWAFNANDSSONS => SWAFNANSSONS

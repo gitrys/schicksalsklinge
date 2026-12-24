@@ -1,3 +1,5 @@
 # Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
 # T36
 62: NATÜLICH => NATÜRLICH
+# nur 1.5u (Fehler im Datenpatch)
+1: UNTERWEGS.>. => UNTERWEGS.>

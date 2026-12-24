@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T939
-12: GUNDRIDSON => GUNDRIDSSON

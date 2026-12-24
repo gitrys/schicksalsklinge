@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T931
-8: SWAFNANDSSONS => SWAFNANSSONS

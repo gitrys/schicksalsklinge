@@ -1,9 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T898
-14: WEISS => WEISS,
-# T899
-15: WEISS => WEISS,
-# T900
-54: HERBST, => HERBST
-# T901
-55: HELLER? => HELLER.
