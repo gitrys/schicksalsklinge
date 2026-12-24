@@ -1,6 +1,8 @@
 # Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
 # T752
 24: FINDEN SIE => FINDET IHR
+# nur 1.5u (Fehler im Datenpatch)
+24: FINDEN IHR => FINDET IHR
 # T914
 25: OHNE, => OHNE
 # T753
@@ -9,3 +11,5 @@
 46: GROSSZÜGUG => GROSSZÜGIG
 # T755
 91: DAS => DA
+# nur 1.5u (Fehler im Datenpatch)
+25: HERUM OHNE => HERUM, OHNE

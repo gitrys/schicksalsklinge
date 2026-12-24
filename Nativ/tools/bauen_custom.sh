@@ -5,6 +5,7 @@
 set -euo pipefail
 N=$(realpath "$(dirname "$0")/..")
 bash "$N/tools/bauen_windows_mit_klang.sh" "$@"
+cp "$N/SCHICK.DAT.ndp" "$1/"  # gehoert neben die EXEs, daraus entsteht SCHICK_FIX.DAT
 cp -r "$N/custom/extras.json" "$N/custom/mods" "$N/custom/Lizenzen" "$1/"
 mkdir -p "$1/Probenlog"
 cp "$N/Probenlog/probenlog_fenster.ps1" "$1/Probenlog/"

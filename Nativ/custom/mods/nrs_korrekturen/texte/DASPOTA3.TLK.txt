@@ -1,5 +1,7 @@
 # Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
 # T846
-0: JEMAND => JEMAND:
+0: JEMAND@ => JEMAND:@
+# nur 1.5u (Fehler im Datenpatch)
+0: JEMAND.@ => JEMAND:@
 # T847
 43: BARSCH => BARSCH:

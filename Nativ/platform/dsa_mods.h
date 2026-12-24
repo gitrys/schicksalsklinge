@@ -323,6 +323,14 @@ static int oeffne(const char *dateiname, int original_fd, uint32_t laenge) {
 
 struct Stelle { size_t von, bis; std::string neu; };
 
+/* Steht an der Fundstelle p schon der richtige Text? Bei "WAGEN => WAGEN," steckt das Falsche im Richtigen und wird
+ * auch dann gefunden, wenn MiauKuhs korrigierte SCHICK_FIX.DAT das Komma schon hat. */
+static bool schon_richtig(const std::string &alt, size_t p, const std::string &falsch, const std::string &richtig) {
+    for (size_t k = richtig.find(falsch); k != std::string::npos; k = richtig.find(falsch, k + 1))
+        if (k <= p && alt.compare(p - k, richtig.size(), richtig) == 0) return true;
+    return false;
+}
+
 /*
  * Verbessert die Stellen "falsch => richtig" aller aktiven Mods. Wird aufgerufen, nachdem das Spiel eine Textdatei
  * geladen und in Zeiger zerlegt hat. Verbesserte Texte liegen in eigenem Speicher, der Textpuffer des Spiels bleibt
@@ -355,6 +363,10 @@ static void verbessere(const char *dateiname, char **texte, const char *puffer, 
             for (size_t k = 0; k < t->second.size(); ++k) {
                 const std::string &falsch = t->second[k].first, &richtig = t->second[k].second;
                 const size_t p = alt.find(falsch);
+                if (p == std::string::npos ? alt.find(richtig) != std::string::npos : schon_richtig(alt, p, falsch, richtig)) {
+                    melde("SCHON DA   %s: %s Nr. %d, Stelle %d", mod.id.c_str(), name.c_str(), t->first, (int)k + 1);
+                    continue;
+                }
                 if (p == std::string::npos) {
                     melde("NICHT DA   %s: %s Nr. %d, Stelle %d", mod.id.c_str(), name.c_str(), t->first, (int)k + 1);
                     continue;

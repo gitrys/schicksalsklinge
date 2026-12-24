@@ -1,0 +1,3 @@
+# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
+# nur 1.5u (Fehler im Datenpatch)
+31: IST VOR ETWAS ÜBER DER GRUBE ABGEPRALLT, WAS IHR => IST ÜBER DER GRUBE VON ETWAS ABGEPRALLT, DAS IHR

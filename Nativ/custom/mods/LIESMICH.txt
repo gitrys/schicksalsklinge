@@ -37,6 +37,8 @@ Regeln:
 - Keine Originaldateien weitergeben, nur selbst Gemachtes.
 
 Was beim letzten Start geladen oder abgelehnt wurde, steht in protokoll.txt.
+"SCHON DA" heißt dort: Der Text war schon richtig. Bei "Wichtige Fixes" und "Alle Fixes" korrigiert das Spiel selbst
+viele Texte, bevor die Mods an der Reihe sind.
 
 
 Skripte (skript.lua)

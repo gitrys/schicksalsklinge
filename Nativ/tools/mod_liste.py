@@ -5,6 +5,7 @@
 Aufruf:  python3 Nativ/tools/mod_liste.py <Spielordner> <Mod-Ordner> [<Mod-Ordner> ...]
 
 Der Spielordner braucht SCHICK.DAT und DSAGEN.DAT. Daraus kommen ein paar Wörter vor und nach jeder Stelle.
+Zeilen nach "# nur 1.5u" lässt es aus: Diese Fehler hat erst MiauKuhs korrigierte Fassung der Texte.
 Hetmann zeigt bei jeder Mod mit einer aenderungen.txt den Verweis "Alle Änderungen ansehen".
 """
 import json
@@ -101,7 +102,9 @@ def lies_mod(ordner, spiel):
         name = datei[:-4]
         with open(os.path.join(ordner, 'texte', datei), encoding='utf-8-sig') as f:
             zeilen = [z.rstrip('\r\n') for z in f]
-        for z in zeilen:
+        for i, z in enumerate(zeilen):
+            if i and zeilen[i - 1].startswith('# nur 1.5u'):    # steht so nicht im Original, nur in SCHICK_FIX.DAT
+                continue
             m = re.match(r'(\d+)\s*([:=])\s?(.*)', z)
             if z.startswith('#') or not m:
                 continue

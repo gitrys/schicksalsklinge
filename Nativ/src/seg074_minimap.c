@@ -156,7 +156,6 @@ static int  g_texte_index = -1;
 
 static void lade_texte(const int index)
 {
-	char pfad[1024];
 	uint8_t kopf[8];
 	FILE *f;
 
@@ -165,7 +164,7 @@ static void lade_texte(const int index)
 	g_texte_index = index;
 	g_texte_laenge = 0;
 
-	if (!(f = fopen(dsa_platform_resolve_path("SCHICK.DAT", pfad, sizeof(pfad)), "rb"))) return;
+	if (!(f = fopen(dsa_platform_archive(FIX_BUGS), "rb"))) return;
 
 	if (!fseek(f, 4L * index, SEEK_SET) && (fread(kopf, 1, 8, f) == 8)) {
 		const uint32_t von = kopf[0] | kopf[1] << 8 | kopf[2] << 16 | (uint32_t)kopf[3] << 24;

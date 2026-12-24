@@ -904,6 +904,18 @@ static int is_foreign_dsa1_save_dir(const char *dir, const char *gamedir) {
     return 0;
 }
 
+/* Was Mods (NAME.MOD) und Journal (NAME.JRN) zu einem Spielstand festhalten, kommt nur zusammen mit ihm mit.
+ * Sonst laege es nach dem naechsten Start neben einem inzwischen neueren Spielstand. */
+static void seed_begleiter(const char *gam_src, const char *gam_dst) {
+    static const char *const endung[] = { ".MOD", ".JRN" };
+    for (int i = 0; i < 2; ++i) {
+        char sp[600], dp[600];
+        snprintf(sp, sizeof(sp), "%.*s%s", (int)strlen(gam_src) - 4, gam_src, endung[i]);
+        snprintf(dp, sizeof(dp), "%.*s%s", (int)strlen(gam_dst) - 4, gam_dst, endung[i]);
+        copy_file_if_missing(sp, dp);
+    }
+}
+
 static void seed_save_dir_from_dir(const char *src_dir, const char *dst_dir) {
     if (!src_dir || !src_dir[0] || !dst_dir || !dst_dir[0]) return;
     if (STRICMP(src_dir, dst_dir) == 0) return;
@@ -914,7 +926,7 @@ static void seed_save_dir_from_dir(const char *src_dir, const char *dst_dir) {
         const char *nm = ent->d_name;
         size_t len = strlen(nm);
         int copy_it = 0;
-        if (STRICMP(nm, "GAMES.NAM") == 0 || STRICMP(nm, "HIMMEL.AN") == 0 || STRICMP(nm, "APFREI.AN") == 0) {
+        if (STRICMP(nm, "GAMES.NAM") == 0 || STRICMP(nm, "NAMEN.NAM") == 0 || STRICMP(nm, "HIMMEL.AN") == 0 || STRICMP(nm, "APFREI.AN") == 0) {
             copy_it = 1;
         } else if (len > 4 && (STRICMP(nm + len - 4, ".GAM") == 0 || STRICMP(nm + len - 4, ".CHR") == 0)) {
             copy_it = 1;
@@ -928,7 +940,15 @@ static void seed_save_dir_from_dir(const char *src_dir, const char *dst_dir) {
             snprintf(sp, sizeof(sp), "%s/%s", src_dir, nm);
             snprintf(dp, sizeof(dp), "%s/%s", dst_dir, nm);
 #endif
+            const int neu = ACCESS(dp, 0) != 0;
             copy_file_if_missing(sp, dp);
+            if (neu && STRICMP(nm + len - 4, ".GAM") == 0) seed_begleiter(sp, dp);
+        } else if (STRICMP(nm, "Weitere_Spielstaende") == 0) {   /* Extra "Mehr Spielstaende" */
+            char sp[600], dp[600];
+            snprintf(sp, sizeof(sp), "%s/%s", src_dir, nm);
+            snprintf(dp, sizeof(dp), "%s/%s", dst_dir, nm);
+            MKDIR(dp);
+            seed_save_dir_from_dir(sp, dp);
         }
     }
     closedir(d);

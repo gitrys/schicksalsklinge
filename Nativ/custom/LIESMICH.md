@@ -2,6 +2,10 @@
 
 Der Branch `custom` ist MiauKuhs unveränderter Stand (`main`) plus Extras, Mods, Klänge und Lua, ein Commit je Teil.
 
+Ab MiauKuhs 1.6 gehört `SCHICK.DAT.ndp` neben die EXEs, und die Spielstände liegen im Ordner `Spielstaende` daneben.
+Beim ersten Start kommen sie aus dem Spielordner als Kopie dorthin, auch `Weitere_Spielstaende` und was Mods und Journal
+zu einem Spielstand festhalten.
+
 | Hier | Inhalt |
 |---|---|
 | `extras.json` | die Extras zum Ankreuzen, gelesen von Hetmann |
