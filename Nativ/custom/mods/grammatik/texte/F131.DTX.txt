@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T100
-23: EURE KÖPFEN EIN => EUREN KÖPFEN ZUSAMMEN

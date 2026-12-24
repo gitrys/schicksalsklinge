@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T116
-30: DAS IST GUT => ES IST GUT,

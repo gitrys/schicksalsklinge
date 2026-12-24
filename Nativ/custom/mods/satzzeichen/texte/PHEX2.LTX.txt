@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T352
-0: MEINT => MEINT:

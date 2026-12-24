@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T56
-9: ZUSAMMMEN => ZUSAMMEN

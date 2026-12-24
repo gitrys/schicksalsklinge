@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T93
-126: MÖRDERISCHEN => MÖRDERISCHEM

@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T2
-11: TOTENKOPFGUERTEL => TOTENKOPFGÜRTEL

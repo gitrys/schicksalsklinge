@@ -1,7 +1,0 @@
-{
-  "name": "Journal: Hauptstory",
-  "version": "1.1",
-  "autor": "gitrys",
-  "beschreibung": "Trägt die Aufträge des Spiels ins Journal ein, von der Suche nach Grimring bis zu den Nebenaufträgen, und ordnet jeden Hinweis zu: wer es gesagt hat, wo, wann und im Wortlaut. Es erscheint nur, was die Gruppe schon weiß. Braucht das Extra „Journal“.",
-  "braucht_extra": ["journal"]
-}

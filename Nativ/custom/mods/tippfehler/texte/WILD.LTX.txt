@@ -1,3 +1,0 @@
-# Nummer: falsch => richtig. Die T-Nummern stehen in der Fehlerliste.
-# T47
-47: LÄNGSEITS => LÄNGSSEITS

@@ -29,7 +29,7 @@ der schon im Spiel steckt, zum Beispiel "schalter": { "DSA_EXTRA_KLICK_SOFORT": 
 
 Regeln:
 - Ändern zwei Mods dasselbe, gewinnt die obere in der Liste.
-- Mit "Nummer: falsch => richtig" können mehrere Mods denselben Text verbessern, siehe tippfehler. Nur wenn sie
+- Mit "Nummer: falsch => richtig" können mehrere Mods denselben Text verbessern, zum Beispiel "Tippfehler" und "Grammatik". Nur wenn sie
   genau dieselbe Stelle ändern, gewinnt die obere.
 - Eine ersetzte Datei darf nicht größer sein als das Original.
 - Platzhalter wie %s und %d müssen im neuen Text genauso vorkommen wie im alten.
@@ -123,7 +123,7 @@ Dafür braucht es kein Skript. Ein Hinweis erscheint erst, wenn eine seiner Bedi
   wenn = text TAVERN.TLK 12
 
 "auftrag = grimring" sucht erst in der eigenen Mod, dann im Grundspiel. "auftrag = andere_mod:name" meint genau diesen.
-Fertiges Beispiel: ortskunde. Gibt es den Auftrag nicht, steht der Hinweis unter Sonstiges und protokoll.txt nennt den Grund.
+Fertiges Beispiel: die Mod "Ortskunde", siehe unten im Fenster von Hetmann "Mods herunterladen". Gibt es den Auftrag nicht, steht der Hinweis unter Sonstiges und protokoll.txt nennt den Grund.
 Die Aufträge des Grundspiels: grimring, orks, gorah, namenloser, zwingfeste, totenschiff, daspota, drache.
 
 Bedingungen:

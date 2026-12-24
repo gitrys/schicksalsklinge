@@ -1,7 +1,7 @@
 #!/bin/bash
-# Baut die Custom-Fassung: die drei EXEs mit Klang, dazu extras.json, mods und Lizenzen aus Nativ/custom.
+# Baut die Custom-Fassung: die drei EXEs mit Klang, dazu extras.json, die Anleitung fuer Mods und Lizenzen aus Nativ/custom. Mods selbst sind nicht dabei.
 #   bauen_custom.sh <Zielordner> [Ordner fuer Munt und FluidSynth]
-# Voraussetzungen siehe bauen_windows_mit_klang.sh. Vorhandene eigene Mods im Zielordner bleiben liegen.
+# Voraussetzungen siehe bauen_windows_mit_klang.sh. Vorhandene Mods im Zielordner bleiben liegen.
 set -euo pipefail
 N=$(realpath "$(dirname "$0")/..")
 bash "$N/tools/bauen_windows_mit_klang.sh" "$@"

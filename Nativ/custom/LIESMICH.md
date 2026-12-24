@@ -9,7 +9,7 @@ zu einem Spielstand festhalten.
 | Hier | Inhalt |
 |---|---|
 | `extras.json` | die Extras zum Ankreuzen, gelesen von Hetmann |
-| `mods/` | Beispiel-Mods und Anleitung |
+| `mods/` | Anleitung für Mods. Die Mods selbst liegen einzeln in [gitrys/hetmann](https://github.com/gitrys/hetmann/tree/main/mods), keine ist im Paket |
 | `Lizenzen/` | gehört bei jeder Weitergabe dazu |
 
 Bauen unter Linux: `Nativ/tools/bauen_custom.sh <Zielordner>`. Das legt die EXEs und alles aus diesem Ordner zusammen.
