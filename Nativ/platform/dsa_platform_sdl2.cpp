@@ -2696,12 +2696,14 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
         while (g_replay_idx < g_replay_count && g_replay_events[g_replay_idx].step <= g_poll_step) {
             const ReplayEvent &ev = g_replay_events[g_replay_idx++];
             if (ev.type == 'M') {
+                g_mouse_last_used = 1;
                 g_mouse_x = ev.x;
                 g_mouse_y = ev.y;
                 if (ev.moved)    g_mouse_moved_ev = 1;
                 if (ev.left_ev)  g_mouse_left_ev  = 1;
                 if (ev.right_ev) g_mouse_right_ev = 1;
             } else if (ev.type == 'K') {
+                g_mouse_last_used = 0;
                 if (ev.key == 0x5700) {
                     int mv = dsa_platform_get_music_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
