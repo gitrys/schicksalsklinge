@@ -4012,6 +4012,84 @@ void dsa_web_reload_savegame_names(void)
         s48_txt = s48_txt.replace(alt, alt.replace("} else {", "} else if (!ohne_auswahl) {"))
     s48_p.write_text(s48_txt, encoding="latin-1")
 
+    # Extra "Unpassende Menuepunkte ausblenden" (DSA_EXTRA_MENUE_AUFRAEUMEN): Das Rechtsklick-Menue beim Helden zeigt nur
+    # Punkte, die gerade etwas bewirken. Essen und Trinken gibt es dort statt GGST. BENUTZEN (sonst nur ueber den Mund).
+    # Ohne Auswahl (Extra "Rechtsklick unter dem Mauszeiger") zaehlt wie ein leeres Feld.
+    s48_p = SRC_DIR / "seg048.c"
+    s48_txt = s48_p.read_text(encoding="latin-1")
+    s48_txt = replace_once(
+        s48_txt,
+        '#include "seg108.h"\n',
+        '#include "seg108.h"\n#include "extra_menue_aufraeumen.h"\n',
+        "seg048.c:extra_menue_aufraeumen_include",
+    )
+    for alt, neu in (
+        ("""				answer = GUI_radio(NULL, (signed char)num_options,
+						get_tx2(69), get_tx2(16), get_tx2(17), get_ttx(212), get_ttx(213), /*""",
+         """				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), num_options,
+						MENUEPUNKT_NAME, get_tx2(69), MENUEPUNKT_BENUTZEN, benutzen_text, MENUEPUNKT_WEGWERFEN, get_tx2(17),
+						MENUEPUNKT_TALENT, get_ttx(212), MENUEPUNKT_ZAUBERN, get_ttx(213), /*"""),
+        ("""						g_radio_name_list[0], g_radio_name_list[1], g_radio_name_list[2],
+						g_radio_name_list[3], g_radio_name_list[4]);""",
+         """						0, g_radio_name_list[0], 0, g_radio_name_list[1], MENUEPUNKT_ZAUBERFERT, g_radio_name_list[2],
+						0, g_radio_name_list[3], 0, g_radio_name_list[4]);"""),
+        ("""				answer = GUI_radio((char*)NULL, 8,
+						get_tx2(16), get_tx2(17), get_ttx(212),	get_ttx(213), /*""",
+         """				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), 8,
+						MENUEPUNKT_BENUTZEN, benutzen_text, MENUEPUNKT_WEGWERFEN, get_tx2(17),
+						MENUEPUNKT_TALENT, get_ttx(212), MENUEPUNKT_ZAUBERN, get_ttx(213), /*"""),
+        ("""						get_tx2(24), get_tx2(20), get_tx2(21), get_tx2(15)); /*""",
+         """						0, get_tx2(24), 0, get_tx2(20), MENUEPUNKT_ZAUBERFERT, get_tx2(21), 0, get_tx2(15)); /*"""),
+        ("""				answer = GUI_radio((char*)NULL, 6, get_ttx(212), get_tx2(24), get_tx2(19), get_tx2(21), get_ttx(213), get_tx2(15)); /*""",
+         """				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), 6,
+						MENUEPUNKT_TALENT, get_ttx(212), 0, get_tx2(24), 0, get_tx2(19),
+						MENUEPUNKT_ZAUBERFERT, get_tx2(21), MENUEPUNKT_ZAUBERN, get_ttx(213), 0, get_tx2(15)); /*"""),
+        ("""				answer = GUI_radio((char*)NULL, 6,
+						get_ttx(213),    // Zauber sprechen
+						get_tx2(24),     // Grundwerte
+						get_tx2(19),     // AT PA Werte
+						get_tx2(20),     // Talente
+						get_ttx(214),    // Mehr Zauber
+						get_tx2(15));    // Zurueck""",
+         """				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), 6,
+						MENUEPUNKT_ZAUBERN, get_ttx(213),    // Zauber sprechen
+						0, get_tx2(24),     // Grundwerte
+						0, get_tx2(19),     // AT PA Werte
+						0, get_tx2(20),     // Talente
+						0, get_ttx(214),    // Mehr Zauber
+						0, get_tx2(15));    // Zurueck"""),
+        ("""			g_current_cursor = &g_default_mouse_cursor;
+
+			switch (g_status_page_mode) {""",
+         """			g_current_cursor = &g_default_mouse_cursor;
+
+			benutzen_text = get_tx2(16); /* "GGST. BENUTZEN" */
+			if ((g_status_page_mode < 3) && menue_verzehren(shown_hero)) {
+				benutzen_text = (g_itemsdat[shown_hero->inventory[g_statuspage_sel_slot].item_id].item_subtype_id ==
+						NUTRITION_TYPE_FOOD) ? "ESSEN" : "TRINKEN";
+			}
+
+			switch (g_status_page_mode) {"""),
+        ("""	signed int auswahl_neu;		/* Rahmen und Name wieder zeichnen, auch wenn das Feld gleich bleibt */
+	struct nvf_extract_desc nvf;
+""",
+         """	signed int auswahl_neu;		/* Rahmen und Name wieder zeichnen, auch wenn das Feld gleich bleibt */
+	char *benutzen_text;	/* "GGST. BENUTZEN", mit dem Extra "Unpassende Menuepunkte ausblenden" auch "ESSEN" oder "TRINKEN" */
+	struct nvf_extract_desc nvf;
+"""),
+    ):
+        s48_txt = replace_once(s48_txt, alt, neu, "seg048.c:extra_menue_aufraeumen")
+    alt = "						} else if (!ohne_auswahl) {\n							use_item(g_statuspage_sel_slot, hero_pos);\n"
+    if s48_txt.count(alt) != 2:
+        raise RuntimeError("[seg048.c:extra_menue_aufraeumen_verzehren] use_item nicht genau zweimal gefunden")
+    s48_txt = s48_txt.replace(alt, """						} else if (menue_verzehren(shown_hero)) {
+							/* wie ein Klick mit dem Gegenstand auf den Mund */
+							consume(shown_hero, shown_hero, g_statuspage_sel_slot);
+							reset_item_selector();
+							g_request_refresh = 1;
+""" + alt)
+    s48_p.write_text(s48_txt, encoding="latin-1")
+
     # seg049.c: GRP_move_hero bounds check (prevent UB & GCC VRP removing dst_pos < 0 clamp when !FIX_0298)
     s49_p = SRC_DIR / "seg049.c"
     s49_txt = s49_p.read_text(encoding="latin-1")

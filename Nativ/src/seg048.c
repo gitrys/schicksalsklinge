@@ -38,6 +38,7 @@
 #include "seg106.h"
 #include "seg107.h"
 #include "seg108.h"
+#include "extra_menue_aufraeumen.h"
 
 struct struct_point g_invslot_borderxy_table[25]; // ds:0x64ce
 signed int g_forbid_ta_falschspiel = 0; // ds:0x6532
@@ -115,6 +116,7 @@ void status_menu(signed int hero_pos)
 	signed int trade_mode;
 	signed int ohne_auswahl = 0;	/* Extra "Rechtsklick unter dem Mauszeiger": kein Gegenstand ausgewaehlt */
 	signed int auswahl_neu;		/* Rahmen und Name wieder zeichnen, auch wenn das Feld gleich bleibt */
+	char *benutzen_text;	/* "GGST. BENUTZEN", mit dem Extra "Unpassende Menuepunkte ausblenden" auch "ESSEN" oder "TRINKEN" */
 	struct nvf_extract_desc nvf;
 
 	done = 0;
@@ -534,6 +536,12 @@ void status_menu(signed int hero_pos)
 			g_current_cursor_bak = g_current_cursor;
 			g_current_cursor = &g_default_mouse_cursor;
 
+			benutzen_text = get_tx2(16); /* "GGST. BENUTZEN" */
+			if ((g_status_page_mode < 3) && menue_verzehren(shown_hero)) {
+				benutzen_text = (g_itemsdat[shown_hero->inventory[g_statuspage_sel_slot].item_id].item_subtype_id ==
+						NUTRITION_TYPE_FOOD) ? "ESSEN" : "TRINKEN";
+			}
+
 			switch (g_status_page_mode) {
 			case 1: {
 				/* from start-page */
@@ -566,10 +574,11 @@ void status_menu(signed int hero_pos)
 					}
 				}
 
-				answer = GUI_radio(NULL, (signed char)num_options,
-						get_tx2(69), get_tx2(16), get_tx2(17), get_ttx(212), get_ttx(213), /* "NAME ÄNDERN" / "GGST. BENUTZEN" / "GGST. WEGWERFEN" / "TALENT ANWENDEN" / "ZAUBER SPRECHEN" */
-						g_radio_name_list[0], g_radio_name_list[1], g_radio_name_list[2],
-						g_radio_name_list[3], g_radio_name_list[4]);
+				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), num_options,
+						MENUEPUNKT_NAME, get_tx2(69), MENUEPUNKT_BENUTZEN, benutzen_text, MENUEPUNKT_WEGWERFEN, get_tx2(17),
+						MENUEPUNKT_TALENT, get_ttx(212), MENUEPUNKT_ZAUBERN, get_ttx(213), /* "NAME ÄNDERN" / "GGST. BENUTZEN" / "GGST. WEGWERFEN" / "TALENT ANWENDEN" / "ZAUBER SPRECHEN" */
+						0, g_radio_name_list[0], 0, g_radio_name_list[1], MENUEPUNKT_ZAUBERFERT, g_radio_name_list[2],
+						0, g_radio_name_list[3], 0, g_radio_name_list[4]);
 
 				if (answer != -1) {
 					switch (answer) {
@@ -588,6 +597,11 @@ void status_menu(signed int hero_pos)
 						/* use item */
 						if (owner_hero != shown_hero) {
 							GUI_output(get_tx2(68)); /* "LEIDER NICHT IM HANDELSMODUS MÖGLICH!" */
+						} else if (menue_verzehren(shown_hero)) {
+							/* wie ein Klick mit dem Gegenstand auf den Mund */
+							consume(shown_hero, shown_hero, g_statuspage_sel_slot);
+							reset_item_selector();
+							g_request_refresh = 1;
 						} else if (!ohne_auswahl) {
 							use_item(g_statuspage_sel_slot, hero_pos);
 							reset_item_selector();
@@ -686,9 +700,10 @@ void status_menu(signed int hero_pos)
 			case 2: {
 				/* from ATPA-page */
 
-				answer = GUI_radio((char*)NULL, 8,
-						get_tx2(16), get_tx2(17), get_ttx(212),	get_ttx(213), /* "GGST. BENUTZEN" / "GGST. WEGWERFEN" / "TALENT ANWENDEN" / "ZAUBER SPRECHEN" */
-						get_tx2(24), get_tx2(20), get_tx2(21), get_tx2(15)); /* "GRUNDWERTE" / "TALENTE" / "ZAUBERFERT." / "ZURÜCK" */
+				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), 8,
+						MENUEPUNKT_BENUTZEN, benutzen_text, MENUEPUNKT_WEGWERFEN, get_tx2(17),
+						MENUEPUNKT_TALENT, get_ttx(212), MENUEPUNKT_ZAUBERN, get_ttx(213), /* "GGST. BENUTZEN" / "GGST. WEGWERFEN" / "TALENT ANWENDEN" / "ZAUBER SPRECHEN" */
+						0, get_tx2(24), 0, get_tx2(20), MENUEPUNKT_ZAUBERFERT, get_tx2(21), 0, get_tx2(15)); /* "GRUNDWERTE" / "TALENTE" / "ZAUBERFERT." / "ZURÜCK" */
 
 				if (answer != -1) {
 					switch (answer) {
@@ -696,6 +711,11 @@ void status_menu(signed int hero_pos)
 						/* use item */
 						if (owner_hero != shown_hero) {
 							GUI_output(get_tx2(68)); /* "LEIDER NICHT IM HANDELSMODUS MÖGLICH!" */
+						} else if (menue_verzehren(shown_hero)) {
+							/* wie ein Klick mit dem Gegenstand auf den Mund */
+							consume(shown_hero, shown_hero, g_statuspage_sel_slot);
+							reset_item_selector();
+							g_request_refresh = 1;
 						} else if (!ohne_auswahl) {
 							use_item(g_statuspage_sel_slot, hero_pos);
 							reset_item_selector();
@@ -764,7 +784,9 @@ refresh1:
 			}
 			case 3: {
 				/* from talents-page */
-				answer = GUI_radio((char*)NULL, 6, get_ttx(212), get_tx2(24), get_tx2(19), get_tx2(21), get_ttx(213), get_tx2(15)); /* "TALENT ANWENDEN" / "GRUNDWERTE" / "AT PA WERTE" / "ZAUBERFERT." / "ZAUBER SPRECHEN" / "ZURÜCK" */
+				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), 6,
+						MENUEPUNKT_TALENT, get_ttx(212), 0, get_tx2(24), 0, get_tx2(19),
+						MENUEPUNKT_ZAUBERFERT, get_tx2(21), MENUEPUNKT_ZAUBERN, get_ttx(213), 0, get_tx2(15)); /* "TALENT ANWENDEN" / "GRUNDWERTE" / "AT PA WERTE" / "ZAUBERFERT." / "ZAUBER SPRECHEN" / "ZURÜCK" */
 
 				if (answer != -1) {
 					switch (answer) {
@@ -816,13 +838,13 @@ refresh2:
 			case 4:
 			case 5:{
 				/* from spells-page */
-				answer = GUI_radio((char*)NULL, 6,
-						get_ttx(213),    // Zauber sprechen
-						get_tx2(24),     // Grundwerte
-						get_tx2(19),     // AT PA Werte
-						get_tx2(20),     // Talente
-						get_ttx(214),    // Mehr Zauber
-						get_tx2(15));    // Zurueck
+				answer = menue_radio(menue_unpassend(shown_hero, owner_hero, ohne_auswahl), 6,
+						MENUEPUNKT_ZAUBERN, get_ttx(213),    // Zauber sprechen
+						0, get_tx2(24),     // Grundwerte
+						0, get_tx2(19),     // AT PA Werte
+						0, get_tx2(20),     // Talente
+						0, get_ttx(214),    // Mehr Zauber
+						0, get_tx2(15));    // Zurueck
 
 				if (answer != -1) {
 					switch (answer) {

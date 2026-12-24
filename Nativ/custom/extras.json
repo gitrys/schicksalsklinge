@@ -59,6 +59,14 @@
       "schalter": "DSA_EXTRA_RECHTSKLICK_ZEIGER"
     },
     {
+      "id": "menue_aufraeumen",
+      "spiel": "schicksalsklinge",
+      "art": "haken",
+      "name": "Unpassende Menüpunkte ausblenden",
+      "beschreibung": "Das Rechtsklick-Menü beim Helden zeigt nur Punkte, die gerade etwas bewirken, zum Beispiel „Zauberfert.“ nur bei Zauberkundigen. Bei Proviant und Getränken steht „Essen“ oder „Trinken“ statt „Ggst. benutzen“.",
+      "schalter": "DSA_EXTRA_MENUE_AUFRAEUMEN"
+    },
+    {
       "id": "minimap",
       "spiel": "schicksalsklinge",
       "art": "haken",
