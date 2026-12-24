@@ -90,6 +90,10 @@ void dsa_platform_pause_cd_audio(int pause_on);
 void dsa_platform_stop_cd_audio(void);
 void dsa_platform_load_adlib_bank(const unsigned char *data, uint32_t len);
 int  dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int loop);
+/* Extra Ship Voyage (dsa_ship_voyage.h): 1, wenn eingeschaltet und die Datei des Spielers passt */
+#define DSA_TRACK_SHIP_VOYAGE 16 /* Nummer hinter dem letzten CD-Titel */
+int  dsa_platform_ship_voyage_available(void);
+int  dsa_platform_play_ship_voyage(void);
 void dsa_platform_stop_music(void);
 void dsa_platform_pause_music(int pause_on);
 void dsa_platform_set_music_volume(int vol_0_127);

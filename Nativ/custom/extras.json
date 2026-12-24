@@ -4,55 +4,34 @@
     {
       "id": "klick_sofort",
       "spiel": "schicksalsklinge",
+      "sektion": "Maus und Menüs",
       "art": "haken",
       "name": "Nach Mausklick nicht warten",
       "beschreibung": "Nach jedem Linksklick wartet das Spiel sonst einen Moment auf einen möglichen Doppelklick. Mit Haken reagiert es sofort. Nur auf den Heldenbildern wartet es weiter, weil dort der Doppelklick den Charakterbogen öffnet.",
       "schalter": "DSA_EXTRA_KLICK_SOFORT"
     },
     {
-      "id": "klickton_aus",
-      "spiel": "schicksalsklinge",
-      "art": "haken",
-      "name": "Klickton ausschalten",
-      "beschreibung": "Der Klickton bei Mausklicks bleibt stumm. Alle anderen Geräusche und die Musik sind weiter zu hören.",
-      "schalter": "DSA_EXTRA_KLICKTON_AUS"
-    },
-    {
       "id": "heldenbilder",
       "spiel": "schicksalsklinge",
+      "sektion": "Maus und Menüs",
       "art": "haken",
       "name": "Heldenbilder mit einem Klick bedienen",
-      "beschreibung": "Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus.",
+      "beschreibung": "Ein Linksklick auf ein Heldenbild öffnet sofort den Charakterbogen, ein Rechtsklick verschiebt den Helden. Beim Händler wählt der Linksklick wie bisher den Helden aus. Ist auch das Rechtsklick-Menü auf Heldenporträts an, öffnet der Rechtsklick dieses Menü, und verschoben wird dort über „Umsetzen“.",
       "schalter": "DSA_EXTRA_HELDENBILDER"
     },
     {
-      "id": "speichern_ohne_ap",
+      "id": "portraet_menue",
       "spiel": "schicksalsklinge",
+      "sektion": "Maus und Menüs",
       "art": "haken",
-      "name": "Speichern ohne AP-Verlust",
-      "beschreibung": "Im Original verliert jeder Held einen Abenteuerpunkt, wenn du außerhalb eines Tempels speicherst. Mit Haken kostet Speichern überall nichts, und der Hinweis im Speicherfenster entfällt.",
-      "schalter": "DSA_EXTRA_SPEICHERN_OHNE_AP",
-      "aendert_spielverlauf": true
-    },
-    {
-      "id": "mehr_spielstaende",
-      "spiel": "schicksalsklinge",
-      "art": "haken",
-      "name": "Mehr Spielstände (50 statt 5)",
-      "beschreibung": "Beim Laden und Speichern gibt es fünf Seiten mit je zehn Plätzen. Die bisherigen fünf Spielstände bleiben, wie sie sind. Die neuen liegen im Spielordner unter „Weitere_Spielstaende“ und sind nur mit diesem Haken zu sehen.",
-      "schalter": "DSA_EXTRA_MEHR_SPIELSTAENDE"
-    },
-    {
-      "id": "menue_an_maus",
-      "spiel": "schicksalsklinge",
-      "art": "haken",
-      "name": "Auswahlfenster beginnen beim Mauszeiger",
-      "beschreibung": "Grüne Auswahlfenster beginnen bei dem Eintrag, der dem Mauszeiger am nächsten ist, statt immer beim obersten. Steht die Maus unten, ist also gleich „Zurück“ markiert. Wer ein Fenster mit der Tastatur öffnet, beginnt wie bisher oben.",
-      "schalter": "DSA_EXTRA_MENUE_AN_MAUS"
+      "name": "Rechtsklick-Menü auf Heldenporträts",
+      "beschreibung": "Ein Rechtsklick auf ein Porträt öffnet ein Menü nur für diesen Helden: ansehen, zaubern, Talent anwenden, umsetzen. Ein Rechtsklick ins Fenster öffnet wie bisher das Menü des Ortes. Ist „Heldenbilder mit einem Klick bedienen“ auch an, verschiebst du Helden über „Umsetzen“ in diesem Menü.",
+      "schalter": "DSA_EXTRA_PORTRAET_MENUE"
     },
     {
       "id": "rechtsklick_zeiger",
       "spiel": "schicksalsklinge",
+      "sektion": "Maus und Menüs",
       "art": "haken",
       "name": "Rechtsklick gilt für den Gegenstand unter der Maus",
       "beschreibung": "Ein Rechtsklick auf einen Gegenstand im Inventar wählt ihn sofort aus, „Ggst. benutzen“ und „Ggst. wegwerfen“ gelten dann für ihn. Auf einer freien Stelle ist nichts ausgewählt, und die beiden Punkte bewirken nichts.",
@@ -61,30 +40,34 @@
     {
       "id": "menue_aufraeumen",
       "spiel": "schicksalsklinge",
+      "sektion": "Maus und Menüs",
       "art": "haken",
       "name": "Unpassende Menüpunkte ausblenden",
       "beschreibung": "Das Rechtsklick-Menü beim Helden zeigt nur Punkte, die gerade etwas bewirken, zum Beispiel „Zauberfert.“ nur bei Zauberkundigen. Bei Proviant und Getränken steht „Essen“ oder „Trinken“ statt „Ggst. benutzen“.",
       "schalter": "DSA_EXTRA_MENUE_AUFRAEUMEN"
     },
     {
-      "id": "portraet_menue",
+      "id": "menue_an_maus",
       "spiel": "schicksalsklinge",
+      "sektion": "Maus und Menüs",
       "art": "haken",
-      "name": "Rechtsklick-Menü auf Heldenporträts",
-      "beschreibung": "Ein Rechtsklick auf ein Porträt öffnet ein Menü nur für diesen Helden: ansehen, zaubern, Talent anwenden, umsetzen. Ein Rechtsklick ins Fenster öffnet wie bisher das Menü des Ortes. Ist „Heldenbilder mit einem Klick bedienen“ auch an, verschiebst du Helden über „Umsetzen“ in diesem Menü.",
-      "schalter": "DSA_EXTRA_PORTRAET_MENUE"
+      "name": "Auswahlfenster beginnen beim Mauszeiger",
+      "beschreibung": "Grüne Auswahlfenster beginnen bei dem Eintrag, der dem Mauszeiger am nächsten ist, statt immer beim obersten. Steht die Maus unten, ist also gleich „Zurück“ markiert. Wer ein Fenster mit der Tastatur öffnet, beginnt wie bisher oben.",
+      "schalter": "DSA_EXTRA_MENUE_AN_MAUS"
     },
     {
-      "id": "minimap",
+      "id": "klickton_aus",
       "spiel": "schicksalsklinge",
+      "sektion": "Klang und Musik",
       "art": "haken",
-      "name": "Minimap in eigenem Fenster",
-      "beschreibung": "Zeichnet die Karte von Städten und Dungeons beim Laufen in einem eigenen Fenster mit. Wie auf der Karte im Spiel erscheinen nur Felder, an denen die Gruppe schon war. Zeigt die Maus auf ein Feld, steht darunter, was es ist. F9 blendet das Fenster aus und wieder ein.",
-      "schalter": "DSA_EXTRA_MINIMAP"
+      "name": "Klickton ausschalten",
+      "beschreibung": "Der Klickton bei Mausklicks bleibt stumm. Alle anderen Geräusche und die Musik sind weiter zu hören.",
+      "schalter": "DSA_EXTRA_KLICKTON_AUS"
     },
     {
       "id": "effekte_lautstaerke",
       "spiel": "schicksalsklinge",
+      "sektion": "Klang und Musik",
       "art": "auswahl",
       "name": "Lautstärke der Soundeffekte",
       "beschreibung": "Wie laut die Geräusche im Verhältnis zur Musik sind. Ändert man die Lautstärke im Spiel mit F11 und F12, bleibt das Verhältnis gleich.",
@@ -98,8 +81,30 @@
       ]
     },
     {
+      "id": "ship_voyage",
+      "spiel": "schicksalsklinge",
+      "sektion": "Klang und Musik",
+      "art": "haken",
+      "name": "Ship Voyage auf Schiffsreisen",
+      "beschreibung": "Auf Schiffsreisen läuft das alte Stück der Diskettenversion statt der Händlermusik. Die Musik liegt nicht bei, du brauchst eine eigene Datei.",
+      "schalter": "DSA_EXTRA_SHIP_VOYAGE",
+      "datei": {
+        "schalter": "DSA_EXTRA_SHIP_VOYAGE_DATEI",
+        "name": "Datei für Ship Voyage",
+        "hinweis": "Gesucht ist die SCHICK.DAT der deutschen Diskettenversion oder das Stück als Musikdatei (MIDI, WAV oder OGG).",
+        "arten": [
+          { "endung": "dat", "enthaelt": "AUDIOS WAVE SLAVE PC" },
+          { "endung": "mid", "enthaelt": "MThd" },
+          { "endung": "wav", "enthaelt": "WAVE" },
+          { "endung": "ogg", "enthaelt": "vorbis" }
+        ],
+        "falsch": "Darin steckt Ship Voyage nicht. Es muss die SCHICK.DAT der deutschen Diskettenversion sein, die der CD-Version reicht nicht, oder eine Datei als MIDI, WAV oder OGG."
+      }
+    },
+    {
       "id": "klang",
       "spiel": "schicksalsklinge",
+      "sektion": "Klang und Musik",
       "art": "auswahl",
       "name": "Klang der Musik (Synth / GM)",
       "beschreibung": "Gilt nur, wenn unter Musik »Synth / GM« gewählt ist. MT-32 und SoundFont gehen erst, wenn die Dateien unten gefunden werden.",
@@ -113,6 +118,7 @@
     {
       "id": "mt32_roms",
       "spiel": "schicksalsklinge",
+      "sektion": "Klang und Musik",
       "art": "pfad",
       "name": "Ordner mit den MT-32-ROMs",
       "beschreibung": "Der Ordner muss MT32_CONTROL.ROM und MT32_PCM.ROM enthalten.",
@@ -126,12 +132,50 @@
     {
       "id": "soundfont",
       "spiel": "schicksalsklinge",
+      "sektion": "Klang und Musik",
       "art": "pfad",
       "name": "SoundFont-Datei",
       "beschreibung": "Eine .sf2-Datei, zum Beispiel GeneralUser GS.",
       "schalter": "DSA_EXTRA_SOUNDFONT",
       "endung": "sf2",
       "standardpfad": "GeneralUser-GS.sf2"
+    },
+    {
+      "id": "speichern_ohne_ap",
+      "spiel": "schicksalsklinge",
+      "sektion": "Speichern",
+      "art": "haken",
+      "name": "Speichern ohne AP-Verlust",
+      "beschreibung": "Im Original verliert jeder Held einen Abenteuerpunkt, wenn du außerhalb eines Tempels speicherst. Mit Haken kostet Speichern überall nichts, und der Hinweis im Speicherfenster entfällt.",
+      "schalter": "DSA_EXTRA_SPEICHERN_OHNE_AP",
+      "aendert_spielverlauf": true
+    },
+    {
+      "id": "mehr_spielstaende",
+      "spiel": "schicksalsklinge",
+      "sektion": "Speichern",
+      "art": "haken",
+      "name": "Mehr Spielstände (50 statt 5)",
+      "beschreibung": "Beim Laden und Speichern gibt es fünf Seiten mit je zehn Plätzen. Die bisherigen fünf Spielstände bleiben, wie sie sind. Die neuen liegen im Spielordner unter „Weitere_Spielstaende“ und sind nur mit diesem Haken zu sehen.",
+      "schalter": "DSA_EXTRA_MEHR_SPIELSTAENDE"
+    },
+    {
+      "id": "minimap",
+      "spiel": "schicksalsklinge",
+      "sektion": "Eigene Fenster",
+      "art": "haken",
+      "name": "Minimap in eigenem Fenster",
+      "beschreibung": "Zeichnet die Karte von Städten und Dungeons beim Laufen in einem eigenen Fenster mit. Wie auf der Karte im Spiel erscheinen nur Felder, an denen die Gruppe schon war. Zeigt die Maus auf ein Feld, steht darunter, was es ist. F9 blendet das Fenster aus und wieder ein.",
+      "schalter": "DSA_EXTRA_MINIMAP"
+    },
+    {
+      "id": "journal",
+      "spiel": "schicksalsklinge",
+      "sektion": "Eigene Fenster",
+      "art": "haken",
+      "name": "Journal in eigenem Fenster",
+      "beschreibung": "Ein Fenster für Aufträge, Hinweise und eigene Notizen. Was darin von selbst erscheint, bestimmen Mods: Für das Spiel selbst ist das „Journal: Hauptstory“. F8 blendet das Fenster aus und wieder ein.",
+      "schalter": "DSA_EXTRA_JOURNAL"
     }
   ]
 }

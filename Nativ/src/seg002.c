@@ -770,6 +770,10 @@ static signed int do_load_midi_file(const signed int index)
 	}
 #else
 	signed int handle;
+	if (index == AUDIO_TRACK_SHIP) {
+		g_native_midi_len = 0; /* startet gleich selbst */
+		return dsa_platform_play_ship_voyage();
+	}
 	if (g_ail_midi_buffer && (handle = load_archive_file(index)) != -1) {
 		g_native_midi_len = read_archive_file(handle, g_ail_midi_buffer, 0x7fff);
 		close(handle);

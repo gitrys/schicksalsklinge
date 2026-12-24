@@ -19,6 +19,8 @@ for name in sys.argv[1:]:
     print(f"{name}: {json.dumps(kennung, ensure_ascii=False)}")
     rest = daten.replace(texte[0], b"")
     vorhanden = {s.decode() for s in re.findall(rb"DSA_EXTRA_[A-Z0-9_]+", rest)}
+    # Pfade fragt das Spiel unter Windows teils mit _wgetenv ab, dann steht der Name in UTF-16
+    vorhanden |= {s.replace(b"\0", b"").decode() for s in re.findall(rb"D\0S\0A\0_\0E\0X\0T\0R\0A\0_\0(?:[A-Z0-9_]\0)+", rest)}
     if vorhanden != set(kennung["extras"]):
         print(f"  Schalter stimmen nicht: {sorted(vorhanden ^ set(kennung['extras']))}")
         fehler = 1

@@ -546,6 +546,14 @@ void set_palette(uint8_t *ptr, const signed int first_color, const signed int co
     s2h_txt = s2h_p.read_text(encoding="latin-1")
     s2h_txt = replace_once(
         s2h_txt,
+        "void set_audio_track(const signed int);",
+        "void set_audio_track(const signed int);\n"
+        "/* keine Archivnummer: Extra Ship Voyage, spielt die Datei des Spielers */\n"
+        "#define AUDIO_TRACK_SHIP 0x7000",
+        "seg002.h:AUDIO_TRACK_SHIP",
+    )
+    s2h_txt = replace_once(
+        s2h_txt,
         "int32_t swap_u32(uint32_t);",
         "uint32_t swap_u32(uint32_t);",
         "seg002.h:swap_u32",
@@ -853,6 +861,10 @@ static signed int start_midi_playback(const signed int seq)
 	}
 #else
 	signed int handle;
+	if (index == AUDIO_TRACK_SHIP) {
+		g_native_midi_len = 0; /* startet gleich selbst */
+		return dsa_platform_play_ship_voyage();
+	}
 	if (g_ail_midi_buffer && (handle = load_archive_file(index)) != -1) {
 		g_native_midi_len = read_archive_file(handle, g_ail_midi_buffer, 0x7fff);
 		close(handle);
@@ -3741,6 +3753,14 @@ void dsa_web_reload_savegame_names(void)
         "\t\t} while (gs_travel_course_ptr[0] != -1);",
         "#if defined(__BORLANDC__)\n\t\t} while (gs_travel_course_ptr[0] != -1);\n#else\n\t\t} while ((gs_travel_course_ptr[0] != -1) && (gs_travel_step_counter != 0));\n#endif",
         "seg063.c:sea_travel",
+    )
+    # Extra Ship Voyage: eigenes Stueck beim Ablegen und beim Neuaufbau der Karte
+    ship_call = "set_audio_track(ARCHIVE_FILE_TERMS_XMI);"
+    if s63_txt.count(ship_call) != 2:
+        raise RuntimeError("seg063.c: Haendlermusik nicht genau zweimal gefunden")
+    s63_txt = s63_txt.replace(
+        ship_call,
+        "set_audio_track(dsa_platform_ship_voyage_available() ? AUDIO_TRACK_SHIP : ARCHIVE_FILE_TERMS_XMI);",
     )
     s63_p.write_text(s63_txt, encoding="latin-1")
 
