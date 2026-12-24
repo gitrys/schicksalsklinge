@@ -86,7 +86,7 @@ Vorlagen zum Abschauen: doppelte_ap, milde_regeln, wuerfelspieler.
 
 Journal (journal.txt)
 
-Das Fenster ist das Extra "Journal in eigenem Fenster". Mods füllen es, die Aufträge des Spiels zum Beispiel die Mod
+Das Fenster ist das Extra "Journal". Mods füllen es, die Aufträge des Spiels zum Beispiel die Mod
 "Journal: Hauptstory" (Ordner journal). Eine Mod mit eigener journal.txt nennt deshalb "braucht_extra": ["journal"].
 
 Das Journal zeigt Aufträge und darunter die Hinweise dazu. Es weiß von sich aus nichts über das Spiel: Alles steht
