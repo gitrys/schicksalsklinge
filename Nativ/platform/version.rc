@@ -1,0 +1,44 @@
+/*
+ * version.rc - Versionsangabe der Windows-EXEs (Rechtsklick, Eigenschaften, Details).
+ * So laesst sich auch ohne Start erkennen, aus welcher Fassung eine EXE stammt.
+ *
+ * Die Nummer steht nicht hier: Die Bauskripte nehmen sie aus Starter/spiele.json ("Fanpatch v1.5t")
+ * und schreiben daraus version_nr.h mit FANPATCH_ZAHL (1,5,0,0) und FANPATCH_TEXT ("1.5t").
+ */
+#include "version_nr.h"
+
+/* FIX_BUGS kommt vom Bauskript: 0 = Original, 1 = Wichtig, 2 = Alles */
+#if FIX_BUGS == 0
+#define STUFE_TEXT  "Die Schicksalsklinge (Original)"
+#define STUFE_EXE   "SCHICK_PORT_ORIG.EXE"
+#elif FIX_BUGS == 1
+#define STUFE_TEXT  "Die Schicksalsklinge (Wichtige Fixes)"
+#define STUFE_EXE   "SCHICK_PORT_WICHTIG.EXE"
+#else
+#define STUFE_TEXT  "Die Schicksalsklinge (Alle Fixes)"
+#define STUFE_EXE   "SCHICK_PORT_ALLES.EXE"
+#endif
+
+1 VERSIONINFO
+FILEVERSION    FANPATCH_ZAHL
+PRODUCTVERSION FANPATCH_ZAHL
+FILEOS         0x40004L     /* Windows NT, 32 Bit */
+FILETYPE       0x1L         /* Programm */
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040704B0"    /* Deutsch, Unicode */
+        BEGIN
+            VALUE "FileDescription",  STUFE_TEXT
+            VALUE "FileVersion",      FANPATCH_TEXT
+            VALUE "InternalName",     "SCHICK_PORT"
+            VALUE "OriginalFilename", STUFE_EXE
+            VALUE "ProductName",      "Die Schicksalsklinge, Fanpatch"
+            VALUE "ProductVersion",   FANPATCH_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x407, 1200
+    END
+END

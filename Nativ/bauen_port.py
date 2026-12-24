@@ -29,7 +29,9 @@ Ablauf:
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -315,6 +317,20 @@ def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], co
     return out_bin
 
 
+def fanpatch_version() -> tuple[str, str]:
+    """Fanpatch-Version aus Starter/spiele.json, "Fanpatch v1.5t" -> ("1,5,0,0", "1.5t")."""
+    try:
+        daten = json.loads((ROOT_DIR / "Starter" / "spiele.json").read_text(encoding="utf-8-sig"))
+        angabe = next(s["version"] for s in daten["spiele"] if s["id"] == "schicksalsklinge")
+        m = re.search(r"(\d+)\.(\d+)[a-z]?", angabe)
+        if m:
+            return f"{m[1]},{m[2]},0,0", m[0]
+    except (OSError, ValueError, KeyError, StopIteration):
+        pass
+    print("      Hinweis: keine Fanpatch-Version in Starter/spiele.json gefunden.")
+    return "0,0,0,0", "unbekannt"
+
+
 def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_default: bool) -> Path:
     obj_dir = WIN_BUILD_DIR / f"obj_fix{fix_bugs}"
     obj_dir.mkdir(parents=True, exist_ok=True)
@@ -401,6 +417,18 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
             print(f"\n--- FEHLER in {pname} ---\n{out}", file=sys.stderr)
             raise RuntimeError(f"{pname} konnte nicht uebersetzt werden.")
 
+    # Versionsangabe der EXE (Eigenschaften, Details)
+    zahl, text = fanpatch_version()
+    (obj_dir / "version_nr.h").write_text(
+        f'#define FANPATCH_ZAHL {zahl}\n#define FANPATCH_TEXT "{text}"\n', encoding="ascii"
+    )
+    rc, out = run_cmd_win(
+        f"windres.exe -F pe-i386 -DFIX_BUGS={fix_bugs} -I{obj_dir.name} platform/version.rc -O coff -o {obj_dir.name}/version.o"
+    )
+    if rc != 0:
+        print(f"\n--- FEHLER in version.rc ---\n{out}", file=sys.stderr)
+        raise RuntimeError("version.rc konnte nicht uebersetzt werden.")
+
     rsp_file = WIN_BUILD_DIR / f"objs_fix{fix_bugs}.rsp"
     rsp_items = [f"{obj_dir.name}/{p.stem}.o" for p in c_files] + [
         f"{obj_dir.name}/vgalib.o",
@@ -409,6 +437,7 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
         f"{obj_dir.name}/dsa_platform_sdl2.o",
         f"{obj_dir.name}/dsa_intro.o",
         f"{obj_dir.name}/sdl2_win32_provider.o",
+        f"{obj_dir.name}/version.o",
     ]
     rsp_file.write_text("\n".join(rsp_items) + "\n", encoding="utf-8")
 

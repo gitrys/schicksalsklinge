@@ -135,6 +135,18 @@ $env:PATH = "$MingwBin;$env:PATH"
 $BuildRoot = Join-Path $env:TEMP "schick_selber_bauen"
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
 
+# Fanpatch-Version aus Starter\spiele.json, "Fanpatch v1.5t" -> 1,5,0,0 und 1.5t
+$FanpatchZahl = "0,0,0,0"
+$FanpatchText = "unbekannt"
+$SpieleJson = Join-Path $RootDir "Starter\spiele.json"
+if (Test-Path $SpieleJson) {
+    $Teil1 = ([System.IO.File]::ReadAllText($SpieleJson) | ConvertFrom-Json).spiele | Where-Object { $_.id -eq "schicksalsklinge" }
+    if ($Teil1.version -match "(\d+)\.(\d+)[a-z]?") {
+        $FanpatchZahl = "$($Matches[1]),$($Matches[2]),0,0"
+        $FanpatchText = $Matches[0]
+    }
+}
+
 function Build-Stufe([int]$FixBugs, [string]$ExeName, [bool]$CopyDefault) {
     $ObjDir = Join-Path $BuildRoot "obj_fix$FixBugs"
     New-Item -ItemType Directory -Force -Path $ObjDir | Out-Null
@@ -177,8 +189,15 @@ function Build-Stufe([int]$FixBugs, [string]$ExeName, [bool]$CopyDefault) {
         & g++.exe -m32 -O2 "-I$PlatInc" -c (Join-Path $NativDir "platform\dsa_intro.cpp") -o "dsa_intro.o"
         if ($LASTEXITCODE -ne 0) { throw "dsa_intro.cpp fehlgeschlagen." }
 
+        # Versionsangabe der EXE (Eigenschaften, Details)
+        Copy-Item (Join-Path $NativDir "platform\version.rc") "version.rc" -Force
+        $VerNr = "#define FANPATCH_ZAHL $FanpatchZahl", "#define FANPATCH_TEXT `"$FanpatchText`""
+        [System.IO.File]::WriteAllLines((Join-Path $ObjDir "version_nr.h"), [string[]]$VerNr)
+        & windres.exe -F pe-i386 "-DFIX_BUGS=$FixBugs" version.rc -O coff -o version.o
+        if ($LASTEXITCODE -ne 0) { throw "version.rc fehlgeschlagen." }
+
         $ObjList = Get-ChildItem -Path (Join-Path $NativDir "src\*.c") | Sort-Object Name | ForEach-Object { "$($_.BaseName).o" }
-        $ObjList += @("vgalib.o", "stb_vorbis.o", "dbopl.o", "dsa_platform_sdl2.o", "dsa_intro.o", "sdl2_win32_provider.o")
+        $ObjList += @("vgalib.o", "stb_vorbis.o", "dbopl.o", "dsa_platform_sdl2.o", "dsa_intro.o", "sdl2_win32_provider.o", "version.o")
         $ObjRsp = Join-Path $ObjDir "objs.rsp"
         [System.IO.File]::WriteAllLines($ObjRsp, $ObjList)
 

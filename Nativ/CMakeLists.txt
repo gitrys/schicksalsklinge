@@ -64,18 +64,31 @@ target_compile_definitions(SCHICK_PORT PRIVATE
 )
 
 target_compile_options(SCHICK_PORT PRIVATE
-    -m32
-    -O2
-    -fno-strict-overflow
-    -fno-aggressive-loop-optimizations
-    -fpack-struct=1
-    -fsigned-char
-    -Wno-unused-result
+    "$<$<COMPILE_LANGUAGE:C,CXX>:-m32;-O2;-fno-strict-overflow;-fno-aggressive-loop-optimizations;-fpack-struct=1;-fsigned-char;-Wno-unused-result>"
 )
 
 if(WIN32)
     target_link_options(SCHICK_PORT PRIVATE -m32 -mwindows)
     target_link_libraries(SCHICK_PORT PRIVATE gdi32 user32 winmm)
+    # Versionsangabe der EXE (Eigenschaften, Details). Die Nummer kommt aus Starter/spiele.json ("Fanpatch v1.5t").
+    set(FANPATCH_ZAHL "0,0,0,0")
+    set(FANPATCH_TEXT "unbekannt")
+    set(SPIELE_JSON "${CMAKE_CURRENT_SOURCE_DIR}/../Starter/spiele.json")
+    if(EXISTS "${SPIELE_JSON}")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SPIELE_JSON}")
+        file(READ "${SPIELE_JSON}" SPIELE_TEXT)
+        if(SPIELE_TEXT MATCHES "\"id\": *\"schicksalsklinge\"[^}]*\"version\": *\"[^\"0-9]*(([0-9]+)\\.([0-9]+)[a-z]?)")
+            set(FANPATCH_ZAHL "${CMAKE_MATCH_2},${CMAKE_MATCH_3},0,0")
+            set(FANPATCH_TEXT "${CMAKE_MATCH_1}")
+        endif()
+    endif()
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version_nr.h"
+        "#define FANPATCH_ZAHL ${FANPATCH_ZAHL}\n#define FANPATCH_TEXT \"${FANPATCH_TEXT}\"\n")
+    target_include_directories(SCHICK_PORT PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    enable_language(RC)
+    target_sources(SCHICK_PORT PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/platform/version.rc")
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/platform/version.rc" PROPERTIES
+        COMPILE_OPTIONS "-F;pe-i386" OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/version_nr.h")
 else()
     target_link_options(SCHICK_PORT PRIVATE -m32)
 endif()
