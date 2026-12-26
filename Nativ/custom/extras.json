@@ -81,27 +81,6 @@
       ]
     },
     {
-      "id": "ship_voyage",
-      "spiel": "schicksalsklinge",
-      "sektion": "Klang und Musik",
-      "art": "haken",
-      "name": "Ship Voyage auf Schiffsreisen",
-      "beschreibung": "Auf Schiffsreisen läuft das alte Stück der Diskettenversion statt der Händlermusik. Die Musik liegt nicht bei, du brauchst eine eigene Datei.",
-      "schalter": "DSA_EXTRA_SHIP_VOYAGE",
-      "datei": {
-        "schalter": "DSA_EXTRA_SHIP_VOYAGE_DATEI",
-        "name": "Datei für Ship Voyage",
-        "hinweis": "Gesucht ist die SCHICK.DAT der deutschen Diskettenversion oder das Stück als Musikdatei (MIDI, WAV oder OGG).",
-        "arten": [
-          { "endung": "dat", "enthaelt": "AUDIOS WAVE SLAVE PC" },
-          { "endung": "mid", "enthaelt": "MThd" },
-          { "endung": "wav", "enthaelt": "WAVE" },
-          { "endung": "ogg", "enthaelt": "vorbis" }
-        ],
-        "falsch": "Darin steckt Ship Voyage nicht. Es muss die SCHICK.DAT der deutschen Diskettenversion sein, die der CD-Version reicht nicht, oder eine Datei als MIDI, WAV oder OGG."
-      }
-    },
-    {
       "id": "klang",
       "spiel": "schicksalsklinge",
       "sektion": "Klang und Musik",
