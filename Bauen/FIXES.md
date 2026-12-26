@@ -1,6 +1,6 @@
 # Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge
 
-**Teststand 1.5u** · 275 von 313 Korrekturen von Andrean im Spiel getestet, 30 nicht gezielt prüfbar, 8 offen. Siehe BUGFIXES.md.
+**Teststand 1.5w** · 276 von 314 Korrekturen im Spiel getestet, 30 nicht gezielt prüfbar, 8 offen. Siehe BUGFIXES.md.
 
 Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus `Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.
 
@@ -18,8 +18,8 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 151 | 6 | 28 | - |
-| alles (zusaetzlich egal) | 147 | 9 | 77 | - |
+| wichtig (kritisch + mittel) | 152 | 6 | 28 | - |
+| alles (zusaetzlich egal) | 147 | 9 | 76 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
@@ -442,7 +442,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 412 | Namenlose Tage im Tagebuch als −5. bis −1. Swafnir | egal | nein | alles | nein | die Formatstrings des Tagebuchs (Datensegment) verlangen Tag und Monatsnamen; eine eigene Zeile fuer die Namenlosen Tage braucht einen neuen Text |  |
 | 413 | Zeitvorspulen ohne Bremse | egal | nein | alles | nein | keine Fehlfunktion des Spiels, haengt vom Rechner bzw. den DOSBox-Zyklen ab |  |
 | 414 | Einhorn: Held als Zeiger im Spielstand | mittel | nein | wichtig | teilweise | Heldenzeiger aus der gespeicherten Heldenposition neu setzen, der Speicherzeiger im Spielstand gilt nach dem Laden nicht mehr - Beleg: Osterpatch NRS 2016 (SEG116, setzt dort nur den Segmentteil des Zeigers auf das Segment von g_heroes); die Position statt des Segments ist robuster. Nach dem Laden behoben; tauschen Helden zwischen den Begegnungen die Plaetze, trifft es wie im Original den neuen Platzinhaber (dafuer waere ein neues Feld noetig). (Version 1.2) | SEG116.C |
-| 415 | Schiffsreise mit Händlermusik | egal | nein | alles | nein | Die Schiffsreise ruft in seg063 zweimal TERMS.XMI wie der Händler in seg055 auf. Im CD-Archiv ist kein eigener Schiffstitel ausgewiesen. Laut dsrys gab es auf Diskette ein eigenes Stück. Keine belegte Alternative auf der CD, kein Austausch. |  |
+| 415 | Schiffsreise mit Händlermusik | egal | nein | wichtig | ja | Eigene Musikdatei nötig. seg063 wählt an beiden Stellen CD-Titel 16, wenn die CD einen hat (DOS) oder der Spieler TRACK16.WAV, die ZIP von NRS, Track16.OGG oder ein CUE/BIN mit 16 Titeln besitzt (nativ, Browser). Sonst Händlermusik wie bisher. Die Startdateien ergänzen die CD-Beschreibung im eigenen Build-Ordner. | seg063.c |
 | 416 | Zufallswurf vor der Erledigt-Prüfung | egal | nein | alles | nein | folgenlos: do_fight() prueft selbst, ob der Kampf erledigt ist |  |
 | 417 | Textfenster schließen bei jeder Taste | egal | nein | - | kein Fehler | laut Raster kein Fehler |  |
 | 418 | Schatzkarte: wer nur Hjores Kartenteil 9 hat, bekommt „keine Kartenteile gefunden“ | egal | nein | alles | ja | Hjores Kartenteil 9 zaehlt bei der Pruefung mit, ob ueberhaupt ein Teil da ist (gezeichnet wird es ja auch) (Beleg: Osterpatch NRS 2016 (Version 1.2)) | SEG025.C |

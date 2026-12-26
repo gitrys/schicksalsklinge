@@ -112,12 +112,11 @@ static bool trees(Bits &b,unsigned type,Huffman &lit,Huffman &dist) {
     }
     return b.ok && len[256] && lit.init(len,nl) && dist.init(len+nl,nd);
 }
-static bool unpack(const Bytes &gz,Bytes &out) {
-    if (gz.size()<18 || le(gz.data())!=0x00088b1f) return false;
-    size_t size=le(gz.data()+gz.size()-4);
-    if (size<45 || size>16*1024*1024) return false;
+// Rohes DEFLATE aus p[start..end). Die Laenge muss vorher bekannt sein und genau stimmen.
+static bool inflate(const Bytes &p,size_t start,size_t end,size_t size,uint32_t want_crc,Bytes &out) {
+    out.clear();
     out.reserve(size);
-    Bits b={gz.data(),80,(gz.size()-8)*8,true};
+    Bits b={p.data(),start*8,end*8,true};
     bool last;
     do {
         last=b.take(1);
@@ -153,14 +152,20 @@ static bool unpack(const Bytes &gz,Bytes &out) {
         crc^=v;
         for (int i=0;i<8;i++) crc=(crc>>1)^((crc&1)?0xedb88320u:0);
     }
-    return ~crc==le(gz.data()+gz.size()-8) && !memcmp(out.data(),"NDP1",4);
+    return ~crc==want_crc;
+}
+static bool unpack(const Bytes &gz,Bytes &out) {
+    if (gz.size()<18 || le(gz.data())!=0x00088b1f) return false;
+    size_t size=le(gz.data()+gz.size()-4);
+    if (size<45 || size>16*1024*1024) return false;
+    return inflate(gz,10,gz.size()-8,size,le(gz.data()+gz.size()-8),out) && !memcmp(out.data(),"NDP1",4);
 }
 
-static bool load(const char *path,Bytes &data) {
+static bool load(const char *path,Bytes &data,long limit=16*1024*1024) {
     FILE *f=fopen(path,"rb");
     if (!f) return false;
     long len=fseek(f,0,SEEK_END)==0?ftell(f):-1;
-    bool ok=len>0 && len<=16*1024*1024 && fseek(f,0,SEEK_SET)==0;
+    bool ok=len>0 && len<=limit && fseek(f,0,SEEK_SET)==0;
     if (ok) {
         data.resize(len);
         ok=fread(data.data(),1,len,f)==(size_t)len && fgetc(f)==EOF && !ferror(f);

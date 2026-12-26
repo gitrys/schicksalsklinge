@@ -90,7 +90,7 @@ if [ "$OVERLAY" = 0 ]; then
 		case "$d/" in "$SPIEL"/*) AUSN+=("--exclude=./${d#"$SPIEL"/}") ;; esac
 	done
 	( cd "$SPIEL" && tar cf - --exclude=./DOSBOX --exclude=./dosbox --exclude=./DOSBox --exclude=./MUSIC --exclude=./music \
-		--exclude='*.gog' --exclude='*.GOG' --exclude='*.inst' --exclude='*.ins' --exclude='*.INS' --exclude='*.ogg' "${AUSN[@]}" . ) \
+		--exclude='*.gog' --exclude='*.GOG' --exclude='*.inst' --exclude='*.ins' --exclude='*.INS' --exclude='*.ogg' --exclude='TRACK16.WAV' --exclude='dsa1mus_*.zip' "${AUSN[@]}" . ) \
 		| ( cd "$C" && tar xf - --skip-old-files ) || { echo "Kopieren des Spielordners fehlgeschlagen."; exit 1; }
 	chmod -R u+w "$C"   # GOG-Dateien koennen schreibgeschuetzt sein, das Spiel schreibt aber Spielstaende
 fi
@@ -145,6 +145,15 @@ else
 		[ -n "$f" ] && CDTEILE+=("\"$f\"")
 	done
 	[ -n "$CDBILD" ] && [ "${#CDTEILE[@]}" -eq "$(echo $CDBILD | wc -w)" ] && CDZEILE="imgmount D ${CDTEILE[*]} -t cdrom"
+fi
+
+# Schiffsmusik (Fehler 415): liegt TRACK16.WAV oder dsa1mus_2021-04-26.zip neben den Startdateien oder im Spielordner,
+# bekommt die CD einen Titel 16. Klappt es nicht, bleibt die CD, wie sie ist.
+if [ "$EXE" = BLADEM ] && [ "${#CDTEILE[@]}" = 1 ]; then
+	case "$FASSUNG" in Fix_*|Test_*)
+		CUE="$(python3 "$REPO/Patch/schiffsmusik.py" "$(sed 's/^"//; s/"$//' <<< "${CDTEILE[0]}")" "$BUILD/Schiffsmusik" "$REPO" "$SPIEL" 2>/dev/null)"
+		[ -f "$CUE" ] && CDZEILE="imgmount D \"$CUE\" -t cdrom" && echo "Schiffsmusik gefunden (Titel 16)." ;;
+	esac
 fi
 
 CONF="$E/dosbox_linux.conf"

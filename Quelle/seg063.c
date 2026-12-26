@@ -48,6 +48,18 @@
 #include "seg097.h"
 #include "seg119.h"
 
+#if FIX_0415
+/* Fix 415: auf See laeuft das eigene Schiffsstueck, wenn die CD einen Titel 16 hat (eigene Musikdatei noetig),
+ * sonst wie bisher die Haendlermusik. Der Index 307 steht nicht in g_cd_audio_tracklist (15 Plaetze),
+ * CD_set_track() waehlt dafuer Titel 16. cd_buf1[0x326] = letzter Titel der CD, siehe CD_read_toc(). */
+#if defined(__BORLANDC__)
+#include "seg013.h"
+#define SHIP_AUDIO_TRACK ((g_use_cdaudio_flag && cd_buf1[0x326] >= 16) ? ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#endif
+#else
+#define SHIP_AUDIO_TRACK ARCHIVE_FILE_TERMS_XMI
+#endif
+
 static const signed int g_trv_passage_type_to_hafen_ltx[7] = {
 	/* maps PASSAGE_TYPE -> index of its name (Begleitschutzfahrt, Deckpassage etc.) in HAFEN.LTX */
 	29, /* PASSAGE_TYPE_HEUER */
@@ -519,7 +531,7 @@ void do_harbor(void)
 
 				mod_clock_pos(gs_town_id);
 
-				set_audio_track(ARCHIVE_FILE_TERMS_XMI);
+				set_audio_track(SHIP_AUDIO_TRACK);
 
 				g_wallclock_x = g_basepos_x + 120;
 				g_wallclock_y = g_basepos_y + 87;
@@ -845,7 +857,7 @@ void sea_travel(const signed int route_id, const signed int reverse)
 
 			set_palette(gs_travel_map_ptr + 64002, 0, 0x20);
 
-			set_audio_track(ARCHIVE_FILE_TERMS_XMI);
+			set_audio_track(SHIP_AUDIO_TRACK);
 
 			gs_trv_i = 0;
 

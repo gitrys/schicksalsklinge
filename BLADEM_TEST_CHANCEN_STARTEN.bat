@@ -42,7 +42,7 @@ rem     korrigierte Spieldaten) bleiben. Die DOSBox 0.74 von GOG kennt keine Ove
 rem     dieser Ordner das ganze Laufwerk C:. Alte Spielstaende des Originals (Windows-VirtualStore) kommen mit.
 rem     Nur die Dateien direkt im Spielordner, keine Unterordner: so kann ein Bugfix-Ordner, der im
 rem     Spielordner liegt, nicht in sich selbst kopiert werden.
-robocopy "%GOG%" "%SAVES%" /XC /XN /XO /R:1 /W:1 /XF game.gog game.inst *.pdf *.zip *.lnk *.ico *.dll *.ini *.info unins000.* goggame* >nul
+robocopy "%GOG%" "%SAVES%" /XC /XN /XO /R:1 /W:1 /XF game.gog game.inst *.pdf *.zip TRACK16.WAV *.lnk *.ico *.dll *.ini *.info unins000.* goggame* >nul
 set "VSTORE=%LOCALAPPDATA%\VirtualStore%GOG:~2%"
 if exist "%VSTORE%" robocopy "%VSTORE%" "%SAVES%" /XC /XN /XO /R:1 /W:1 >nul
 rem     Einzige Ausnahme: TEMP (dort liegen die Start-Helden, das Spiel legt den Ordner nicht selbst an)
@@ -77,6 +77,16 @@ if not exist "%HIER%SPEICHERN_OHNE_AP.txt" if exist "%SAVES%\APFREI.AN" del "%SA
 if exist "%HIER%DREHEN_AUS.txt" type nul > "%SAVES%\DREHEN.AUS"
 if not exist "%HIER%DREHEN_AUS.txt" if exist "%SAVES%\DREHEN.AUS" del "%SAVES%\DREHEN.AUS"
 
+rem --- Schiffsmusik (Fehler 415): liegt TRACK16.WAV oder dsa1mus_2021-04-26.zip neben dieser Datei oder im Spielordner,
+rem     bekommt die CD einen Titel 16. Die eigene CD-Beschreibung liegt in Build\Schiffsmusik, sonst bleibt es bei game.inst.
+set "CDBILD=%GOG%\game.inst"
+set "SCHIFF="
+for %%O in ("%HIER%" "%GOG%\" "%HIER%..\" "%HIER%..\..\") do (
+  if exist "%%~OTRACK16.WAV" set "SCHIFF=1"
+  if exist "%%~Odsa1mus_2021-04-26.zip" set "SCHIFF=1"
+)
+if defined SCHIFF for /f "usebackq delims=" %%c in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%HIER%Patch\schiffsmusik.ps1"`) do if exist "%%c" set "CDBILD=%%c"
+
 rem --- DOSBox-Startbefehle in eine kleine Zusatz-Konfiguration schreiben
 rem     C: = Spielstand-Ordner (Kopie des Spielordners, dort landen auch die Spielstaende)
 rem     D: = CD-Abbild von GOG (CD-Audio)
@@ -86,7 +96,7 @@ rem     E: = Build\Test_Chancen (die Test-EXE als BLADEM.EXE)
 >>"%CONF%" echo [autoexec]
 >>"%CONF%" echo @echo off
 >>"%CONF%" echo mount C "%SAVES%"
-if exist "%GOG%\game.inst" >>"%CONF%" echo imgmount D "%GOG%\game.inst" -t iso
+if exist "%GOG%\game.inst" >>"%CONF%" echo imgmount D "%CDBILD%" -t iso
 >>"%CONF%" echo mount E "%RUN%"
 >>"%CONF%" echo C:
 >>"%CONF%" echo cls

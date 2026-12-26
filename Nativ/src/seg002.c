@@ -851,7 +851,8 @@ static void do_play_music_file(const signed int index)
 #else
 	if (!g_ail_music_inactive) {
 		stop_midi_playback();
-		if (load_midi_file(index)) {
+		/* Schiffsmusik (Index 307 = CD-Titel 16) gibt es nur als Tonspur, der Synth behaelt die Haendlermusik */
+		if (load_midi_file(index == ARCHIVE_FILE_OUTRO_XMI ? ARCHIVE_FILE_TERMS_XMI : index)) {
 			start_midi_playback(0);
 		}
 	}

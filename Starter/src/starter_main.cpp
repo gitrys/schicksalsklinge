@@ -1,5 +1,5 @@
 /*
- * starter_main.cpp - Gemeinsames Startprogramm "Nordlandtrilogie" (Etappe 1 + 2)
+ * starter_main.cpp - Gemeinsames Startprogramm "Nordlandtrilogie" (Windows und Linux)
  *
  * Aufloesung: Entwurf 1040x647, gezeichnet in der echten Fenstergroesse (SDL2 / Win32-Fallback), komplett mit Maus und Tastatur bedienbar.
  * Funktionen:
@@ -11,15 +11,7 @@
  * - Automatische Pruefung & Anzeige von absturz.log nach Spielende (inkl. Meldehinweis)
  */
 
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <shellapi.h>
-#include <commdlg.h>
-#include <shlobj.h>
-#include <direct.h>
-#include <io.h>
-
-#include "SDL2/SDL.h"
+#include "starter_system.h" /* Windows bzw. Linux */
 #include "font8x8.h"
 #include "zip_extract.h"
 
@@ -95,6 +87,9 @@ static std::string trim_str(const std::string &s) {
 }
 
 static std::string utf8_to_win1252(const std::string &in) {
+#ifndef _WIN32
+    return in; /* Dateinamen sind unter Linux UTF-8 */
+#else
     std::string out;
     out.reserve(in.size());
     const char *p = in.c_str();
@@ -107,14 +102,19 @@ static std::string utf8_to_win1252(const std::string &in) {
         }
     }
     return out;
+#endif
 }
 
 static std::string normalize_win_sep(const std::string &p) {
     std::string r = p;
     for (size_t i = 0; i < r.size(); ++i) {
+#ifdef _WIN32
         if (r[i] == '/') r[i] = '\\';
+#else
+        if (r[i] == '\\') r[i] = '/';
+#endif
     }
-    while (r.size() > 3 && r.back() == '\\') {
+    while (r.size() > 3 && r.back() == SYS_TRENNER) {
         r.pop_back();
     }
     return r;
@@ -135,6 +135,9 @@ static bool ends_with_ci(const std::string &s, const std::string &suffix) {
 }
 
 static bool is_abs_win_path(const std::string &p) {
+#ifndef _WIN32
+    if (!p.empty() && p[0] == '/') return true;
+#endif
     if (p.size() >= 2 && isalpha((unsigned char)p[0]) && p[1] == ':') return true;
     if (p.size() >= 2 && p[0] == '\\' && p[1] == '\\') return true;
     return false;
@@ -146,8 +149,8 @@ static std::string join_path(const std::string &base, const std::string &rel) {
     std::string b = normalize_win_sep(base);
     std::string r = normalize_win_sep(rel);
     if (b.empty()) return r;
-    if (b.back() == '\\') return b + r;
-    return b + "\\" + r;
+    if (b.back() == SYS_TRENNER) return b + r;
+    return b + SYS_TRENNER_S + r;
 }
 
 static std::string full_win_path(const std::string &p) {
@@ -190,7 +193,7 @@ static void mkdir_recursive_win(const std::string &dir_path) {
     std::string w = utf8_to_win1252(normalize_win_sep(dir_path));
     if (w.empty()) return;
     for (size_t i = 0; i < w.size(); ++i) {
-        if (w[i] == '\\' && i > 0) {
+        if (w[i] == SYS_TRENNER && i > 0) {
             if (i == 2 && w[1] == ':') continue;
             std::string sub = w.substr(0, i);
             _mkdir(sub.c_str());
@@ -201,7 +204,7 @@ static void mkdir_recursive_win(const std::string &dir_path) {
 
 static void ensure_parent_dirs_win(const std::string &file_path) {
     std::string w = normalize_win_sep(file_path);
-    size_t pos = w.find_last_of('\\');
+    size_t pos = w.find_last_of(SYS_TRENNER);
     if (pos != std::string::npos && pos > 0) {
         mkdir_recursive_win(w.substr(0, pos));
     }
@@ -235,6 +238,11 @@ static void init_starter_dirs(void) {
         g_starter_dir = g_exe_dir;
         g_data_dir    = g_exe_dir;
     }
+#ifndef _WIN32
+    sys_schrift_ordner(g_data_dir);
+    sys_schrift_ordner(g_exe_dir);
+    sys_schrift_ordner(join_path(g_exe_dir, "../src")); /* selbst gebaut: Starter/build neben Starter/src */
+#endif
 }
 
 /* =========================================================================
@@ -342,6 +350,10 @@ static int         g_open_dd_sel             = -1;   /* 0..4 = hervorgehobener E
 static int         g_card_focus              = 0;    /* 0=Fixes, 1=Anzeige, 2=Intro, 3=Probenlog, 4=Ordner, 5=Zahnrad, 6=Windows, 7=DOS, 8=Browser */
 static bool        g_show_focus_ring         = false;
 static bool        g_modal_active            = false;
+#ifndef _WIN32
+static std::string g_eingabe_titel; /* Pfad eintippen, siehe pfad_eintippen() */
+static std::string g_eingabe_text;
+#endif
 static bool        g_modal_is_ok             = false;
 static bool        g_modal_is_crash          = false;
 static bool        g_modal_is_readonly_dos   = false;
@@ -2008,6 +2020,51 @@ static void load_game_title_image(GameCatalogEntry &g) {
     }
 }
 
+#ifndef _WIN32
+/* Der Katalog ist fuer beide Systeme gleich. Unter Linux heissen die Programme ohne .EXE, und die ueblichen
+ * Spielordner sind die aus den drei Startskripten. */
+static void linux_katalog(GameCatalogEntry &g) {
+    std::string *namen[4] = {&g.exe_orig, &g.exe_wichtig, &g.exe_alles, &g.exe_standard};
+    for (int i = 0; i < 4; ++i)
+        if (ends_with_ci(*namen[i], ".EXE")) namen[i]->resize(namen[i]->size() - 4);
+    const char *h = getenv("HOME");
+    std::string heim = h ? h : "";
+    static const char *orte[3][16] = {
+        {"GOG Games/Realms of Arkania - Blade of Destiny German", "GOG Games/Realms of Arkania", "GOG Games/Realms of Arkania 1",
+         "GOG Games/Das Schwarze Auge - Die Schicksalsklinge", "GOG Games/Schicksalsklinge",
+         ".local/share/Steam/steamapps/common/Realms of Arkania - Blade of Destiny Classic",
+         ".local/share/Steam/steamapps/common/Realms of Arkania 1", "Games/gog/realms-of-arkania-blade-of-destiny",
+         "Games/Heroic/Realms of Arkania 1", ".local/share/schicksalsklinge", NULL},
+        {"GOG Games/Realms of Arkania 2", "GOG Games/Das Schwarze Auge - Sternenschweif", "GOG Games/Sternenschweif",
+         ".local/share/Steam/steamapps/common/Realms of Arkania 2",
+         ".local/share/Steam/steamapps/common/Realms of Arkania - Star Trail Classic", "Games/gog/realms-of-arkania-2",
+         "Games/Heroic/Realms of Arkania 2", ".wine/drive_c/GOG Games/Realms of Arkania 2", NULL},
+        {"GOG Games/Realms of Arkania 3", "GOG Games/Realms of Arkania - Shadows over Riva",
+         "GOG Games/Das Schwarze Auge - Schatten ueber Riva", ".local/share/Steam/steamapps/common/Realms of Arkania 3",
+         ".local/share/Steam/steamapps/common/Realms of Arkania - Shadows over Riva",
+         ".steam/steam/steamapps/common/Realms of Arkania 3", "Games/Heroic/Realms of Arkania 3", "Games/Realms of Arkania 3",
+         "Spiele/Realms of Arkania 3", ".wine/drive_c/GOG Games/Realms of Arkania 3", NULL}};
+    g.gog_pfade.clear();
+    /* neben dem Starter und eine Ebene hoeher */
+    std::vector<std::string> nah;
+    nah.push_back(g_starter_dir);
+    nah.push_back(full_win_path(join_path(g_starter_dir, "..")));
+    for (size_t i = 0; i < nah.size(); ++i) {
+        g.gog_pfade.push_back(nah[i]);
+        WIN32_FIND_DATAA fd;
+        HANDLE s = FindFirstFileA(join_path(nah[i], "*").c_str(), &fd);
+        if (s == INVALID_HANDLE_VALUE) continue;
+        do {
+            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.')
+                g.gog_pfade.push_back(join_path(nah[i], fd.cFileName));
+        } while (FindNextFileA(s, &fd));
+        FindClose(s);
+    }
+    if (g.teil >= 1 && g.teil <= 3)
+        for (int i = 0; orte[g.teil - 1][i]; ++i) g.gog_pfade.push_back(join_path(heim, orte[g.teil - 1][i]));
+}
+#endif
+
 static void refresh_game_status(GameCatalogEntry &g) {
     /* 1. Port-Ordner & EXEs pruefen (inkl. g_exe_dir, Unterordner Nativ/bin sowie gewaehltem Spielpfad fuer Einzelpakete) */
     std::vector<std::string> dirs_to_check;
@@ -2439,7 +2496,7 @@ static void update_canvas_size(void) {
     if (!g_window || !g_renderer) return;
     init_gdi_font_canvas();
     int ww = 0, wh = 0;
-    SDL_GetWindowSize(g_window, &ww, &wh);
+    SYS_LEINWAND_GROESSE(g_window, &ww, &wh);
     if (ww <= 0 || wh <= 0) return; /* minimiert */
     SDL_Rect vp = SDL_FitLogicalRect(ww, wh, SCREEN_W, SCREEN_H);
     if ((vp.w == g_fb_w && vp.h == g_fb_h) || vp.w < 64 || vp.h < 40) return;
@@ -2464,7 +2521,17 @@ static void present_framebuffer(void) {
     SDL_SetRenderDrawColor(g_renderer, (Uint8)(bg >> 16), (Uint8)(bg >> 8), (Uint8)bg, 255);
     SDL_UpdateTexture(g_texture, NULL, g_fb, g_fb_w * (int)sizeof(uint32_t));
     SDL_RenderClear(g_renderer);
+#ifdef _WIN32
     SDL_RenderCopy(g_renderer, g_texture, NULL, NULL);
+#else
+    /* Punkt auf Punkt ausgeben. Die gedachte Groesse braucht SDL danach wieder fuer die Mauskoordinaten. */
+    int aw = 0, ah = 0;
+    SDL_GetRendererOutputSize(g_renderer, &aw, &ah);
+    SDL_Rect ziel = SDL_FitLogicalRect(aw, ah, SCREEN_W, SCREEN_H);
+    SDL_RenderSetLogicalSize(g_renderer, 0, 0);
+    SDL_RenderCopy(g_renderer, g_texture, NULL, &ziel);
+    SDL_RenderSetLogicalSize(g_renderer, SCREEN_W, SCREEN_H);
+#endif
     SDL_RenderPresent(g_renderer);
 }
 
@@ -2997,7 +3064,10 @@ static inline bool point_in_rect(int px, int py, int rx, int ry, int rw, int rh)
 
 /* Kopfzeile (NACHTRAG 1 Etappe 6: Sprachumschalter entfernt, nur "Hilfe (F1)" rechts oben) */
 /* Versionsnummer des Starters (Aenderungen: AENDERUNGEN.md im Paket) */
-#define STARTER_VERSION "1.5"
+#define STARTER_VERSION "1.7"
+#ifndef _WIN32
+static const char *const DOS_HINWEIS = "DOS-Fassung: Patchen und DOSBox gehen nur im Starter für Windows. Hier bitte Linux oder Browser wählen.";
+#endif
 
 static const int HDR_HELP_X = 905;
 static const int HDR_HELP_Y = 29;
@@ -3393,7 +3463,7 @@ static void render_screen_select_game(void) {
             path_info = p_prefix + clip_text_px_left(g.resolved_gamedir, max_path_px, FONT_13);
         } else {
             path_info = clip_text_px_left(
-                L("Spielordner: Noch nicht gewählt – bitte Ordner ins Fenster ziehen oder [Ordner …] klicken.",
+                L(SYS_KEIN_ORDNER,
                   "Game folder: Not set yet – please drag & drop folder into window or click [Folder …]."),
                 path_avail_w, FONT_13);
         }
@@ -3425,7 +3495,7 @@ static void render_screen_select_game(void) {
         if (!g.has_any_exe) {
             draw_button(tx0, btn_y, 235, btn_h, L("Kommt bald", "Coming soon"), false, false, false, false, FONT_15, false);
         } else {
-            draw_button(tx0, btn_y, 235, btn_h, L("Spielen (Windows)", "Play (Windows)"),
+            draw_button(tx0, btn_y, 235, btn_h, L("Spielen (" SYS_NAME ")", "Play (" SYS_NAME ")"),
                         false, true, true, bg_hover, FONT_15_SEMI, true);
         }
 
@@ -3433,7 +3503,7 @@ static void render_screen_select_game(void) {
             ? L("In DOSBox spielen", "Play in DOSBox")
             : L("DOS-Fassung patchen", "Patch DOS Version");
         draw_button(tx0 + 245, btn_y, 236, btn_h, dos_btn_lbl,
-                    false, true, false, bg_hover, FONT_15, false);
+                    false, SYS_DOS_WEG, false, bg_hover, FONT_15, false);
 
         if (is_browser_available(g)) {
             draw_button(tx0 + 491, btn_y, 235, btn_h, L("Im Browser spielen", "Play in Browser"),
@@ -3544,6 +3614,10 @@ static void render_screen_select_game(void) {
                 tip_override   = "Im Browser spielen: Übergibt Fixes & Intro an die Webseite – Anzeige (Vollbild / F11) & Probenlog direkt im Browser.";
                 tip_border_col = 0xFF5AA9E6u;
             } else if (hov_dos_btn) {
+#ifndef _WIN32
+                active_tooltip = "Den DOS-Weg gibt es nur im Starter für Windows";
+                tip_override   = DOS_HINWEIS;
+#else
                 if (g.dos_fix_exists) {
                     active_tooltip = std::string("DOSBox (") + get_active_dos_exe_name(g) + "): Startet mit Fixes, Anzeige (4:3), Intro" +
                                      (g.chosen_stufe == STUFE_ORIG ? " (Probenlog nur bei Wichtige/Alle)" : " & Probenlog");
@@ -3552,32 +3626,33 @@ static void render_screen_select_game(void) {
                     active_tooltip = "Erzeugt fehlerbereinigte DOS-Programme – danach Start in DOSBox mit Fixes, Anzeige, Intro & Probenlog";
                     tip_override   = "DOS-Fassung patchen: Erzeugt die Fix-Programme (Original bleibt unverändert) – danach gelten alle Optionen für DOSBox.";
                 }
+#endif
                 tip_border_col = 0xFF5AA9E6u;
             } else if (hov_win_btn) {
-                active_tooltip = std::string("Windows-Port (") + get_active_exe_name(g) + "): Startet mit Fixes, Anzeige (4:3), Intro" +
+                active_tooltip = std::string(SYS_NAME "-Port (") + get_active_exe_name(g) + "): Startet mit Fixes, Anzeige (4:3), Intro" +
                                  (g.chosen_stufe == STUFE_ORIG ? " (Probenlog nur bei Wichtige/Alle)" : " & Probenlog");
-                tip_override   = "Spielen (Windows): Alle Optionen der Karte (Fixes, Anzeige, Intro, Probenlog & ⚙ Skalierung) gelten direkt.";
+                tip_override   = "Spielen (" SYS_NAME "): Alle Optionen der Karte (Fixes, Anzeige, Intro, Probenlog & ⚙ Skalierung) gelten direkt.";
                 tip_border_col = 0xFF4CAF72u;
             } else if (hov_prog) {
                 active_tooltip = std::string("Programmdatei: ") + get_active_exe_name(g);
             } else if (hov_fixes) {
-                active_tooltip = std::string("Fixes (") + stufe_short_label(g.chosen_stufe) + "): Gilt für alle drei Wege – Windows (" +
-                                 get_active_exe_name(g) + "), DOSBox (" + get_active_dos_exe_name(g) + ") & Browser";
+                active_tooltip = std::string("Fixes (") + stufe_short_label(g.chosen_stufe) + "): Gilt für alle " SYS_DREI "Wege – " SYS_NAME " (" +
+                                 get_active_exe_name(g) SYS_DOS_EXE("), DOSBox (", g) + ") & Browser";
             } else if (hov_dd) {
-                active_tooltip = "Anzeige (Vollbild / Fenster 2×–5× in 4:3): Gilt für Windows & DOSBox (im Browser Vollbild-Knopf / F11 der Seite)";
+                active_tooltip = "Anzeige (Vollbild / Fenster 2×–5× in 4:3): Gilt für " SYS_UND_DOS " (im Browser Vollbild-Knopf / F11 der Seite)";
             } else if (hov_intro) {
-                active_tooltip = "Intro (Vorspann abspielen oder überspringen): Gilt für alle drei Wege (Windows, DOSBox & Browser)";
+                active_tooltip = "Intro (Vorspann abspielen oder überspringen): Gilt für " SYS_ALLE_DREI;
             } else if (hov_plog) {
                 if (g.chosen_stufe == STUFE_ORIG) {
                     active_tooltip = "Probenlog: Nur mit Fixes »Wichtige« oder »Alle« verfügbar (Original-Fassung ist unverändert)";
                     tip_override   = "Hinweis: Das Probenlog ist in »Original« nicht enthalten – bitte unter Fixes »Wichtige« oder »Alle« wählen.";
                     tip_border_col = 0xFFE3A63Au;
                 } else {
-                    active_tooltip = "Probenlog (Live-Fenster & PROBEN.CSV): Gilt für Windows & DOSBox (im Browser eigener Knopf oben rechts)";
+                    active_tooltip = "Probenlog (Live-Fenster & PROBEN.CSV): Gilt für " SYS_UND_DOS " (im Browser eigener Knopf oben rechts)";
                 }
             } else if (hov_gear) {
                 active_tooltip = std::string("Einstellungen öffnen (Skalierung: ") +
-                                 skalierung_label_str(g.chosen_skalierung) + " – gilt für Windows)";
+                                 skalierung_label_str(g.chosen_skalierung) + " – gilt für " SYS_NAME ")";
             } else if (hov_fanpatch) {
                 active_tooltip = g.name + " – " + g.version + ": Klicken für Versionsverlauf, alle Fehlerkorrekturen und Zusatzfunktionen";
                 tip_override   = g.name + " (" + g.version + "): Klick öffnet den kompletten Fanpatch-Verlauf mit allen Versionen und Korrekturen.";
@@ -3588,7 +3663,7 @@ static void render_screen_select_game(void) {
                     tip_override   = "Hinweis: Flüssig drehen ist in »Original« nicht aktiv – bitte unter Fixes »Wichtige« oder »Alle« wählen.";
                     tip_border_col = 0xFFE3A63Au;
                 } else {
-                    active_tooltip = "Flüssig drehen (Schicksalsklinge): Weicher 90°-Schwenk in Stadt & Dungeon (gilt für Windows & DOSBox)";
+                    active_tooltip = "Flüssig drehen (Schicksalsklinge): Weicher 90°-Schwenk in Stadt & Dungeon (gilt für " SYS_UND_DOS ")";
                 }
             }
         }
@@ -3645,7 +3720,24 @@ static void render_screen_select_game(void) {
 static const char *const music_modes[] = {"cd", "gm", "off"};
 static const int music_x = 202, music_y = 540, music_step = 116, music_width = 108;
 
+#ifndef _WIN32
+static void linux_warten(void);
+static std::string pfad_eintippen(const std::string &titel);
+#endif
+
 static void select_cue(GameCatalogEntry &g) {
+#ifndef _WIN32
+    std::string pfad;
+    int rc = sys_auswahl("CD-Image (*.cue) wählen", false, pfad, linux_warten);
+    if (rc < 0) pfad = pfad_eintippen("Pfad zur CUE-Datei eintippen:");
+    if (!pfad.empty() && file_exists_win(pfad)) {
+        g.chosen_cue = full_win_path(pfad);
+        g.chosen_musik = "cd";
+        save_einstellungen_ini();
+    } else if (!pfad.empty()) {
+        g_status_msg = "Datei nicht gefunden: " + clip_text_left(pfad, 60);
+    }
+#else
     wchar_t file[MAX_PATH] = {};
     OPENFILENAMEW dialog = {};
     dialog.lStructSize = sizeof(dialog);
@@ -3661,6 +3753,7 @@ static void select_cue(GameCatalogEntry &g) {
         g.chosen_musik = "cd";
         save_einstellungen_ini();
     }
+#endif
 }
 
 static void render_screen_settings(void) {
@@ -3694,10 +3787,10 @@ static void render_screen_settings(void) {
 
     bool stufe_exe_ok = (g.chosen_stufe == STUFE_ORIG) ? g.has_exe_orig : ((g.chosen_stufe == STUFE_WICHTIG) ? g.has_exe_wichtig : (g.has_exe_alles || g.has_exe_standard));
     const char *stufe_desc = (g.chosen_stufe == STUFE_ORIG)
-        ? L("Unverändertes Originalverhalten (gilt für Windows, DOSBox & Browser)", "Unmodified original behavior")
+        ? L("Unverändertes Originalverhalten (gilt für " SYS_ALLE_WEGE ")", "Unmodified original behavior")
         : ((g.chosen_stufe == STUFE_WICHTIG)
-            ? L("Behebt Abstürze und kritische Fehler (gilt für Windows, DOSBox & Browser)", "Fixes crashes and critical savegame issues")
-            : L("Alle Fehlerkorrekturen & Komfortfunktionen (Empfohlen – Windows, DOSBox & Browser)", "All bug fixes and quality-of-life improvements"));
+            ? L("Behebt Abstürze und kritische Fehler (gilt für " SYS_ALLE_WEGE ")", "Fixes crashes and critical savegame issues")
+            : L("Alle Fehlerkorrekturen & Komfortfunktionen (Empfohlen – " SYS_ALLE_WEGE ")", "All bug fixes and quality-of-life improvements"));
     draw_status_badge(268, 146, stufe_exe_ok);
     char stufe_sub[240];
     snprintf(stufe_sub, sizeof(stufe_sub), "%s – %s",
@@ -3706,7 +3799,7 @@ static void render_screen_settings(void) {
     draw_text(290, 144, stufe_sub, stufe_exe_ok ? 0xFF9AA3B2u : 0xFFFF8080u, FONT_13, false);
 
     if (bg_hover && point_in_rect(g_mouse_x, g_mouse_y, 268, 104, 742, 62)) {
-        active_tooltip = std::string("Windows: ") + get_active_exe_name(g) + "  |  DOSBox: " + get_active_dos_exe_name(g) +
+        active_tooltip = std::string(SYS_NAME ": ") + get_active_exe_name(g) SYS_DOS_EXE("  |  DOSBox: ", g) +
                          "  |  Browser: ?stufe=" + stufe_to_str(g.chosen_stufe);
     }
 
@@ -3719,7 +3812,7 @@ static void render_screen_settings(void) {
     draw_button(886, 180, 124, 34, L("Vollbild", "Fullscreen"), g.chosen_fenster == "vollbild", true, false, bg_hover, FONT_14);
 
     draw_text(268, 220,
-        L("Gilt für Windows & DOSBox in 4:3 (Alt+Enter schaltet Vollbild um; im Browser Vollbild-Knopf / F11)",
+        L("Gilt für " SYS_UND_DOS " in 4:3 (Alt+Enter schaltet Vollbild um; im Browser Vollbild-Knopf / F11)",
           "Always exact 4:3 aspect ratio like on a CRT monitor (Alt+Enter toggles fullscreen)"),
         0xFF9AA3B2u, FONT_13, false);
 
@@ -3730,9 +3823,9 @@ static void render_screen_settings(void) {
     draw_button(644, 256, 366, 34, L("Füllend (scharf)", "Fill (sharp)"),                          !is_ganz, true, false, bg_hover, FONT_14);
 
     const char *skal_desc = is_ganz
-        ? L("Ganzzahlig (Windows-Port): Nur ganze Vielfache, alle Pixelspalten exakt gleich breit (DOSBox: openglnb 4:3)",
+        ? L("Ganzzahlig (" SYS_NAME "-Port): Nur ganze Vielfache, alle Pixelspalten exakt gleich breit" SYS_OPENGLNB,
             "Integer: Whole multiples only, all pixel columns have the exact same width")
-        : L("Füllend (Windows-Port): Nutzt die gesamte 4:3-Fläche mit scharfen Pixelkanten (DOSBox: openglnb 4:3)",
+        : L("Füllend (" SYS_NAME "-Port): Nutzt die gesamte 4:3-Fläche mit scharfen Pixelkanten" SYS_OPENGLNB,
             "Fill: Uses the full 4:3 area with crisp, sharp pixel edges");
     draw_text(268, 296, skal_desc, 0xFF9AA3B2u, FONT_13, false);
 
@@ -3741,14 +3834,14 @@ static void render_screen_settings(void) {
     bool plog_avail = (g.chosen_stufe != STUFE_ORIG);
     draw_button(268, 336, 234, 34, L("Ausgeschaltet", "Disabled"), !g.chosen_probenlog || !plog_avail, true, false, bg_hover, FONT_14);
     draw_button(514, 336, 496, 34,
-                plog_avail ? L("Eingeschaltet (Live-Fenster für Windows & DOSBox)", "Enabled (with live window)")
+                plog_avail ? L("Eingeschaltet (Live-Fenster für " SYS_UND_DOS ")", "Enabled (with live window)")
                            : L("Nur mit Fixes »Wichtige« oder »Alle« verfügbar", "Only available with Essential/All Fixes"),
                 g.chosen_probenlog && plog_avail, plog_avail, false, bg_hover, FONT_14);
 
     /* 5. Vorspann / Intro */
     draw_text(36, 400, L("5. Intro [I]:", "5. Intro [I]:"), 0xFFE3A63Au, FONT_15_SEMI, false);
-    draw_button(268, 394, 346, 34, L("Überspringen (Windows, DOSBox & Browser)", "Skip"), !g.chosen_intro, true, false, bg_hover, FONT_14);
-    draw_button(626, 394, 384, 34, L("Abspielen (Windows, DOSBox & Browser)", "Play (Original Intro)"), g.chosen_intro, true, false, bg_hover, FONT_14);
+    draw_button(268, 394, 346, 34, L("Überspringen (" SYS_ALLE_WEGE ")", "Skip"), !g.chosen_intro, true, false, bg_hover, FONT_14);
+    draw_button(626, 394, 384, 34, L("Abspielen (" SYS_ALLE_WEGE ")", "Play (Original Intro)"), g.chosen_intro, true, false, bg_hover, FONT_14);
 
     /* 6. Spielordner & Status-Checks */
     draw_text(36, 458, L("6. Spieldaten [O]:", "6. Game Data [O]:"), 0xFFE3A63Au, FONT_15_SEMI, false);
@@ -3779,7 +3872,7 @@ static void render_screen_settings(void) {
 
     draw_status_badge(268, g.teil == 1 ? 520 : 526, g.verfuegbar);
     const char *ready_info = g.verfuegbar
-        ? L("Startbereit – Alle drei Wege (Windows, DOSBox, Browser) stehen bereit",
+        ? L("" SYS_BEREIT,
             "Ready to play – All three ways (Windows, DOSBox, Browser) are available")
         : (!g.has_any_exe
             ? L("Kommt bald – Programm für diesen Teil ist noch in Vorbereitung",
@@ -3816,7 +3909,7 @@ static void render_screen_settings(void) {
         bool hov_dr_set = bg_hover && point_in_rect(g_mouse_x, g_mouse_y, 764, 514, 244, 26);
         draw_checkbox_16(764, 519, g.chosen_drehen, hov_dr_set, dim_dr_set);
         draw_text(786, 519, L("Flüssig drehen [R]", "Smooth turns [R]"), dim_dr_set ? 0xFF636C7Eu : 0xFFE6E9EFu, FONT_13, false);
-        if (hov_dr_set) active_tooltip = "Weicher 90°-Schwenk für Windows und DOSBox ab Wichtige Fixes.";
+        if (hov_dr_set) active_tooltip = "Weicher 90°-Schwenk für " SYS_UND_DOS2 " ab Wichtige Fixes.";
     }
 
     /* Untere Aktionsleiste mit allen drei Wegen */
@@ -3825,7 +3918,7 @@ static void render_screen_settings(void) {
 
     draw_button(24, 594, 180, 36, L("< Übersicht (Esc)", "< Overview (Esc)"), false, true, false, bg_hover, FONT_15);
     bool dos_can_patch = (g.gamedir_valid || g.gamedir_wrong_version) && g.has_dos_patcher;
-    draw_button(214, 594, 198, 36, L("DOS-Fassung patchen", "Patch DOS Version"), false, true, false, bg_hover, FONT_15);
+    draw_button(214, 594, 198, 36, L("DOS-Fassung patchen", "Patch DOS Version"), false, SYS_DOS_WEG, false, bg_hover, FONT_15);
     draw_button(422, 594, 184, 36, L("In DOSBox spielen", "Play in DOSBox"), g.dos_fix_exists, dos_can_patch && g.dos_fix_exists, false, bg_hover, FONT_15);
     if (is_browser_available(g)) {
         draw_button(616, 594, 186, 36, L("Im Browser spielen", "Play in Browser"), false, true, false, bg_hover, FONT_15);
@@ -3835,7 +3928,7 @@ static void render_screen_settings(void) {
     if (!g.has_any_exe) {
         draw_button(812, 594, 204, 36, L("Kommt bald", "Coming soon"), false, false, false, false, FONT_15);
     } else {
-        draw_button(812, 594, 204, 36, L("Spielen (Windows)", "Play (Windows)"), g_settings_row == 6, true, g.verfuegbar, bg_hover, FONT_15_SEMI, true);
+        draw_button(812, 594, 204, 36, L("Spielen (" SYS_NAME ")", "Play (" SYS_NAME ")"), g_settings_row == 6, true, g.verfuegbar, bg_hover, FONT_15_SEMI, true);
     }
 
     if (bg_hover) {
@@ -3844,7 +3937,7 @@ static void render_screen_settings(void) {
         } else if (point_in_rect(g_mouse_x, g_mouse_y, 422, 594, 184, 36) && g.dos_fix_exists) {
             active_tooltip = std::string("DOSBox (") + get_active_dos_exe_name(g) + "): Startet mit Fixes, Anzeige (4:3), Intro & Probenlog";
         } else if (point_in_rect(g_mouse_x, g_mouse_y, 812, 594, 204, 36) && g.has_any_exe) {
-            active_tooltip = std::string("Windows-Port (") + get_active_exe_name(g) + "): Alle Einstellungen gelten direkt";
+            active_tooltip = std::string(SYS_NAME "-Port (") + get_active_exe_name(g) + "): Alle Einstellungen gelten direkt";
         }
     }
 
@@ -3869,11 +3962,17 @@ static void render_help_overlay(void) {
 
     const char *lines_de[] = {
         "DIE DREI WEGE ZUM SPIELEN:",
-        "   • Spielen (Windows): Startet die neue Windows-Fassung direkt ohne DOSBox",
+        "   • Spielen (" SYS_NAME "): Startet die neue " SYS_NAME "-Fassung direkt ohne DOSBox",
         "     im originalgetreuen 4:3-Bild mit CD-Musik, Vorspann und Probenlog.",
+#ifdef _WIN32
         "   • DOS-Fassung patchen / In DOSBox spielen: Erzeugt aus deiner deutschen",
         "     GOG-Fassung fehlerbereinigte DOS-Programme, ohne Originaldateien zu",
         "     überschreiben. Danach startet [In DOSBox spielen] das Spiel in DOSBox.",
+#else
+        "   • DOS-Fassung patchen: Geht nur im Starter für Windows. Das Patchen braucht",
+        "     dort die PowerShell, und die DOSBox der GOG-Fassung ist ein",
+        "     Windows-Programm.",
+#endif
         "   • Im Browser spielen: Öffnet die Online-Fassung im Standardbrowser",
         "     und übergibt die gewählte Fix-Stufe sowie die Intro-Einstellung.",
         "",
@@ -3882,11 +3981,11 @@ static void render_help_overlay(void) {
         "   in dieses Fenster ziehen oder auf der Spielkarte [Ordner …] klicken.",
         "",
         "WELCHE OPTION GILT FÜR WELCHEN WEG?",
-        "   • Fixes [Original | Wichtige | Alle] & Intro: Gelten für ALLE drei Wege",
-        "     (Windows, DOSBox und als URL-Parameter für die Browser-Fassung).",
-        "   • Anzeige (Vollbild / Fenster 2×..5× in 4:3): Gilt für Windows & DOSBox",
+        "   • Fixes [Original | Wichtige | Alle] & Intro: Gelten für " SYS_ALLE_GROSS " Wege",
+        "     (" SYS_WEGE_HILFE " als URL-Parameter für die Browser-Fassung).",
+        "   • Anzeige (Vollbild / Fenster 2×..5× in 4:3): Gilt für " SYS_UND_DOS "",
         "     (im Browser über den Vollbild-Knopf der Webseite oder F11; Skalierung via ⚙).",
-        "   • Probenlog: Öffnet bei »Wichtige«/»Alle« das Live-Fenster für Windows & DOSBox",
+        "   • Probenlog: Öffnet bei »Wichtige«/»Alle« das Live-Fenster für " SYS_UND_DOS "",
         "     (im Browser eigener Knopf oben rechts; in »Original« nicht enthalten).",
         "",
         "TASTENKÜRZEL: [←/→]=Fixes, [Leertaste]=Häkchen, [Tab]=Element, [F1]=Hilfe, [F5]=Start, [Esc]=Ende"
@@ -5209,6 +5308,24 @@ static void handle_fanpatch_keydown(const SDL_KeyboardEvent &kev) {
     }
 }
 
+#ifndef _WIN32
+static void render_eingabe(void) {
+    if (g_eingabe_titel.empty()) return;
+    const int mw = 840, mh = 190, mx = (SCREEN_W - mw) / 2, my = (SCREEN_H - mh) / 2;
+    fill_rect(mx, my, mw, mh, 0xFF181F2Du);
+    draw_border_1px(mx, my, mw, mh, 0xFF5AA9E6u);
+    draw_text(mx + 30, my + 20, g_eingabe_titel.c_str(), 0xFFE3A63Au, FONT_15_SEMI, false);
+    fill_rect(mx + 30, my + 54, mw - 60, 36, 0xFF10151Fu);
+    draw_border_1px(mx + 30, my + 54, mw - 60, 36, 0xFF5AA9E6u);
+    std::string sichtbar = clip_text_px_left(g_eingabe_text, mw - 96, FONT_14);
+    draw_text(mx + 42, my + 63, sichtbar.c_str(), 0xFFE6E9EFu, FONT_14, false);
+    fill_rect(mx + 43 + text_width_px(sichtbar.c_str(), FONT_14), my + 61, 1, 22, 0xFFE6E9EFu);
+    draw_text(mx + 30, my + 100, "Strg+V fügt einen kopierten Pfad ein.", 0xFF9AA3B2u, FONT_13, false);
+    draw_button(mx + 30, my + mh - 52, 250, 36, "Übernehmen (Enter)", true, true, true, true, FONT_15);
+    draw_button(mx + mw - 280, my + mh - 52, 250, 36, "Abbrechen (Esc)", false, true, false, true, FONT_15);
+}
+#endif
+
 static void render_modal_dialog(void) {
     if (!g_modal_active) return;
     bool show_ro_btns = (g_modal_is_readonly_dos && !g_modal_is_ok && !g_modal_is_crash);
@@ -5290,6 +5407,9 @@ static void render_frame(void) {
     } else if (g_modal_active) {
         render_modal_dialog();
     }
+#ifndef _WIN32
+    render_eingabe();
+#endif
     present_framebuffer();
 }
 
@@ -5898,7 +6018,79 @@ static void handle_drop_path(const std::string &dropped_path) {
     }
 }
 
+#ifndef _WIN32
+/* Solange ein fremder Dialog offen ist: Fenster weiter zeichnen, Eingaben verwerfen */
+static void linux_warten(void) {
+    static Uint32 letztes = 0;
+    SDL_Event ev;
+    bool neu = SDL_GetTicks() - letztes >= 250;
+    while (SDL_PollEvent(&ev)) {
+        if (ev.type == SDL_WINDOWEVENT) neu = true;
+        else if (ev.type == SDL_DROPFILE) SDL_free(ev.drop.file);
+        else if (ev.type == SDL_QUIT) { SDL_PushEvent(&ev); break; }
+    }
+    if (neu) {
+        render_frame();
+        letztes = SDL_GetTicks();
+    }
+}
+
+/* Ohne Portal, kdialog und zenity: Pfad eintippen (Strg+V fuegt ein). Leer = abgebrochen. */
+static std::string pfad_eintippen(const std::string &titel) {
+    std::string text;
+    const int mw = 840, mh = 190, mx = (SCREEN_W - mw) / 2, my = (SCREEN_H - mh) / 2;
+    bool offen = true, gut = false, neu = true;
+    Uint32 letztes = 0;
+    SDL_StartTextInput();
+    while (offen) {
+        SDL_Event ev;
+        while (offen && SDL_PollEvent(&ev)) {
+            neu = true;
+            if (ev.type == SDL_QUIT) { SDL_PushEvent(&ev); offen = false; }
+            else if (ev.type == SDL_TEXTINPUT) text += ev.text.text;
+            else if (ev.type == SDL_DROPFILE) { text = ev.drop.file; SDL_free(ev.drop.file); }
+            else if (ev.type == SDL_KEYDOWN) {
+                SDL_Keycode k = ev.key.keysym.sym;
+                if (k == SDLK_ESCAPE) offen = false;
+                else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) { offen = false; gut = true; }
+                else if (k == SDLK_BACKSPACE && !text.empty()) {
+                    while (text.size() > 1 && ((unsigned char)text.back() & 0xC0) == 0x80) text.pop_back();
+                    text.pop_back();
+                } else if (k == SDLK_v && (ev.key.keysym.mod & KMOD_CTRL)) {
+                    char *zw = SDL_GetClipboardText();
+                    if (zw) { text += trim_str(zw); SDL_free(zw); }
+                }
+            } else if (ev.type == SDL_MOUSEMOTION) {
+                g_mouse_x = ev.motion.x;
+                g_mouse_y = ev.motion.y;
+            } else if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_LEFT) {
+                if (point_in_rect(ev.button.x, ev.button.y, mx + 30, my + mh - 52, 250, 36)) { offen = false; gut = true; }
+                else if (point_in_rect(ev.button.x, ev.button.y, mx + mw - 280, my + mh - 52, 250, 36)) offen = false;
+            }
+        }
+        if (neu || SDL_GetTicks() - letztes >= 250) {
+            g_eingabe_titel = titel;
+            g_eingabe_text  = text;
+            render_frame();
+            letztes = SDL_GetTicks();
+            neu = false;
+        }
+        SDL_Delay(16);
+    }
+    g_eingabe_titel.clear();
+    text = trim_str(text);
+    if (text.size() > 1 && (text[0] == '"' || text[0] == '\'') && text.back() == text[0]) text = text.substr(1, text.size() - 2);
+    if (text.compare(0, 2, "~/") == 0 && getenv("HOME")) text = getenv("HOME") + text.substr(1);
+    return gut ? text : "";
+}
+#endif
+
 static std::string browse_for_gamedir_dialog(const std::string &prompt_title) {
+#ifndef _WIN32
+    std::string pfad;
+    int rc = sys_auswahl(prompt_title, true, pfad, linux_warten);
+    return rc < 0 ? pfad_eintippen(prompt_title) : pfad;
+#else
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     char display_name[MAX_PATH] = "";
     std::string wtitle = utf8_to_win1252(prompt_title);
@@ -5917,6 +6109,7 @@ static std::string browse_for_gamedir_dialog(const std::string &prompt_title) {
     CoTaskMemFree(pidl);
     if (!ok || !selected_path[0]) return "";
     return std::string(selected_path);
+#endif
 }
 
 /* =========================================================================
@@ -6086,6 +6279,48 @@ static HANDLE prepare_probenlog(const GameCatalogEntry &g, const std::string &ex
     return NULL;
 }
 
+/* Schiffsmusik (Fix 415): Ordner mit TRACK16.WAV oder der unveraenderten ZIP, nur nachsehen. Leer: nichts da. */
+static std::string schiffsmusik_ordner(const std::string &nativ, const std::string &dos, const std::string &spiel) {
+    const std::string orte[] = {g_exe_dir, g_starter_dir, nativ.empty() ? nativ : full_win_path(join_path(nativ, "..")),
+                                dos.empty() ? dos : full_win_path(join_path(dos, "..")), nativ, dos, spiel};
+    const char *namen[] = {"TRACK16.WAV", "dsa1mus_2021-04-26.zip"};
+    for (int n = 0; n < 2; ++n)
+        for (size_t i = 0; i < sizeof(orte) / sizeof(orte[0]); ++i)
+            if (!orte[i].empty() && file_exists_win(join_path(orte[i], namen[n]))) return full_win_path(orte[i]);
+    return "";
+}
+
+/* DOSBox: CD-Beschreibung mit Titel 16 nach Build\\Schiffsmusik schreiben lassen. Klappt es nicht: game.inst. */
+static std::string dos_cd_mit_schiffsmusik(const std::string &dos_dir, const std::string &gog, const std::string &spiel) {
+    std::string inst = join_path(gog, "game.inst"), script = join_path(dos_dir, "Patch\\schiffsmusik.ps1");
+    std::string build = join_path(dos_dir, "Build"), cue = join_path(build, "Schiffsmusik\\SCHICK16.CUE");
+    std::string ordner = schiffsmusik_ordner("", dos_dir, spiel);
+    if (ordner.empty() || !file_exists_win(script)) return inst;
+    DeleteFileA(utf8_to_win1252(cue).c_str());
+    _putenv(("HIER=" + utf8_to_win1252(dos_dir)).c_str());
+    _putenv(("GOG=" + utf8_to_win1252(gog)).c_str());
+    _putenv(("BUILD=" + utf8_to_win1252(build)).c_str());
+    _putenv(("DSA_SCHIFFSMUSIK=" + utf8_to_win1252(ordner)).c_str());
+    std::string cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + utf8_to_win1252(script) + "\"";
+    std::vector<char> line(cmd.begin(), cmd.end());
+    line.push_back('\0');
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof(si));
+    memset(&pi, 0, sizeof(pi));
+    si.cb = sizeof(si);
+    if (CreateProcessA(NULL, line.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, utf8_to_win1252(dos_dir).c_str(), &si, &pi)) {
+        if (WaitForSingleObject(pi.hProcess, 30000) != WAIT_OBJECT_0) TerminateProcess(pi.hProcess, 1);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+    _putenv("HIER=");
+    _putenv("GOG=");
+    _putenv("BUILD=");
+    _putenv("DSA_SCHIFFSMUSIK=");
+    return file_exists_win(cue) ? cue : inst;
+}
+
 static int launch_selected_game(
     GameCatalogEntry &g,
     bool force_missing_exe_test,
@@ -6200,6 +6435,16 @@ static int launch_selected_game(
         s_initial_env_captured = true;
     }
     g.gamedir_writable = is_dir_writable_win(g.resolved_gamedir);
+#ifndef _WIN32
+    /* Spielstandordner, Probenlog und Bibliotheken regelt das Startskript des Spiels. Hier nur derselbe Ort. */
+    if (g.teil == 1 || !g.gamedir_writable) savedir = join_path(exe_dir, "Spielstaende");
+    DWORD plog_pid = 0;
+    HANDLE h_plog = NULL;
+    std::string crash_log_exe  = join_path(exe_dir, "absturz.log");
+    std::string crash_log_save = join_path(savedir, "absturz.log");
+    DeleteFileA(crash_log_exe.c_str());
+    DeleteFileA(crash_log_save.c_str());
+#else
     if (!s_initial_env_savedir.empty()) {
         savedir = full_win_path(s_initial_env_savedir);
     } else if (!g.gamedir_writable) {
@@ -6224,11 +6469,14 @@ static int launch_selected_game(
 
     DWORD plog_pid = 0;
     HANDLE h_plog = prepare_probenlog(g, exe_dir, savedir, &plog_pid);
+#endif
 
     _putenv(("DSA_GAMEDIR=" + utf8_to_win1252(gamedir)).c_str());
     _putenv(("DSA_GAME_DIR=" + utf8_to_win1252(gamedir)).c_str());
     _putenv(("SPIELPFAD=" + utf8_to_win1252(gamedir)).c_str());
+#ifdef _WIN32
     _putenv(("DSA_SAVE_DIR=" + utf8_to_win1252(savedir)).c_str());
+#endif
     _putenv(g.chosen_intro ? "DSA_INTRO=1" : "DSA_INTRO=0");
     _putenv(g.chosen_intro ? "RIVA_SKIP_INTRO=0" : "RIVA_SKIP_INTRO=1");
     _putenv(("DSA_FENSTER=" + g.chosen_fenster).c_str());
@@ -6237,6 +6485,7 @@ static int launch_selected_game(
     _putenv((g.chosen_probenlog && g.chosen_stufe != STUFE_ORIG) ? "PROBENLOG=1" : "PROBENLOG=0");
     if (g.id == "schicksalsklinge" || g.teil == 1) {
         _putenv(("DSA_CUE=" + g.chosen_cue).c_str());
+        _putenv(("DSA_SCHIFFSMUSIK=" + utf8_to_win1252(schiffsmusik_ordner(exe_dir, full_win_path(g.resolved_dos_dir), gamedir))).c_str());
         _putenv(("DSA_MUSIC=" + g.chosen_musik).c_str());
         _putenv(g.chosen_wsad ? "DSA_WSAD=1" : "DSA_WSAD=0");
         _putenv(g.chosen_drehen ? "DSA_DREHEN=1" : "DSA_DREHEN=0");
@@ -6251,6 +6500,25 @@ static int launch_selected_game(
         _putenv(wd_buf);
     }
 
+#ifndef _WIN32
+    static const char *skripte[3] = {"start_schicksalsklinge.sh", "start_sternenschweif.sh", "start_riva.sh"};
+    std::string skript = join_path(exe_dir, skripte[(g.teil - 1) % 3]);
+    if (!file_exists_win(skript)) skript = full_win_path(join_path(exe_dir, std::string("../") + skripte[(g.teil - 1) % 3]));
+    std::vector<std::string> befehl;
+    befehl.push_back("bash");
+    befehl.push_back(sys_pfad(skript.c_str()));
+    befehl.push_back(g.chosen_intro ? "--intro" : "--kein-intro");
+    befehl.push_back("--fenster=" + g.chosen_fenster);
+    befehl.push_back("--skalierung=" + g.chosen_skalierung);
+    if (g.chosen_fenster == "vollbild") befehl.push_back("--vollbild");
+    befehl.insert(befehl.end(), extra_port_args.begin(), extra_port_args.end());
+    _putenv(((g.teil == 3 ? "PORT_BIN_NAME=" : "PORT_EXE_NAME=") + exe_name).c_str());
+    PROCESS_INFORMATION pi;
+    memset(&pi, 0, sizeof(pi));
+    BOOL started = file_exists_win(skript) && sys_starte(befehl, exe_dir, &pi);
+    _putenv("PORT_BIN_NAME=");
+    _putenv("PORT_EXE_NAME=");
+#else
     std::string cmd = "\"" + utf8_to_win1252(full_exe) + "\" --gamedir \"" + utf8_to_win1252(gamedir) + "\"";
     if (g.id == "schicksalsklinge" || g.id == "riva") {
         cmd += " --savedir \"" + utf8_to_win1252(savedir) + "\"";
@@ -6302,6 +6570,7 @@ static int launch_selected_game(
         &si,
         &pi
     );
+#endif
     _putenv(("DSA_GAMEDIR=" + s_initial_env_gamedir).c_str());
     _putenv(("DSA_GAME_DIR=" + s_initial_env_game_dir).c_str());
     _putenv(("SPIELPFAD=" + s_initial_env_spielpfad).c_str());
@@ -6315,6 +6584,7 @@ static int launch_selected_game(
     _putenv(("DSA_DREHEN=" + s_initial_env_drehen).c_str());
     if (g.teil == 1) {
         _putenv(("DSA_CUE=" + s_initial_env_cue).c_str());
+        _putenv("DSA_SCHIFFSMUSIK=");
         _putenv(("DSA_MUSIC=" + s_initial_env_musik).c_str());
         _putenv(("DSA_WSAD=" + s_initial_env_wsad).c_str());
     }
@@ -6540,7 +6810,7 @@ static std::string format_display_copy_path(const std::string &abs_path) {
     std::string full_s = normalize_win_sep(full_win_path(g_starter_dir));
     if (!full_s.empty() && full_p.size() > full_s.size() + 1 &&
         _strnicmp(full_p.c_str(), full_s.c_str(), full_s.size()) == 0 &&
-        full_p[full_s.size()] == '\\') {
+        full_p[full_s.size()] == SYS_TRENNER) {
         return std::string("Nordlandtrilogie\\") + full_p.substr(full_s.size() + 1);
     }
     return clip_text_left(full_p, 54);
@@ -6785,6 +7055,18 @@ static int copy_and_patch_dos_game(GameCatalogEntry &g, const std::string &custo
 }
 
 static int patch_dos_game(GameCatalogEntry &g) {
+#ifndef _WIN32
+    g_modal_active          = true;
+    g_modal_is_ok           = true;
+    g_modal_is_crash        = false;
+    g_modal_is_readonly_dos = false;
+    g_modal_title           = "DOS-FASSUNG";
+    g_modal_line1           = "Den DOS-Weg gibt es nur im Starter für Windows.";
+    g_modal_line2           = "Das Patchen braucht dort die PowerShell, und die DOSBox der GOG-Fassung ist ein Windows-Programm.";
+    g_modal_line3           = "Unter Linux bitte [Spielen (Linux)] oder [Im Browser spielen] nehmen.";
+    g_modal_line4.clear();
+    return -1;
+#endif
     save_einstellungen_ini();
 
     if (g.gamedir_wrong_version) {
@@ -6912,6 +7194,18 @@ static bool patch_schick_dat_name_in_exe(const std::string &exe_path, const char
 }
 
 static int launch_dos_game(GameCatalogEntry &g) {
+#ifndef _WIN32
+    g_modal_active          = true;
+    g_modal_is_ok           = true;
+    g_modal_is_crash        = false;
+    g_modal_is_readonly_dos = false;
+    g_modal_title           = "DOS-FASSUNG";
+    g_modal_line1           = "Den DOS-Weg gibt es nur im Starter für Windows.";
+    g_modal_line2           = "Das Patchen braucht dort die PowerShell, und die DOSBox der GOG-Fassung ist ein Windows-Programm.";
+    g_modal_line3           = "Unter Linux bitte [Spielen (Linux)] oder [Im Browser spielen] nehmen.";
+    g_modal_line4.clear();
+    return -1;
+#endif
     save_einstellungen_ini();
 
     if (g.gamedir_wrong_version) {
@@ -7217,7 +7511,8 @@ static int launch_dos_game(GameCatalogEntry &g) {
             fprintf(cfp, "[autoexec]\n@echo off\n");
             fprintf(cfp, "mount C \"%s\"\n", play_short.c_str());
             if (g.teil == 1 && file_exists_win(join_path(eff_gog, "game.inst"))) {
-                fprintf(cfp, "imgmount D \"%s\" -t iso\n", utf8_to_win1252(join_path(eff_gog, "game.inst")).c_str());
+                fprintf(cfp, "imgmount D \"%s\" -t iso\n", utf8_to_win1252(is_orig ? join_path(eff_gog, "game.inst")
+                        : dos_cd_mit_schiffsmusik(dos_dir, eff_gog, gamedir)).c_str());
             } else if (g.teil == 2 && file_exists_win(join_path(eff_gog, "gamea.ins"))) {
                 fprintf(cfp, "imgmount D \"%s\" \"%s\" -t iso\n",
                         utf8_to_win1252(join_path(eff_gog, "gamea.ins")).c_str(),
@@ -7511,7 +7806,7 @@ static void handle_mouse_click(int mx, int my, bool &running) {
                     if (point_in_rect(mx, my, chk_drehen_x, cy + 38, chk_drehen_w, 22)) {
                         g_games[i].chosen_drehen = !g_games[i].chosen_drehen;
                         g_status_msg = g_games[i].name + " – Flüssig drehen: " +
-                                       (g_games[i].chosen_drehen ? "Eingeschaltet (Windows & DOSBox)" : "Ausgeschaltet (Windows & DOSBox)");
+                                       (g_games[i].chosen_drehen ? "Eingeschaltet (" SYS_UND_DOS ")" : "Ausgeschaltet (" SYS_UND_DOS ")");
                         save_einstellungen_ini();
                         return;
                     }
@@ -7756,7 +8051,7 @@ static void handle_mouse_click(int mx, int my, bool &running) {
         if (g.teil == 1 && point_in_rect(mx, my, 764, 514, 244, 26)) {
             g.chosen_drehen = !g.chosen_drehen;
             g_status_msg = std::string("Flüssig drehen (Schicksalsklinge): ") +
-                           (g.chosen_drehen ? "Eingeschaltet (Windows & DOSBox)" : "Ausgeschaltet (Windows & DOSBox)");
+                           (g.chosen_drehen ? "Eingeschaltet (" SYS_UND_DOS ")" : "Ausgeschaltet (" SYS_UND_DOS ")");
             save_einstellungen_ini();
             return;
         }
@@ -7996,7 +8291,7 @@ static void handle_keydown(const SDL_KeyboardEvent &kev, bool &running) {
                 if (g_games[k].teil == 1) {
                     g_games[k].chosen_drehen = !g_games[k].chosen_drehen;
                     g_status_msg = std::string("Flüssig drehen (Schicksalsklinge): ") +
-                                   (g_games[k].chosen_drehen ? "Eingeschaltet (Windows & DOSBox)" : "Ausgeschaltet (Windows & DOSBox)");
+                                   (g_games[k].chosen_drehen ? "Eingeschaltet (" SYS_UND_DOS ")" : "Ausgeschaltet (" SYS_UND_DOS ")");
                 }
             }
             save_einstellungen_ini();
@@ -8134,7 +8429,7 @@ static void handle_keydown(const SDL_KeyboardEvent &kev, bool &running) {
         if (ch == 'R' && g.teil == 1) {
             g.chosen_drehen = !g.chosen_drehen;
             g_status_msg = std::string("Flüssig drehen (Schicksalsklinge): ") +
-                           (g.chosen_drehen ? "Eingeschaltet (Windows & DOSBox)" : "Ausgeschaltet (Windows & DOSBox)");
+                           (g.chosen_drehen ? "Eingeschaltet (" SYS_UND_DOS ")" : "Ausgeschaltet (" SYS_UND_DOS ")");
             save_einstellungen_ini();
             return;
         }
@@ -8242,6 +8537,9 @@ int main(int argc, char **argv) {
         }
     }
 
+#ifndef _WIN32
+    for (size_t i = 0; i < g_games.size(); ++i) linux_katalog(g_games[i]);
+#endif
     load_einstellungen_ini();
     refresh_all_games();
     g_status_msg = "Tipp: Spielordner oder Archiv einfach ins Fenster ziehen! (F1=Hilfe, F5=Schnellstart)";
@@ -8472,7 +8770,7 @@ int main(int argc, char **argv) {
         "Das Schwarze Auge: Die Nordland-Trilogie - Starter " STARTER_VERSION,
         g_win_x, g_win_y,
         g_win_w, g_win_h,
-        SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
+        SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SYS_FENSTER
     );
     g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
     SDL_SetWindowMinimumSize(g_window, MIN_WIN_W, MIN_WIN_H);
@@ -8639,7 +8937,16 @@ int main(int argc, char **argv) {
             } else if (ev.type == SDL_MOUSEWHEEL) {
                 handle_fanpatch_wheel(ev.wheel.y);
             } else if (ev.type == SDL_KEYDOWN) {
-                handle_keydown(ev.key, running);
+                handle_keydown(SYS_TASTE(ev.key), running);
+#ifndef _WIN32
+            } else if (ev.type == SDL_TEXTINPUT && g_fp_active) {
+                /* Suchfeld: getippte Zeichen kommen bei SDL2 getrennt von den Tasten */
+                const char *zp = ev.text.text;
+                while (*zp) {
+                    uint32_t cp = starter_next_codepoint(&zp);
+                    if (cp >= 32 && cp <= 0xFF) handle_keydown(sys_zeichen(cp), running);
+                }
+#endif
             }
         }
         /* Ohne Eingabe genuegen 4 statt bis zu 60 Bilder pro Sekunde, sonst kostet ein grosses Fenster dauernd

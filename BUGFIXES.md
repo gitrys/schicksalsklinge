@@ -1,6 +1,6 @@
 # Die Schicksalsklinge – Bugfix-Fassung: Änderungsliste
 
-**Version 1.5u vom 24.12.2026** · inoffiziell · zur deutschen GOG-Fassung 3.02 · **Teststand: 275 von 313 Korrekturen von einem Menschen im Spiel getestet (Andrean, Crystals-Forum), 30 nicht gezielt prüfbar, 8 offen** ([Teststand](#teststand))
+**Version 1.5w vom 25.12.2026** · inoffiziell · zur deutschen GOG-Fassung 3.02 · **Teststand: 276 von 314 Korrekturen von einem Menschen im Spiel getestet (Andrean, Crystals-Forum, Nr. 415 von MooMoo), 30 nicht gezielt prüfbar, 8 offen** ([Teststand](#teststand))
 
 ## So geht's
 
@@ -23,9 +23,25 @@ Die Spielstände der Bugfix-Fassung liegen in eigenen Ordnern unter `Build\`. Al
 | **ORIGINAL MIT PROBENLOG** | nichts: das unveränderte Original, nur mit Probenlog. Würfelt genau wie das Original (zum Vergleichen). Start: `BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat`, Linux `bash Linux/starten.sh original` |
 | **TEST** (nur zum Prüfen, nicht zum Spielen) | wie ALLES, aber seltene Ereignisse gezielt erreichbar: Straßenhändler etwa 1:9 je Schritt statt 1:900 (Nr. 65, 332), Olvir/Treborn-Begegnung jeden Reisetag, davon 3 von 4 Treborn Kolberg (Nr. 338, 341), in der Alten Zwingfeste auf Ebene 1, Feld (1,2) Kampf `DTHO05` mit Druide (Spruchbuch 1: Böser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36) sowie auf der Route Phexcaer–Skelellen die Olimone-Begegnung sofort bei Meile 1 (Nr. 171), seit 1.5q zusätzlich der Taschendieb etwa 1:9 je Schritt (Nr. 64), seit 1.5r in der Speisekammer der Alten Zwingfeste (Ebene 1, Feld 7,6) zuerst eine Testtruhe mit langen Gegenstandsnamen (Nr. 216). Sonst unverändert. Start: `BLADEM_TEST_CHANCEN_STARTEN.bat`, Linux `bash Linux/starten.sh test` |
 
+## Neu in Version 1.5w: Texte und Musikwechsel
+
+Danke an dsrys (auf GitHub gitrys) für beide Punkte und an Obi-Wahn für die gründlichen Linux-Tests.
+
+- WICHTIG und ALLES · Neun Textfehler im Datenpatch `SCHICK.DAT.ndp` berichtigt (Pull Request 18), zum Beispiel „Bronzefalsche“ statt „Bronzeflasche“, „jemandenen“ und „finden ihr“. Die DOS-Programme selbst sind unverändert, ORIGINAL liest weiter die eigene SCHICK.DAT.
+- Nur nativ: Beim Wechsel der CD-Musik bleibt das Spiel nicht mehr stehen. Vorher hielt es im Mittel eine halbe Sekunde an, höchstens eine ganze (Pull Request 17).
+- Die Schiffsmusik aus 1.5v ist jetzt im Spiel bestätigt, unter DOS und nativ.
+
+## Neu in Version 1.5v: Schiffsmusik und Heldentypen
+
+Danke an Zurgrimm für den Hinweis zur Schiffsmusik, an NRS für den Schiffsmusik-Patch, an kurisuke (GitHub) für die Korrektur der Heldentypen und an dsrys (auf GitHub gitrys) für die Maussteuerung.
+
+- **WICHTIG** · Nr. 415 · Auf Schiffsreisen läuft das eigene Schiffsstück statt der Händlermusik. **Eigene Musikdatei nötig:** `TRACK16.WAV` oder die unveränderte ZIP des Schiffsmusik-Patches von NRS (`dsa1mus_2021-04-26.zip`) in den Ordner der Bugfix-Fassung legen. Das gilt für DOS, Windows, Linux und den Browser. Ohne die Datei bleibt es bei der Händlermusik, ORIGINAL ändert sich nicht. Die Musik ist in keinem Paket enthalten.
+- Nur nativ und im Browser: Gaukler und Zwerge lasen in der Heldenerschaffung falsche Mindestwerte aus dem Nachbareintrag. Jetzt gelten in allen Stufen dieselben Werte wie unter DOS (Pull Request 15 von kurisuke). In DOS gab es den Fehler nicht.
+- Nur nativ: Der Mauszeiger hält am Bildrand an und reagiert beim Umkehren sofort, wie unter DOS (Pull Request 12 von gitrys).
+
 ## Neu in Version 1.5u: Spieldaten und Kräutersuche
 
-Danke an dsrys im Forum und gitrys auf GitHub für den Vergleich der Fassungen.
+Danke an dsrys (auf GitHub gitrys) für den Vergleich der Fassungen.
 
 - WICHTIG und ALLES verwenden jetzt auch unter Windows, Linux und im Browser die Korrekturen aus dem DOS-Datenpatch. Beim Start entsteht aus der eigenen passenden SCHICK.DAT und SCHICK.DAT.ndp eine geprüfte SCHICK_FIX.DAT im Spielstandordner, im Browser nur im Speicher. ORIGINAL liest weiterhin die eigene SCHICK.DAT. Fehlt der Patch, passt die Datei nicht oder lässt sich die Kopie nicht schreiben, läuft das Spiel mit den eigenen Daten weiter.
 - Nr. 3 und 333 zählen jetzt als behoben und sind für den Spieltest offen. Der Patch erfasst alle 19 Gegner. Die Gerüchte in Serske waren unter DOS schon enthalten.
@@ -347,9 +363,9 @@ Abgleich mit der Zauberliste im Lösungsbuch zur Schicksalsklinge. Zauber, die d
 
 | | ganz behoben | teilweise | Summe |
 |---|---:|---:|---:|
-| WICHTIG (steckt auch in ALLES) | 151 | 6 | 157 |
+| WICHTIG (steckt auch in ALLES) | 152 | 6 | 158 |
 | nur in ALLES | 147 | 9 | 156 |
-| **ALLES gesamt** | **298** | **15** | **313** |
+| **ALLES gesamt** | **299** | **15** | **314** |
 
 **126** dieser Fehler standen schon im Projekt [Bright-Eyes](https://github.com/Henne/Bright-Eyes) (meist als „Original-Bug N“ im Quelltext), bei **31** stammt auch die Behebung von dort. Die Liste nennt das bei jedem Eintrag, mit der Bright-Eyes-Nummer, soweit es eine gibt.
 
@@ -357,14 +373,14 @@ Davon 40 **Exploits** (Fehler, die dem Spieler nützen, z. B. Geld oder Werte au
 
 ## Teststand
 
-**Stand 24.12.2026 zur Version 1.5u.** Für Nr. 3, 333 und 461 bis 466 fehlt noch der Spieltest durch einen Menschen. Andrean hat in Beitrag 171 das Wunder (62) bestätigt und 263 abgeschlossen. Das Zurückladen der Textdatei bei 263 lässt sich nicht gesondert sichtbar auslösen. W gilt für beide Stufen, A nur für ALLES.
+**Stand 25.12.2026 zur Version 1.5w.** Für Nr. 3, 333 und 461 bis 466 fehlt noch der Spieltest durch einen Menschen. Andrean hat in Beitrag 171 das Wunder (62) bestätigt und 263 abgeschlossen. Das Zurückladen der Textdatei bei 263 lässt sich nicht gesondert sichtbar auslösen. W gilt für beide Stufen, A nur für ALLES.
 
 | | Anzahl | Nummern |
 |---|---:|---|
-| **von einem Menschen im Spiel getestet** (Andrean, Crystals-Forum), bei 263 mit Vorbehalt | 275 | W: 11 15 18 22 25 34 36 38 39 40 43 45 48 49 50 51 52 53 54 59 63 65 66 67 68 72 76 79 80 84 87 88 90 91 92 94 97 102 105 106 110 111 114 117 119 120 121 122 124 126 127 136 137 139 142 149 150 151 152 153 158 159 162 164 165 166 167 170 177 178 179 180 181 184 185 186 189 190 191 192 197 199 207 211 212 213 214 218 220 221 222 225 233 234 235 238 240 243 244 248 249 250 253 254 255 256 259 260 264 269 270 273 274 309 313 316 319 322 337 339 341 346 351 354 355 357 362 367 368 372 379 382 383 385 401 402 404 414 426 432 433 437 440 441 452 453 454 455<br>A: 8 12 13 14 16 17 27 31 32 41 46 47 56 57 60 62 64 69 70 71 77 78 81 82 83 85 86 89 93 95 96 98 101 107 108 109 113 115 116 128 129 130 132 135 138 145 148 156 160 163 168 171 183 187 188 193 195 200 201 202 203 205 206 208 210 216 217 223 224 226 237 245 246 258 263 265 266 280 282 296 304 306 308 312 327 332 334 336 338 343 347 352 353 358 361 369 371 375 386 390 394 397 398 400 403 405 407 410 418 425 434 435 439 442 444 445 446 447 448 449 450 451 456 457 458 459 460 |
+| **von einem Menschen im Spiel getestet** (Andrean, Crystals-Forum; Nr. 415 MooMoo), bei 263 mit Vorbehalt | 276 | W: 11 15 18 22 25 34 36 38 39 40 43 45 48 49 50 51 52 53 54 59 63 65 66 67 68 72 76 79 80 84 87 88 90 91 92 94 97 102 105 106 110 111 114 117 119 120 121 122 124 126 127 136 137 139 142 149 150 151 152 153 158 159 162 164 165 166 167 170 177 178 179 180 181 184 185 186 189 190 191 192 197 199 207 211 212 213 214 218 220 221 222 225 233 234 235 238 240 243 244 248 249 250 253 254 255 256 259 260 264 269 270 273 274 309 313 316 319 322 337 339 341 346 351 354 355 357 362 367 368 372 379 382 383 385 401 402 404 414 415 426 432 433 437 440 441 452 453 454 455<br>A: 8 12 13 14 16 17 27 31 32 41 46 47 56 57 60 62 64 69 70 71 77 78 81 82 83 85 86 89 93 95 96 98 101 107 108 109 113 115 116 128 129 130 132 135 138 145 148 156 160 163 168 171 183 187 188 193 195 200 201 202 203 205 206 208 210 216 217 223 224 226 237 245 246 258 263 265 266 280 282 296 304 306 308 312 327 332 334 336 338 343 347 352 353 358 361 369 371 375 386 390 394 397 398 400 403 405 407 410 418 425 434 435 439 442 444 445 446 447 448 449 450 451 456 457 458 459 460 |
 | Noch offen | 8 | W: 3 333 461 463<br>A: 462 464 465 466 |
 | Im Spiel nicht gezielt prüfbar | 30 | W: 7 30 174 196 229<br>A: 9 19 20 24 28 61 133 182 227 230 231 242 251 252 275 281 284 287 288 289 292 293 294 298 299 |
-| **zusammen** | **313** | |
+| **zusammen** | **314** | |
 
 Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nicht gezielt prüfbar sind, steht bei der Nummer unter „So prüfst du es“.
 
@@ -437,10 +453,11 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 454 | **Illusionswand: nach Inventar, Speichern oder Laden bleibt das Sichtfeld schwarz** – Steht die Gruppe auf einem Illusionswand-Feld (Feldtyp 11) und öffnet dort den Charakterbogen/das Inventar oder lädt einen dort gespeicherten Spielstand, klammerte `DNG_lights()` das Feld aus, sodass die 3D-Ansicht trotz brennender Fackel oder Laterne bis zum nächsten Schritt stockdunkel blieb. Gemeldet von Andrean, auch im Fanpatch von NRS (2016).<br>*So prüfst du es:* Dungeon mit Illusionswand (z. B. Alte Zwingfeste in Thorwal, Ebene 1, Feld 9,1): mit brennender Fackel oder Laterne auf das Illusionswand-Feld treten, Inventar (F1) öffnen und schließen oder dort speichern und neu laden. Original bleibt das 3D-Sichtfeld komplett schwarz, bis man das Feld verlässt; mit Fix bleibt es normal beleuchtet (und ohne Lichtquelle dunkel). | W |
 | 458 | **Verlassene Mine in Prem: einsturzgefährdete Decke stürzt bei einem einzelnen Helden nie ein** 💰 – Auf den Deckenfeldern legt jeder Held eine Schleichen-Probe ab; die Decke stürzte erst ab zwei Misserfolgen ein. Ein einzelner Held kam darum immer gefahrlos durch und konnte die Deckenfelder beliebig oft betreten, die am Ausgang AP bringen. Jetzt genügt bei nur einem geprüften Helden sein Misserfolg; Gruppen ab zwei Helden wie bisher. Gemeldet von Andrean.<br>*So prüfst du es:* Gruppe teilen, sodass ein Held allein in die Mine geht (Prem), und ein Deckenfeld betreten, z. B. Feld (7,14) beim Eingang (von Feld 7,13 aus betreten). Misslingt die Schleichen-Probe (im Probenlog sichtbar): Original passiert nichts, mit Fix „UNTER LAUTEM GETÖSE STÜRZT ÜBER EUCH PLÖTZLICH DIE DECKE EIN …“, LE-Verlust und Freiräumen. Von uns im Port nachgestellt (1.5r, Einzelheld, Feld 7,14): Original nichts, ALLES Deckeneinsturz. Von Andrean unter DOS bestätigt (Beitrag 156). | A |
 
-### Reise & Ereignisse (51)
+### Reise & Ereignisse (52)
 
 | Nr | Was behoben ist | Stufe |
 |---:|---|:---:|
+| 415 | **Schiffsreise mit Händlermusik** (eigene Musikdatei nötig) – Auf See läuft dasselbe Stück wie beim Händler. Mit `TRACK16.WAV` oder der ZIP des Schiffsmusik-Patches von NRS im Ordner der Bugfix-Fassung spielt das eigene Schiffsstück. *(Hinweis von Zurgrimm)*<br>*So prüfst du es:* Datei in den Ordner legen, im Hafen eine Passage buchen und an Bord gehen. Auf der Seekarte läuft ein anderes Stück als beim Händler. Nach der Ankunft und dem Verlassen des Hafens spielt wieder die Musik der Stadt. Ohne die Datei und im ORIGINAL bleibt die Händlermusik. Im Synth-Modus der nativen Fassung ändert sich nichts. | W |
 | 127 | **Nur die erste Seeroute (Thorwal–Prem) wird zurückgesetzt** – Außer auf Thorwal–Prem legen die Schiffe nicht um 9 Uhr ab, sondern liegen bis Mitternacht im Hafen. *(Bright-Eyes, dort Original-Bug 36)*<br>*So prüfst du es:* Hafen: auf einer anderen Route als Thorwal–Prem nach 9 Uhr beim Hafenmeister nach den heutigen Schiffen fragen. Original liegt das Schiff noch bis Mitternacht im Hafen, jetzt ist es um 9 Uhr abgefahren. | W |
 | 136 | **Passagepreis in 16 Bit: lange Routen werden spottbillig** 💰 – Auf langen Routen kostet eine Karracke oder Luxuspassage nur einen Bruchteil, z. B. 80 statt 735 Heller.<br>*So prüfst du es:* Hafen Prem: Passage Prem–Hjalsingor (210 km) mit einer Karracke ansehen. Original kostet sie durch Überlauf z. B. 80 statt 735 Heller (Preisaufschlag 100), ebenso Luxuspassagen ab 115 km. Jetzt stimmt der Preis. | W |
 | 137 | **Schiffstempo in 16 Bit, Schnellsegler mit −106: Tempo 0 bringt das Spiel zum Absturz** – Je nach Wetter wird eine Schnellsegler-Passage mit absurder Dauer angezeigt, beim Buchen stürzt das Spiel mit Division durch 0 ab. Andere Schiffe fahren mit falschem Tempo. *(Bright-Eyes)*<br>*So prüfst du es:* Hafen: Schnellsegler-Passage (Begleitschutz oder Luxus) ansehen und mitfahren. Original zeigt je nach Wetter eine absurde Dauer, bei ungünstigem Wetter stürzt die Reise mit Division durch 0 ab. Jetzt plausible Dauer, auch Langschiff/Karracke fahren richtig schnell. | W |

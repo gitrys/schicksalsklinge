@@ -1,6 +1,6 @@
 # Realms of Arkania: Blade of Destiny (Das Schwarze Auge: Die Schicksalsklinge) — Native Port (V3.02de)
 
-**Native 1.6 · Fan patch 1.5u.** Keep SCHICK.DAT.ndp next to the programs. WICHTIG and ALLES create and verify SCHICK_FIX.DAT in the save directory. A missing patch, incompatible data or write failure leaves the game using the original archive. ORIGINAL always reads the original. The herb bonus works as in DOS at all levels.
+**Native 1.8 · Fan patch 1.5w.** Keep SCHICK.DAT.ndp next to the programs. WICHTIG and ALLES create and verify SCHICK_FIX.DAT in the save directory. A missing patch, incompatible data or write failure leaves the game using the original archive. ORIGINAL always reads the original. The herb bonus works as in DOS at all levels.
 
 Native 32-bit/64-bit C/C++ and SDL2 port of **Das Schwarze Auge: Die Schicksalsklinge** (German version V3.02de, 1992/1993 Attic Entertainment Software).
 Runs natively on Windows and Linux **without DOSBox**, featuring integrated **character generation (`ngen`)**, **100% binary-compatible `.GAM` and `.CHR` savegames** with the original DOS release, **CD audio (OGG or CUE/BIN)**, **General MIDI**, and **DOSBox OPL2/AdLib synthesis**.
@@ -65,6 +65,8 @@ SPIELPFAD="/path/to/BladeOfDestinyGerman" ./start_schicksalsklinge.sh
 ## 4. Intro, Audio Modes & Hotkeys
 
 Open the gear on the first game card and choose **Select CUE …** under **Native · Music**. Select the `.cue` file of your own CD image. This selects CD audio and saves the path. Use **×** to clear it. For each piece, the game tries OGG, then the image, then the synth. The intro uses CD tracks 02 and 03 for music and narration.
+
+**Ship music (bug 415).** Put `TRACK16.WAV` or the unchanged ZIP of the ship music patch by NRS (`dsa1mus_2021-04-26.zip`) next to the program, next to the launcher or into the game folder. From WICHTIG on, sea voyages then use their own piece. Without the file the merchant music plays as before. No package contains the music. `MUSIC/Track16.OGG` or your own CD image with 16 tracks work as well.
 
 Keep the game data in the game folder. The CUE sheet must point to raw CD audio in one or more BIN files (BINARY, 2352 bytes per sector). On Linux use `--optionen` or `--musik=cd --cue="/path/Game CD.cue"` with the start script. Use `--cue=` to clear the path. The synth plays the written note durations without the long sustain pedal. Set `DSA_CUE` to the CUE path when starting the program directly.
 

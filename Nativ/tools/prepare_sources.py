@@ -899,7 +899,8 @@ static void stop_midi_playback(void)
 #else
 	if (!g_ail_music_inactive) {
 		stop_midi_playback();
-		if (load_midi_file(index)) {
+		/* Schiffsmusik (Index 307 = CD-Titel 16) gibt es nur als Tonspur, der Synth behaelt die Haendlermusik */
+		if (load_midi_file(index == ARCHIVE_FILE_OUTRO_XMI ? ARCHIVE_FILE_TERMS_XMI : index)) {
 			start_midi_playback(0);
 		}
 	}
@@ -3731,9 +3732,20 @@ void dsa_web_reload_savegame_names(void)
     )
     s40_p.write_text(s40_txt, encoding="latin-1")
 
-    # seg063.c: sea_travel course check
+    # seg063.c: Schiffsmusik (Fix 415) und sea_travel course check
     s63_p = SRC_DIR / "seg063.c"
     s63_txt = s63_p.read_text(encoding="latin-1")
+    s63_txt = replace_once(
+        s63_txt,
+        """ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#endif""",
+        """ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#else
+#include "dsa_platform.h"
+#define SHIP_AUDIO_TRACK (dsa_platform_has_ship_track() ? ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#endif""",
+        "seg063.c:SHIP_AUDIO_TRACK",
+    )
     s63_txt = replace_once(
         s63_txt,
         "\t\t} while (gs_travel_course_ptr[0] != -1);",

@@ -1,6 +1,6 @@
 # Das Schwarze Auge: Die Schicksalsklinge — Nativer Port (V3.02de)
 
-**Nativ 1.6 · Fanpatch 1.5u.** SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
+**Nativ 1.8 · Fanpatch 1.5w.** SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
 
 Willkommen beim nativen C/SDL2-Port von **Das Schwarze Auge: Die Schicksalsklinge** (deutsche CD-/Disketten-Version V3.02de, 1992/1993 Attic Entertainment Software).
 Der Port läuft direkt unter Windows und Linux **ohne DOSBox** — einschließlich eingebauter **Heldenerschaffung (`ngen`)**, **100 % kompatibler `.GAM`- und `.CHR`-Spielstände** zum DOS-Original, **CD-Audio (OGG oder CUE/BIN)**, **General MIDI** und **DOSBox-OPL2-AdLib-Emulation**.
@@ -80,9 +80,11 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 
 ## 4. Musik- & Ton-Modi, Sammelstufen & Sondertasten
 
-### Musik und Bewegung in der nativen Testversion 1.6
+### Musik und Bewegung in der nativen Testversion 1.8
 
 Klicke beim Zahnrad der Schicksalsklinge unter **Nativ · Musik** auf **CUE wählen …** und öffne die `.cue` deines eigenen CD-Images. Der Starter merkt sich die Datei und wählt **CD-Audio**. Mit **×** hebst du die Auswahl auf. Pro Stück sucht das Spiel zuerst eine OGG-Datei, dann die Audiospur im Image. Fehlen beide, übernimmt im Spiel der Synth. Für Musik und Sprache im Vorspann brauchst du die CD-Spuren 02 und 03.
+
+**Schiffsmusik (Fehler 415).** Die Datei `TRACK16.WAV` oder die unveränderte ZIP des Schiffsmusik-Patches von NRS (`dsa1mus_2021-04-26.zip`) neben das Programm, neben den Starter oder in den Spielordner legen. Ab WICHTIG läuft auf Schiffsreisen dann das eigene Schiffsstück. Ohne die Datei bleibt es bei der Händlermusik. Die Musik ist in keinem Paket enthalten. `MUSIC/Track16.OGG` oder ein eigenes CD-Image mit 16 Titeln gehen ebenso.
 
 Die Spieldateien bleiben im Spielordner. Die CUE-Datei verweist auf eine oder mehrere BIN-Dateien mit unkomprimierten CD-Audiospuren (BINARY, 2352 Bytes je Sektor). Der Port liest die Musik direkt. Unter Linux wählst du die CUE-Datei mit `--optionen` oder `--musik=cd --cue="/pfad/Spiel CD.cue"` am Startskript. Mit `--cue=` hebst du die Auswahl auf.
 

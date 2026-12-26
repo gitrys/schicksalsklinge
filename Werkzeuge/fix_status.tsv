@@ -144,7 +144,7 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 412	nein	die Formatstrings des Tagebuchs (Datensegment) verlangen Tag und Monatsnamen; eine eigene Zeile fuer die Namenlosen Tage braucht einen neuen Text
 413	nein	keine Fehlfunktion des Spiels, haengt vom Rechner bzw. den DOSBox-Zyklen ab
 414	teilweise	Beleg: Osterpatch NRS 2016 (SEG116, setzt dort nur den Segmentteil des Zeigers auf das Segment von g_heroes); die Position statt des Segments ist robuster. Nach dem Laden behoben; tauschen Helden zwischen den Begegnungen die Plaetze, trifft es wie im Original den neuen Platzinhaber (dafuer waere ein neues Feld noetig). (Version 1.2)
-415	nein	Die Schiffsreise ruft in seg063 zweimal TERMS.XMI wie der Händler in seg055 auf. Im CD-Archiv ist kein eigener Schiffstitel ausgewiesen. Laut dsrys gab es auf Diskette ein eigenes Stück. Keine belegte Alternative auf der CD, kein Austausch.
+415	ja	Eigene Musikdatei nötig. seg063 wählt an beiden Stellen CD-Titel 16, wenn die CD einen hat (DOS) oder der Spieler TRACK16.WAV, die ZIP von NRS, Track16.OGG oder ein CUE/BIN mit 16 Titeln besitzt (nativ, Browser). Sonst Händlermusik wie bisher. Die Startdateien ergänzen die CD-Beschreibung im eigenen Build-Ordner.
 416	nein	folgenlos: do_fight() prueft selbst, ob der Kampf erledigt ist
 418	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)
 425	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)

@@ -1,7 +1,32 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.5 (24.12.2026)
+Version 1.0.7 (25.12.2026)
 ===========================================================================
+
+NEU IN 1.0.7
+------------
+- Fanpatch 1.5w: neun Textfehler im Datenpatch berichtigt. Beim Wechsel der
+  CD-Musik bleibt das Spiel nicht mehr stehen. Danke an dsrys (auf GitHub
+  gitrys).
+- Laeuft das Bild ueber die Grafikkarte nicht, wechselt das Spiel jetzt selbst
+  auf Software statt schwarz zu bleiben. Findet es unter Wayland keinen
+  passenden Treiber, nimmt es X11 statt abzustuerzen. Eine Zeile im Terminal
+  nennt Renderer und Anzeige.
+- Alle drei Spiele mit einem Startfenster: Paket Nordlandtrilogie_Linux.tar.gz.
+- Einrichten mit eigenen CDs: nordland_einrichten.py von Obi-Wahn liegt bei
+  https://github.com/MeowMuhMuhCow/nordlandtrilogie im Ordner Linux.
+- Danke an Obi-Wahn fuer die genauen Berichte und Tests unter Linux.
+
+NEU IN 1.0.6
+------------
+- Fanpatch 1.5v. Schiffsmusik: TRACK16.WAV oder die unveraenderte ZIP des
+  Schiffsmusik-Patches von NRS neben dieses LIESMICH oder in den
+  Spielordner legen. Ab WICHTIG laeuft auf Schiffsreisen das eigene Stueck,
+  sonst wie bisher die Haendlermusik. Die Musik ist nicht im Paket.
+- Gaukler und Zwerge haben in der Heldenerschaffung dieselben Mindestwerte
+  wie unter DOS. Danke an kurisuke auf GitHub.
+- Der Mauszeiger haelt am Bildrand an und reagiert beim Umkehren sofort.
+  Danke an dsrys (auf GitHub gitrys).
 
 NEU IN 1.0.5
 ------------

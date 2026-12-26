@@ -87,6 +87,7 @@ int         dsa_platform_unlink_ci(const char *fname);
 void dsa_platform_set_music_mode(int mode);
 int  dsa_platform_get_music_mode(void);
 int  dsa_platform_play_cd_track(int track_no);
+int  dsa_platform_has_ship_track(void); /* Schiffsmusik (Fix 415): eigene Spur 16 vorhanden? */
 void dsa_platform_pause_cd_audio(int pause_on);
 void dsa_platform_stop_cd_audio(void);
 void dsa_platform_load_adlib_bank(const unsigned char *data, uint32_t len);

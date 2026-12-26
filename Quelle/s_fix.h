@@ -1,6 +1,6 @@
 /* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)
  *
- * TESTSTAND (1.5u): 275 von 313 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 8 offen:
+ * TESTSTAND (1.5w): 276 von 314 Korrekturen im Spiel getestet; 8 offen:
  * Nr. 3, 333 und 461 bis 466. Weitere 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
  *
  * Stufenschalter (BCC -D..., Vorgabe: Original):
@@ -427,7 +427,7 @@
  * FIX_0412   alles    egal      -       nein       Namenlose Tage im Tagebuch als -5. bis -1. Swafnir
  * FIX_0413   alles    egal      -       nein       Zeitvorspulen ohne Bremse
  * FIX_0414   wichtig  mittel    -       teilweise  Einhorn: Held als Zeiger im Spielstand
- * FIX_0415   alles    egal      -       nein       Schiffsreise mit Haendlermusik
+ * FIX_0415   wichtig  egal      -       ja         Schiffsreise mit Haendlermusik (eigene Musikdatei noetig)
  * FIX_0416   alles    egal      -       nein       Zufallswurf vor der Erledigt-Pruefung
  * (417)      -        egal      -       kein Fehler Textfenster schliessen bei jeder Taste
  * FIX_0418   alles    egal      -       ja         Schatzkarte: wer nur Hjores Kartenteil 9 hat, bekommt "keine Kartenteile gefunden"
@@ -1660,7 +1660,7 @@
 #define FIX_0414 FIX_STUFE_W
 #endif
 #ifndef FIX_0415
-#define FIX_0415 FIX_STUFE_A
+#define FIX_0415 FIX_STUFE_W
 #endif
 #ifndef FIX_0416
 #define FIX_0416 FIX_STUFE_A

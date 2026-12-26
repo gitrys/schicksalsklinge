@@ -33,6 +33,7 @@ auch: `SPIEL=~/Spiele/Schicksalsklinge bash Linux/patchen.sh`.
 |---|---|
 | Spielordner | wird nicht angefasst. Beim ersten Start kopiert `starten.sh` ihn (ohne CD-Abbild und DOSBox) in den Ablageordner der Fassung, Standard `Build/Linux_C_<Fassung>`. Dort liegen auch die Spielstände dieser Fassung. Spätere Starts überschreiben dort nichts außer den korrigierten Spieldaten (SCHICK.DAT) |
 | Laufwerke in DOSBox | C: = die Kopie, D: = CD-Abbild von GOG (`game.inst`, für die CD-Musik), E: = die Fix-EXE als `BLADEM.EXE` |
+| Schiffsmusik (Fehler 415) | `TRACK16.WAV` oder die unveränderte ZIP des Schiffsmusik-Patches von NRS neben `START_HIER.md` oder in den Spielordner legen. Ab WICHTIG bekommt die CD dann einen Titel 16 (`Build/Schiffsmusik`). Ohne die Datei bleibt es bei der Händlermusik |
 | Einstellungen | `dosbox_realms1.conf` aus dem Spielordner (Grafik, Sound) wird mitgeladen, falls vorhanden. Ohne: `OHNE_GOGCONF=1 bash Linux/starten.sh wichtig` |
 | andere DOSBox | `DOSBOX=/pfad/zu/dosbox bash Linux/starten.sh wichtig` |
 | eigenes CD-Abbild | z. B. aus der alten NLT-Sammlung: `CD=~/Spiele/NLT_Images/dsa1.cue bash Linux/starten.sh wichtig` (sonst wird `game.inst` aus dem GOG-Ordner genommen) |

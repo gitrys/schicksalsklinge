@@ -82,6 +82,8 @@ def main():
         src = used.get(ALIAS.get(nr, nr), set())
         um, grund = status.get(nr, ('', ''))
         um = um or ('ja' if src else 'nein')
+        if nr == 415:
+            stufe = 'wichtig'
         if nr in (3, 333):
             stufe, src = 'wichtig', {'SCHICK.DAT.ndp'}
         if not src and um != 'nein':
@@ -101,7 +103,7 @@ def main():
     # C-Header
     L = ['/* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)',
          ' *',
-         ' * TESTSTAND (1.5u): 275 von 313 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 8 offen:',
+         ' * TESTSTAND (1.5w): 276 von 314 Korrekturen im Spiel getestet; 8 offen:',
          ' * Nr. 3, 333 und 461 bis 466, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.',
          ' *',
          ' * Stufenschalter (BCC -D..., Vorgabe: Original):',
@@ -178,7 +180,7 @@ def main():
     def zelle(t):
         return (t or '').replace('|', '/').replace('\n', ' ')
     M = ['# Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge', '',
-         '**Teststand (1.5u):** 275 von 313 Korrekturen von Andrean im Spiel getestet. 8 gelten noch als offen. '
+         '**Teststand (1.5w):** 276 von 314 Korrekturen im Spiel getestet. 8 gelten noch als offen. '
          '30 sind nicht gezielt pruefbar. '
          'Alle Nummern und Nachweise: `BUGFIXES.md`, Abschnitt Teststand.', '',
          'Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus '

@@ -7,3 +7,5 @@ dazu aus der eigenen SCHICK.DAT (MD5 e401cdc4b2ca777f526074cddf391c29) die korri
 (Datenkorrekturen aus dem Osterpatch von NRS, 2016). Die Startdateien blenden sie ueber die Spielstand-Ablage ein.
 Die Patches enthalten nur die geaenderten Bytes. Format NDP1, erzeugt mit Werkzeuge/mkpatch.py.
 Das Original wird nie veraendert.
+Schiffsmusik (Nr. 415): schiffsmusik.ps1 / schiffsmusik.py werden von den Startdateien benutzt. Liegt TRACK16.WAV oder die ZIP des
+Schiffsmusik-Patches von NRS im Hauptordner, spielt die DOS-Fassung sie ab WICHTIG auf Schiffsreisen. Musik liegt nicht bei.
