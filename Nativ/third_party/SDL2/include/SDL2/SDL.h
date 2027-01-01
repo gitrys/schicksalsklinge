@@ -71,6 +71,7 @@ typedef int32_t  Sint32;
 #define KMOD_RCTRL                    0x0080
 #define KMOD_LALT                     0x0100
 #define KMOD_RALT                     0x0200
+#define KMOD_NUM                      0x1000
 #define KMOD_SHIFT                    (KMOD_LSHIFT | KMOD_RSHIFT)
 #define KMOD_CTRL                     (KMOD_LCTRL | KMOD_RCTRL)
 #define KMOD_ALT                      (KMOD_LALT | KMOD_RALT)

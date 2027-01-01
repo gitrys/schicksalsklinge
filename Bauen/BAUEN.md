@@ -74,6 +74,19 @@ Weitere Optionen: `BAUEN.bat alles --exploits-lassen` (Fehler, die dem Spieler n
 `BAUEN.bat alles --fixflags "-DFIX_0222=0"` (einzelne Schalter übersteuern). Die EXE heißt dann trotzdem
 `BLADEM_FIX_ALLES.EXE`.
 
+## Heldenerschaffung GEN.EXE
+
+`BAUEN.bat gen` baut die Heldenerschaffung `GEN.EXE` (Version 1.05 deutsch) aus `Quelle\GEN`, unter Linux
+`python3 Bauen/bauen_gen.py`. Nötig ist dasselbe wie oben. Liegt deine `GEN.EXE` aus der GOG-Installation in `Original\`,
+wird Byte für Byte verglichen, sonst über Länge und Prüfsumme.
+
+| Ergebnis | Wo |
+|---|---|
+| gebaute EXE | `Build\GEN.EXE` (dazu `GEN.MAP`) |
+| Protokoll | `Build\bau_gen.log` |
+
+Der Quelltext stammt aus Bright-Eyes, siehe `Quelle\GEN\HERKUNFT.md`.
+
 ## Was der Bau macht
 
 | Schritt | Was passiert |
@@ -107,6 +120,7 @@ Wer eine Datei in `Quelle\` ändert, baut mit seiner Änderung. Die EXE ist dann
 | Option | Wirkung |
 |---|---|
 | `wichtig` / `alles` | zusätzlich die Fix-EXE bauen (siehe oben) |
+| `gen` | statt `BLADEM.EXE` die Heldenerschaffung `GEN.EXE` bauen (siehe oben) |
 | `--exploits-lassen`, `--fixflags "..."` | nur mit `wichtig`/`alles`, siehe oben |
 | `--sichtbar` | DOSBox-Fenster zeigen (bei DOSBox Staging und DOSBox-X immer) |
 | `--dosbox PFAD` | andere DOSBox |

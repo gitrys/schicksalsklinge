@@ -429,3 +429,8 @@ nr	titel	bereich	sicherheit	auswirkung	exploit	spieler	im_netz
 439	Tempel zeigen von der Seite eine Fachwerkwand statt ihrer Front	Städte & Orte	sicher	egal	nein	Im Vorbeigehen sieht die Eingangsseite eines Tempels aus wie ein Fachwerkhaus; erst wenn man sich davor stellt, erscheinen Torbogen und Schild. Entdeckt von MooMoo.	nein
 440	Truhenschloss nach Spielstand-Laden auf +0	Dungeons	sicher	mittel	nein	Öffnet man eine verschlossene Truhe und lädt danach einen früheren Spielstand, in dem die Truhe noch zu ist, verlangt sie nur noch Schlösser +0 (und Schlüsseltruhen keinen Schlüssel mehr). Gemeldet von Andrean (Crystals-Forum).	ja: Andrean, Crystals-Forum (11.2026)
 441	Männliche Gegner und Helden spielen beim Tod einen Frauenschrei ab	Kampf	sicher	mittel	nein	Männliche Gegner mit menschlicher Kampfgrafik (Räuber, Kultisten, Krieger, Thorwaler, Zwerge, Druiden, Magier) sowie männliche Helden spielen beim Tod den hohen Frauenschrei (FX7.VOC) statt des tiefen Todesschreis (FX8.VOC) ab. Gemeldet von Andrean (Crystals-Forum).	ja: Andrean, Crystals-Forum (20.11.2026)
+469	Orkangriff zehn Tage zu früh	Nachtrag	sicher	egal	nein	Das Spiel endet schon am 17. Peraine im Jahr 17 Hal. Die Hinweise nennen den 27.	offen
+470	Zweite Zusage beim Hetmann	Nachtrag	sicher	egal	nein	Wer den baldigen Aufbruch verspricht, erhält den Auftrag trotzdem nicht.	offen
+471	Eliane wiederholt die Frage nach ihrer Identität	Nachtrag	sicher	egal	nein	Nach der hartnäckigen Nachfrage springt Eliane zurück zur Abweisung.	offen
+472	Falsche Anrede für feste Informanten	Nachtrag	sicher	egal	nein	Auch bei bekannten Personen entscheidet ein Würfel über das Geschlecht.	offen
+473	Jurge wohnt in Skjal	Nachtrag	sicher	mittel	nein	Das Schwarze Auge am Einsiedlersee nennt Breida.	offen

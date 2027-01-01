@@ -2340,7 +2340,49 @@ Nichtmagier sammeln Zaubersteigerungen.
 
 **Nr. 417: Textfenster schließen bei jeder Taste**  
 Jede Taste schließt.  
-*Warum:* Verhalten, kein Fehler.  
+*Warum:* Verhalten, kein Fehler.
+
+## Nachtrag vom 31.12.2026 · Version 1.5y
+
+### Nr. 469: Orkangriff zehn Tage zu früh
+
+*nur in ALLES*
+
+Das Spiel endet schon am 17. Peraine im Jahr 17 Hal. Die Hinweise nennen den 27.
+
+**So prüft man es:** Ohne Sieg über den Orkchampion vom 16. auf den 17. und vom 26. auf den 27. Peraine warten. Erst beim zweiten Wechsel endet das Spiel.
+
+### Nr. 470: Zweite Zusage beim Hetmann
+
+*nur in ALLES*
+
+Wer den baldigen Aufbruch verspricht, erhält den Auftrag trotzdem nicht.
+
+**So prüft man es:** Beim Hetmann die zweite Zusage wählen und den weiteren Auftrag mit der ersten Antwort vergleichen. Beide führen zur Annahme.
+
+### Nr. 471: Eliane wiederholt die Frage nach ihrer Identität
+
+*nur in ALLES*
+
+Nach der hartnäckigen Nachfrage springt Eliane zurück zur Abweisung.
+
+**So prüft man es:** Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung.
+
+### Nr. 472: Falsche Anrede für feste Informanten
+
+*nur in ALLES*
+
+Auch bei bekannten Personen entscheidet ein Würfel über das Geschlecht.
+
+**So prüft man es:** In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen.
+
+### Nr. 473: Jurge wohnt in Skjal
+
+*ab WICHTIG*
+
+Das Schwarze Auge am Einsiedlersee nennt Breida.
+
+**So prüft man es:** Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal.
 
 ## Anhang: Durchgesehene Quellen im Netz
 

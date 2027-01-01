@@ -409,7 +409,7 @@ void DNG01_chest06_loot(struct struct_chest* chest)
 	 * in denselben Puffer: das Borland-sprintf leert das Ziel zuerst, die Vorlage war damit leer und es erschien
 	 * kein Fenster (im Original wie mit dem Bright-Eyes-Fix). */
 	print_msg_with_first_hero(get_tx(14)); /* "LEISE KNARREND ÖFFNET SICH, WIE VON GEISTERHAND,DIE TRUHE. %s ENTNI..." */
-#else
+#elif defined(__BORLANDC__)
 	sprintf(g_text_output_buf, get_tx(14), 10); /* "LEISE KNARREND ÖFFNET SICH, WIE VON GEISTERHAND,DIE TRUHE. %s ENTNI..." */
 	print_msg_with_first_hero(g_text_output_buf);
 #endif

@@ -667,7 +667,12 @@ void tevent_144(void)
 
 				gs_town_loc_type = LOCTYPE_NONE;
 				gs_npc_months = 200;
+#if FIX_0468
+			/* Fix 468: "VERLASSEN / LADEN" ist keine Niederlage, die Hauptschleife fragt gleich nach dem Spielstand */
+			} else if (g_game_state != GAME_STATE_FIGQUIT) {
+#else
 			} else {
+#endif
 				/* you lost the final fight */
 				GUI_output(get_tx2(18)); /* "<BRAZORAGHS WILLE HAT TRIUMPHIERT! NICHTS KANN UNS AUFHALTEN! UND I..." */
 				g_game_state = GAME_STATE_DEAD;

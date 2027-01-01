@@ -1478,9 +1478,19 @@ extern "C" int dsa_run_original_intro(void) {
     int64_t ziel = 0;
     const int64_t step_cycles = CPU_HZ / VSYNC_HZ; // ~357142 Befehle pro 70-Hz-Frame
 
+    /* Die Musik laeuft in echter Zeit, also muss es der Vorspann auch: Es laufen so viele
+     * 70-Hz-Bilder, wie seit dem Start vergangen sind. Ein fester Schritt je Durchlauf hinkt
+     * nach, weil das Warten unter Windows rund 15,6 statt 14,3 ms dauert. */
+    const uint32_t start_ms = dsa_platform_get_ticks_ms();
+    int64_t bilder = 0;
+
     while (!vm.beendet) {
-        ziel += step_cycles;
-        vm.laufen(ziel);
+        const uint32_t vergangen_ms = dsa_platform_get_ticks_ms() - start_ms;
+        const int64_t bilder_soll = (int64_t)vergangen_ms * VSYNC_HZ / 1000 + 1;
+        for (; bilder < bilder_soll && !vm.beendet; ++bilder) {
+            ziel += step_cycles;
+            vm.laufen(ziel);
+        }
 
         unsigned char *vram = dsa_platform_get_vram();
         if (vram) {

@@ -365,6 +365,15 @@ void inc_talent_novice(struct struct_hero *hero, const signed int talent_id)
 	signed int done = 0;
 	signed int randval;
 
+#if !defined(__BORLANDC__)
+	/* Nativ: vor dem ersten Stufenanstieg zeigt g_inc_talents_counter noch auf NULL (Harikas Abschied, Nr. 460) */
+	static struct inc_states nativ_counter[TA__END];
+
+	if (!g_inc_talents_counter || g_inc_talents_counter == nativ_counter) {
+		nativ_counter[talent_id].tries = 0;
+		g_inc_talents_counter = nativ_counter;
+	}
+#endif
 	while (!done) {
 
 		/* leave the loop if 3 tries failed or the talent value is 18 */

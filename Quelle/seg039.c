@@ -399,7 +399,12 @@ void FIG_init_enemies(void)
 	/* Fill the tables with new values */
 	for (i = 0; i < 20; i++) {
 
+#if FIX_TESTCHANCEN
+		/* Testfassung: Zwingfeste DTHO14, Ebene 1, Felder (10,1) und (13,4): nur ein Gegner, siehe unten */
+		if (g_current_fight->enemies[i].monster_id && !(g_current_fight_id == FIGHT_ID_DTHO14 && i)) {
+#else
 		if (g_current_fight->enemies[i].monster_id) {
+#endif
 
 #if FIX_TESTCHANCEN
 			/* Testfassung: Zwingfeste (0,1,2) DTHO05 mit Druide (Spruchbuch 1: Boeser Blick, Nr. 31)
@@ -409,6 +414,9 @@ void FIG_init_enemies(void)
 					g_current_fight->enemies[i].round_appear);
 				g_enemy_sheets[i].le_orig = g_enemy_sheets[i].le = 60;
 				g_enemy_sheets[i].ae_orig = g_enemy_sheets[i].ae = 120;
+			} else if (g_current_fight_id == FIGHT_ID_DTHO14) {
+				/* Testfassung: der Lindwurm (Nr. 462) hat im Spiel keinen bekannten Ausloeser */
+				fill_enemy_sheet(i, MONSTER_ID_LINDWURM, g_current_fight->enemies[i].round_appear);
 			} else {
 				fill_enemy_sheet(i, g_current_fight->enemies[i].monster_id, g_current_fight->enemies[i].round_appear);
 			}

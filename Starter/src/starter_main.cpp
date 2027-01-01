@@ -3064,7 +3064,11 @@ static inline bool point_in_rect(int px, int py, int rx, int ry, int rw, int rh)
 
 /* Kopfzeile (NACHTRAG 1 Etappe 6: Sprachumschalter entfernt, nur "Hilfe (F1)" rechts oben) */
 /* Versionsnummer des Starters (Aenderungen: AENDERUNGEN.md im Paket) */
+#ifdef _WIN32
 #define STARTER_VERSION "1.7"
+#else
+#define STARTER_VERSION "1.7.1"
+#endif
 #ifndef _WIN32
 static const char *const DOS_HINWEIS = "DOS-Fassung: Patchen und DOSBox gehen nur im Starter für Windows. Hier bitte Linux oder Browser wählen.";
 #endif
@@ -3073,6 +3077,11 @@ static const int HDR_HELP_X = 905;
 static const int HDR_HELP_Y = 29;
 static const int HDR_HELP_W = 104;
 static const int HDR_HELP_H = 37;
+#ifndef _WIN32
+/* Knopf "Beenden (Esc)" links neben der Hilfe: Im Spielmodus des Steam Decks hat das Fenster kein X. */
+static const int HDR_ENDE_X = 773;
+static const int HDR_ENDE_W = 122;
+#endif
 
 static void render_background_and_header(const char *subtitle, std::string *out_tooltip = NULL) {
     (void)out_tooltip;
@@ -3360,6 +3369,10 @@ static void render_screen_select_game(void) {
           "Unified Launcher – configure and start each game on its own card"),
         &active_tooltip
     );
+#ifndef _WIN32
+    draw_button(HDR_ENDE_X, HDR_HELP_Y, HDR_ENDE_W, HDR_HELP_H, "Beenden (Esc)", false, true, false,
+                !g_help_active && !g_modal_active && !g_fp_active && g_open_dd_game < 0, FONT_15, false);
+#endif
 
     /* ---------------------------------------------------------------------
      * Die 3 Spielkarten (x=14, y=147 + i*162, w=1012, h=150)
@@ -3861,6 +3874,12 @@ static void render_screen_settings(void) {
     } else if (!g.gamedir_valid) {
         save_info = L("Spieldaten fehlen – Bitte den Original-Spielordner auswählen",
                       "Game data missing – Please select your original game folder");
+#ifndef _WIN32
+    } else if (g.teil == 1) {
+        /* Unter Linux benutzt Teil 1 immer den eigenen Ordner, auch wenn der Spielordner beschreibbar ist. */
+        save_info = L("Spieldaten gefunden  |  Spielstände liegen beim Starter in Schicksalsklinge/Nativ/Spielstaende",
+                      "Game data found  |  Savegames are stored in Schicksalsklinge/Nativ/Spielstaende");
+#endif
     } else if (g.gamedir_writable) {
         save_info = L("Spieldaten gefunden  |  Spielstände werden im Spielordner gespeichert",
                       "Game data found  |  Savegames are stored in the game folder");
@@ -7739,6 +7758,13 @@ static void handle_mouse_click(int mx, int my, bool &running) {
     }
 
     if (g_screen == SCREEN_SELECT_GAME) {
+#ifndef _WIN32
+        if (point_in_rect(mx, my, HDR_ENDE_X, HDR_HELP_Y, HDR_ENDE_W, HDR_HELP_H)) {
+            save_einstellungen_ini();
+            running = false;
+            return;
+        }
+#endif
         /* Falls eine Anzeige-Klappliste offen ist, zuerst Klicks im Klapplisten-Menue auswerten */
         if (g_open_dd_game >= 0 && g_open_dd_game < (int)g_games.size()) {
             int ddx = 0, ddy = 0, ddw = 0, ddh = 0;

@@ -179,7 +179,11 @@ void THO_hetmann(void)
 						get_tx2(18)); /* "<GUT, WIR BRECHEN AUF, SOBALD ES GEHT.>" */
 			} while (answer == -1);
 
+#if FIX_0470
+			if (answer == 1 || answer == 2) { /* Auch die zweite Antwort sagt den Aufbruch zu. */
+#else
 			if (answer == 1) {
+#endif
 				GUI_dialogbox((unsigned char*)g_dtp2, get_tx2(85), get_tx2(19), 0); /* "HETMANN TRONDE" / "<DER SEGEN SWAFNIRS UND DER ZWÖLFE MÖGEN E..." */
 
 				gs_got_main_quest = 1;

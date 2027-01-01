@@ -158,8 +158,8 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 435	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)
 436	nein	Puffergrenze; braucht eine andere Aufteilung der Textpuffer (Speicherplan)
 437	ja	gemeldet von siebenstreich im Crystals-Forum (05.11.2026)
-438	ja	entdeckt von MooMoo (05.11.2026); Grafik nicht neu, Spalten der vorhandenen Bilder umgeordnet
-439	ja	entdeckt von MooMoo (05.11.2026); Seitenansicht aus der vorhandenen Tempelfront erzeugt
+438	ja	entdeckt von MiauKuh (05.11.2026); Grafik nicht neu, Spalten der vorhandenen Bilder umgeordnet
+439	ja	entdeckt von MiauKuh (05.11.2026); Seitenansicht aus der vorhandenen Tempelfront erzeugt
 440	ja	gemeldet von Andrean im Crystals-Forum (11.2026)
 441	ja	gemeldet von Andrean im Crystals-Forum (20.11.2026)
 459	ja	ESC an jeder der drei Auswahlen bricht die neue Einteilung ab und stellt alle bisherigen Wachen und Wachstatus wieder her.
@@ -170,4 +170,6 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 464	ja	Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken.
 465	ja	Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt.
 466	ja	Beim Werfen beider Speere gilt Wurfwaffen.
+467	ja	Datenpatch SCHICK.DAT.ndp, alle Stellen in Werkzeuge/textkorrekturen.tsv
+468	ja	"Verlassen / Laden" im Endkampf ist keine Niederlage.
 161	kein Fehler	Kein Fehler im Original. SCHICKM.EXE vergleicht bei 422C6 und 42354 hex AL mit dem Byte DS 66D0. Der Port bildet den Bytevergleich in allen Stufen nach.

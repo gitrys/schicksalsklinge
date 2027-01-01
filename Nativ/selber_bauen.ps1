@@ -30,15 +30,9 @@ Write-Host " (Kein Python erforderlich)" -ForegroundColor Cyan
 Write-Host "=================================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# 1. Optional: DOS-Bugfix-Paket patchen, falls Patch\patchen.ps1 vorhanden ist
-$DosPatchPs1 = Join-Path $RootDir "Patch\patchen.ps1"
-if ((Test-Path $DosPatchPs1) -and -not (Test-Path (Join-Path $RootDir "Build\BLADEM_FIX_WICHTIG.EXE"))) {
-    Write-Host "[DOS] Erzeuge DOS-Bugfix-EXEs aus deiner GOG-Installation (Patch\patchen.ps1)..." -ForegroundColor Yellow
-    try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $DosPatchPs1
-    } catch {
-        Write-Host "      Hinweis: DOS-Patch uebersprungen ($($_.Exception.Message))." -ForegroundColor DarkYellow
-    }
+# 1. Die DOS-Bugfix-EXEs entstehen mit PATCHEN.bat (braucht den Spielordner)
+if ((Test-Path (Join-Path $RootDir "PATCHEN.bat")) -and -not (Test-Path (Join-Path $RootDir "Build\BLADEM_FIX_WICHTIG.EXE"))) {
+    Write-Host "[DOS] Fuer die DOS-Fassung zusaetzlich PATCHEN.bat doppelklicken." -ForegroundColor Yellow
     Write-Host ""
 }
 
@@ -220,9 +214,16 @@ if (Test-Path $StarterCpp) {
     Write-Host ""
     Write-Host "[Starter] Kompiliere NORDLANDTRILOGIE.EXE aus Starter\src\starter_main.cpp..." -ForegroundColor Cyan
     $StarterExe = Join-Path $RootDir "NORDLANDTRILOGIE.EXE"
-    & g++.exe -m32 -std=c++17 -O2 -Wall -Wextra -mwindows -static -static-libgcc -static-libstdc++ `
-        $StarterCpp -o $StarterExe -lgdi32 -luser32 -lshell32 -lole32 -luuid -lcomdlg32
+    $StarterSrc = Join-Path $RootDir "Starter\src"
+    $StarterSdl = Join-Path $BuildRoot "starter_sdl2.o"
+    & gcc.exe -m32 -std=gnu99 -O2 -w "-I$StarterSrc" -c (Join-Path $StarterSrc "sdl2_win32_provider.c") -o $StarterSdl
     if ($LASTEXITCODE -eq 0) {
+        & g++.exe -m32 -std=c++17 -O2 -w -mwindows -static -static-libgcc -static-libstdc++ "-I$StarterSrc" `
+            $StarterCpp $StarterSdl -o $StarterExe -lgdi32 -luser32 -lshell32 -lole32 -luuid -lwinmm -lcomdlg32
+    }
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "      Der Starter liess sich nicht bauen. Die Spielprogramme sind fertig, bitte per .bat starten." -ForegroundColor Yellow
+    } else {
         if ($RootDir -ne $NativDir) {
             Copy-Item $StarterExe (Join-Path $NativDir "NORDLANDTRILOGIE.EXE") -Force
         }
@@ -245,7 +246,11 @@ Write-Host "   - NORDLANDTRILOGIE.EXE (Auswahl-Starter fuer Windows & DOS)" -For
 Write-Host "   - oder direkt per .bat (ganz ohne Starter):" -ForegroundColor Green
 Write-Host "     Schicksalsklinge_starten_WICHTIGE_FIXES.bat" -ForegroundColor Green
 Write-Host "     Schicksalsklinge_starten_ALLE_FIXES.bat" -ForegroundColor Green
-Write-Host "     BLADEM_FIX_WICHTIG_STARTEN.bat (DOSBox)" -ForegroundColor Green
+Write-Host "     BLADEM_FIX_WICHTIG_STARTEN.bat (DOSBox, nach PATCHEN.bat)" -ForegroundColor Green
+if (Test-Path (Join-Path $RootDir "Quelle\GEN\gen105de.c")) {
+    Write-Host " Die Heldenerschaffung steckt schon in den SCHICK_PORT-Programmen." -ForegroundColor Green
+    Write-Host " Die alte GEN.EXE fuer DOS baut Bauen\BAUEN.bat gen (Python und Borland C++ 3.1 noetig)." -ForegroundColor Green
+}
 Write-Host "=================================================================" -ForegroundColor Green
 if (-not $OhnePause) {
     Write-Host ""

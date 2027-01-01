@@ -138,6 +138,27 @@ int  dsa_platform_get_sfx_volume(void);
 void dsa_platform_set_dump_wav(const char *path);
 void dsa_platform_get_audio_stats(uint32_t *out_mixed_frames, uint32_t *out_music_notes, uint32_t *out_voc_plays, int *out_peak_sample);
 
+#ifdef __EMSCRIPTEN__
+void dsa_platform_sync_savegames(void);
+
+/* Browser-/WebAssembly-Bruecke (W2..W7) */
+void     dsa_web_inject_mouse(int x, int y, int moved, int left_click, int right_click);
+void     dsa_web_inject_key(int bios_key);
+uint32_t dsa_web_get_poll_step(void);
+uint32_t dsa_web_get_audio_frames(void);
+uint32_t dsa_web_get_music_notes(void);
+uint32_t dsa_web_get_voc_plays(void);
+uint32_t dsa_web_get_audio_underruns(void);
+double   dsa_web_get_max_switch_block_ms(void);
+double   dsa_web_get_last_switch_block_ms(void);
+void     dsa_web_reset_audio_perf_stats(void);
+void     dsa_web_set_probenlog(int enabled);
+int      dsa_web_get_probenlog(void);
+void     dsa_web_set_volume(int vol_0_100);
+int      dsa_web_get_volume(void);
+void     dsa_web_reload_savegame_names(void);
+#endif
+
 /* Werkzeuge W1 (Absturz-Logger), W2 (Stub-Waechter), W3 (Abdeckung), W4 (Record/Replay) */
 extern const char *g_dsa_last_func;
 extern int         g_dsa_coverage_enabled;

@@ -151,7 +151,7 @@ void FIG_find_path_to_target_backtrack(int8_t *dist_table_ptr, signed int target
 	signed int success;
 	signed int lowest_num_viewdir_changes;
 	signed int num_viewdir_changes;
-#if !FIX_0024
+#if !FIX_0024 && defined(__BORLANDC__)
 	/* potential Original-Bug:
 	 * best_viewdir is not initialized and may stay so in case that FIG_find_path_to_target_backtrack
 	 * is called with equal target and hero/enemy position.

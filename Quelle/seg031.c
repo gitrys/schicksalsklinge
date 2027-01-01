@@ -31,7 +31,11 @@ struct tlk_option {
 	signed int txt, goto_state;
 };
 
+#if FIX_0472
+const struct struct_informer_tab g_informer_tab[15] = {
+#else
 static const struct struct_informer_tab g_informer_tab[15] = {
+#endif
 /* { name_id, town_id, unkn} */
 /* unkn ist bei Yasma, Ragna, Eliane, Swafnild und Algrid 1: vermutlich das Geschlecht (1 = weiblich); wird nicht gelesen */
 	{ 700, TOWN_ID_SKJAL      , 0 }, // INFORMER_ID_JURGE

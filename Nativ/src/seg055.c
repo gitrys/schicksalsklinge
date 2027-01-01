@@ -232,7 +232,7 @@ void do_merchant(void)
 
 			set_audio_track(ARCHIVE_FILE_TERMS_XMI);
 
-#if !FIX_0338
+#if !FIX_0338 && defined(__BORLANDC__)
 			GUI_print_loc_line(gs_town_loc_type == LOCTYPE_MARKET ? get_ttx(679) : (gs_town_typeindex == MERCHANT_TYPEINDEX_STREET_MERCHANT ?  get_ttx(46) : get_tx(gs_town_locdata))); /* "EIN STAND AUF DEM MARKTPLATZ" / "STRASSENHÄNDLER" */
 #else
 			/* Fix 338: auch Treborn Kolbergs Laden (unterwegs) heisst "STRASSENHAENDLER", nicht wie ein Ort der Stadt-LTX */

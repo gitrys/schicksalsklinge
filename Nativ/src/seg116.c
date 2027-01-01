@@ -683,7 +683,12 @@ void tevent_144(void)
 
 				gs_town_loc_type = LOCTYPE_NONE;
 				gs_npc_months = 200;
+#if FIX_0468
+			/* Fix 468: "VERLASSEN / LADEN" ist keine Niederlage, die Hauptschleife fragt gleich nach dem Spielstand */
+			} else if (g_game_state != GAME_STATE_FIGQUIT) {
+#else
 			} else {
+#endif
 				/* you lost the final fight */
 				GUI_output(get_tx2(18)); /* "<BRAZORAGHS WILLE HAT TRIUMPHIERT! NICHTS KANN UNS AUFHALTEN! UND I..." */
 				g_game_state = GAME_STATE_DEAD;
@@ -798,7 +803,7 @@ void tevent_136(void)
 	dsa_trace_enter(1162, "seg116:tevent_136");
 	if (gs_met_unicorn_flag && gs_got_main_quest && gs_unicorn_get_map && !gs_unicorn_timer_hours) {
 
-#if FIX_0414
+#if FIX_0414 || !defined(__BORLANDC__)
 		/* Fix 414: Heldenzeiger aus der gespeicherten Heldenposition neu setzen, der Speicherzeiger im Spielstand gilt nach dem Laden nicht mehr */
 		gs_unicorn_hero_ptr = (uint8_t*)get_hero(gs_unicorn_hero_pos);
 #endif

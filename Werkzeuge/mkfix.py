@@ -103,8 +103,8 @@ def main():
     # C-Header
     L = ['/* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)',
          ' *',
-         ' * TESTSTAND (1.5w): 276 von 314 Korrekturen im Spiel getestet; 8 offen:',
-         ' * Nr. 3, 333 und 461 bis 466, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.',
+         ' * TESTSTAND (1.5x): 281 von 316 Korrekturen im Spiel getestet; 5 offen:',
+         ' * Nr. 3, 333, 462, 467 und 468. Weitere 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.',
          ' *',
          ' * Stufenschalter (BCC -D..., Vorgabe: Original):',
          ' *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)',
@@ -180,7 +180,7 @@ def main():
     def zelle(t):
         return (t or '').replace('|', '/').replace('\n', ' ')
     M = ['# Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge', '',
-         '**Teststand (1.5w):** 276 von 314 Korrekturen im Spiel getestet. 8 gelten noch als offen. '
+         '**Teststand (1.5x):** 281 von 316 Korrekturen im Spiel getestet. 5 gelten noch als offen. '
          '30 sind nicht gezielt pruefbar. '
          'Alle Nummern und Nachweise: `BUGFIXES.md`, Abschnitt Teststand.', '',
          'Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus '

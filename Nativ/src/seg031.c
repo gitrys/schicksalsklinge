@@ -341,6 +341,12 @@ char* load_current_town_gossip(void)
 	signed int gossip_id;
 	char **ptr;
 
+#if !defined(__BORLANDC__)
+	static char nativ_empty[250];
+
+	/* Nativ: Zeiger der vorigen Datei loeschen, siehe unten (Nr. 333) */
+	memset(g_buffer9_ptr3, 0, 250 * sizeof(char*));
+#endif
 	/* load TOWN.LTX */
 	/* (die LTX-Datei der aktuellen Stadt, nach g_buffer9_ptr3) */
 	load_ltx(gs_town_id + ARCHIVE_FILE_CITY_LTX);
@@ -354,6 +360,11 @@ char* load_current_town_gossip(void)
 	/* get some gossip */
 	gossip_id = get_tavern_gossip();
 
+#if !defined(__BORLANDC__)
+	/* Nativ: SERSKE.LTX hat ohne Datenkorrektur 333 zu wenig Texte. Leerer Text statt Absturz, je Nummer an
+	 * einer anderen Adresse: seg060.c fragt so lange nach, bis es zwei verschiedene Zeiger hat */
+	if (!ptr[gossip_id]) return &nativ_empty[gossip_id];
+#endif
 	/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */
 	return ptr[gossip_id];
 }

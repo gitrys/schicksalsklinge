@@ -246,6 +246,12 @@ void talk_tavern(void)
 
 			} else if (txt_id == 115) {
 
+#if FIX_0472
+				extern const struct struct_informer_tab g_informer_tab[15];
+				if (gs_current_informer >= 1 && gs_current_informer <= 15)
+					gs_tlk_tav_informersex = 1 + g_informer_tab[gs_current_informer - 1].unkn;
+				else
+#endif
 				gs_tlk_tav_informersex = random_schick(2);
 
 				sprintf(text_buffer, format,

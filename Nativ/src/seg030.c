@@ -215,6 +215,11 @@ void do_talk(const signed int talk_id, const signed int tlk_informer)
 	do {
 		answer = optioncount = 0;
 		state_ptr = &((struct struct_dialog_state*)states_tab)[g_dialog_state];
+#if FIX_0471
+		/* Eliane: Wer sich nach erneutem Klopfen vorstellt, kommt wie beim ersten Mal zu Zustand 7. */
+		if (g_tlk_id == 9 && !tlk_informer && g_dialog_state == 10 && state_ptr->state1 == 9)
+			state_ptr->state1 = 7;
+#endif
 
 		if (state_ptr->txt_id1) optioncount++;
 		if (state_ptr->txt_id2) optioncount++;

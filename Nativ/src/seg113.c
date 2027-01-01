@@ -66,7 +66,7 @@ void tevent_080(void)
 		{
 			gs_tevent080_tatzelwurm = 1;
 
-#if FIX_0163
+#if FIX_0163 || !defined(__BORLANDC__)
 			/* Fix 163: ohne Jaeger (hero == NULL) den ersten verfuegbaren Helden nennen */
 			if (hero == NULL) {
 				hero = get_first_hero_available_in_group();
@@ -337,7 +337,7 @@ void tevent_098(void)
 			GUI_output(get_tx2(33)); /* "DER BACH IST BITTERKALT UND MEHR ALS EINMAL NEHMT IHR EIN UNFREIWIL..." */
 
 			/* Original-Bug: hero not initialized */
-#if FIX_0164
+#if FIX_0164 || !defined(__BORLANDC__)
 			/* Fix 164: Held ist hier nicht gesetzt - den ersten verfuegbaren nehmen */
 			/* Original-Bugfix: take the leader of the group */
 			hero = get_first_hero_available_in_group();

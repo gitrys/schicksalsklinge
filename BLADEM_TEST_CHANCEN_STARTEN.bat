@@ -12,7 +12,8 @@ rem    Nr. 36) sowie auf der Route Phexcaer-Skelellen die Olimone-Begegnung
 rem    sofort bei Meile 1 (Nr. 171), dazu (ab 1.5q) der Taschendieb in den vier
 rem    grossen Staedten etwa 1:9 je Schritt (Nr. 64), dazu (ab 1.5r) in der
 rem    Speisekammer der Alten Zwingfeste (Ebene 1, Feld 7,6, Blick Nord) zuerst
-rem    eine Testtruhe mit langen Gegenstandsnamen (Nr. 216).
+rem    eine Testtruhe mit langen Gegenstandsnamen (Nr. 216), dazu (ab 1.5x) auf
+rem    Ebene 1, Felder (10,1) und (13,4) ein einzelner Lindwurm (Nr. 462).
 rem  NUR ZUM PRUEFEN, NICHT ZUM NORMALEN SPIELEN. Das Probenlog ist immer an.
 rem  Spielstaende landen in Build\Testspielstaende_Test_Chancen. Beim Start
 rem  kommen die Spielstaende der ALLES-Fassung dazu (nur fehlende Dateien),

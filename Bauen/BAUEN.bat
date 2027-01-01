@@ -4,6 +4,7 @@ rem Sucht Python und startet bauen.py. Ergebnis: ..\Build\BLADEM.EXE und ..\Buil
 rem   BAUEN.bat wichtig   zusaetzlich ..\Build\BLADEM_FIX_WICHTIG.EXE (Fehlerbehebungen kritisch + mittel)
 rem   BAUEN.bat alles     zusaetzlich ..\Build\BLADEM_FIX_ALLES.EXE   (alle Fehlerbehebungen)
 rem   BAUEN.bat probenlog zusaetzlich ..\Build\BLADEM_ORIGINAL_PROBENLOG.EXE (Original ohne Behebungen, nur Probenlog)
+rem   BAUEN.bat gen       baut statt BLADEM.EXE die Heldenerschaffung ..\Build\GEN.EXE (Quelltext: ..\Quelle\GEN)
 rem   (Teststand: im Spiel getestet, siehe BUGFIXES.md, Abschnitt Teststand; Liste: FIXES.md)
 setlocal
 cd /d "%~dp0"
@@ -30,6 +31,7 @@ exit /b 1
 
 echo Python: %PY%
 echo.
+if /i "%~1"=="gen" goto gen
 %PY% -X utf8 "%~dp0bauen.py" %*
 set RC=%errorlevel%
 echo.
@@ -38,6 +40,16 @@ if "%RC%"=="0" if /i "%~1"=="wichtig" echo Fix-EXE: ..\Build\BLADEM_FIX_WICHTIG.
 if "%RC%"=="0" if /i "%~1"=="alles" echo Fix-EXE: ..\Build\BLADEM_FIX_ALLES.EXE - starten mit BLADEM_FIX_ALLES_STARTEN.bat
 if "%RC%"=="0" if /i "%~1"=="probenlog" echo EXE: ..\Build\BLADEM_ORIGINAL_PROBENLOG.EXE - starten mit BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat
 if not "%RC%"=="0" echo Nicht bytegleich oder abgebrochen - Protokoll: ..\Build\bau.log
+echo.
+pause
+exit /b %RC%
+
+:gen
+%PY% -X utf8 "%~dp0bauen_gen.py" %2 %3 %4 %5 %6 %7 %8 %9
+set RC=%errorlevel%
+echo.
+if "%RC%"=="0" echo Fertig. Ergebnis: ..\Build\GEN.EXE
+if not "%RC%"=="0" echo Nicht bytegleich oder abgebrochen - Protokoll: ..\Build\bau_gen.log
 echo.
 pause
 exit /b %RC%

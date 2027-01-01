@@ -214,8 +214,6 @@ static inline void clrscr(void) { }
 #define KEY_3       (0x04)
 #define KEY_4       (0x05)
 #define KEY_5       (0x06)
-#define KEY_6       (0x07)
-#define KEY_7       (0x08)
 #define KEY_DC1     (0x11)
 #define KEY_RET     (0x1c)
 #define KEY_J       (0x24)
@@ -426,52 +424,6 @@ static const struct struct_reqs g_reqs_orig[13][6] = {
 	{ {4, 13}, {5, 12}, {10, 0x80 | 4}, {-1, 0}, },
 	{ {4, 13}, {5, 13}, {10, 0x80 | 4}, {-1, 0}, },
 };
-
-/* attribute reqirements from SCHICK
- * as used in the german handbook */
-static const struct struct_reqs g_reqs_hb_de[13][6] = {
-	{ {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0} },	//DUMMY
-
-	{ {0, 12}, {3, 13}, {4, 13}, {-1, 0}, },
-	{ {4, 12}, {5, 12}, {-1, 0}, {-1, 0}, },
-	{ {0, 13}, {6, 12}, {13, 0x80 | 4}, {-1, 0}, }, // like original
-
-	{ {0, 12}, {3, 13}, {4, 13}, {-1, 0}, },	// like original
-	{ {0, 12}, {6, 13}, {7,  7}, {-1, 0}, },	// like original
-	{ {3, 12}, {6, 13}, {10, 7}, {-1, 0}, },
-
-	{ {2, 13}, {5, 12}, {8,  0x80 | 4}, {-1, 0}, },	// like original
-	{ {0, 13}, {1, 12}, {11, 0x80 | 4}, {-1, 0}, },	// like original
-	{ {1, 13}, {2, 12}, {7,  0x80 | 4}, {-1, 0}, }, // like original
-
-	{ {1, 13}, {4, 12}, {10, 0x80 | 4}, {-1, 0}, },	// like original
-	{ {4, 13}, {5, 12}, {10, 0x80 | 4}, {-1, 0}, },	// like original
-	{ {4, 13}, {5, 12}, {10, 0x80 | 4}, {-1, 0}, },
-};
-
-/* attribute reqirements from SCHWEIF/RIVA as found out by Kunar
- * http://nlt-wiki.crystals-dsa-foren.de/doku.php/spielhilfen/mindestwerte_fuer_die_heldengenerierung */
-static const struct struct_reqs g_reqs_follow[13][6] = {
-	{ {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0} },	//DUMMY
-
-	{ {0, 11}, {3, 12}, {4, 13}, {7, 7}, {-1, 0}, {-1, 0}, },
-	{ {4, 12}, {5, 12}, {9, 7},  {-1, 0}, {-1, 0}, {-1, 0}, },		// like original
-	{ {0, 12}, {4, 11}, {6, 12}, {13, 0x80 | 5}, {-1, 0}, {-1, 0}, }, 	// like DSA3
-
-	{ {0, 13}, {3, 12}, {4, 11}, {10, 7}, {-1, 0}, {-1, 0}, },		// like DSA3
-	{ {0, 11}, {4, 11}, {6, 12}, {7, 6}, {9, 4}, {-1, 0}, },		// like DSA3
-	{ {3, 12}, {6, 12}, {10, 7}, {-1, 0}, {-1, 0}, {-1, 0}, },
-
-	{ {2, 13}, {5, 12}, {8,  0x80 | 4}, {-1, 0}, {-1, 0}, {-1, 0}, }, 	// like original
-	{ {0, 13}, {1, 12}, {11, 0x80 | 4}, {-1, 0}, {-1, 0}, {-1, 0}, }, 	// like original
-	{ {1, 13}, {2, 12}, {7,  0x80 | 4}, {12, 6}, {-1, 0}, {-1, 0}, }, 	// like DSA3
-
-	{ {2, 12}, {4, 12}, {5, 13}, {10, 0x80 | 4}, {-1, 0}, {-1, 0}, },
-	{ {2, 12}, {4, 13}, {5, 13}, {7, 0x80 | 4}, {10, 0x80 | 4}, {-1, 0}, },
-	{ {2, 13}, {4, 13}, {5, 13}, {7, 0x80 | 4}, {10, 0x80 | 4}, {13, 0x80 | 4}, },
-};
-
-static int g_requirement_table = 0;
 
 static const signed char g_skills[13][52] = {
 	/* DUMMY */
@@ -1238,7 +1190,7 @@ struct type_bitmap {
 
 static const struct type_bitmap g_type_bitmap = { {0} };
 
-static const char g_str_version[] = "V1.07";
+static const char g_str_version[] = "V1.05";
 
 /* COLOR MANAGEMENT VARIABLES */
 
@@ -1389,8 +1341,6 @@ static unsigned char *g_name_bar;
 static unsigned char *g_arrow_area;
 static unsigned char *g_mr_bar;
 static unsigned char *g_popup_box;
-
-static int g_use_solid_bg = 0;
 static int g_fg_color[4] = {0xff, 0xc8, 0xc9, 0xca}; /* {WHITE, RED, YELLOW, BLUE} */
 static int g_bg_color = 0; /* BLACK */
 static signed short g_col_index;
@@ -1414,19 +1364,9 @@ static inline char* get_text(signed short no) {
 #define get_text(no) (g_texts[no])
 #endif
 
-static char g_txt_no285_de[] = "SIE BENUTZEN JETZT DIE \xf1 DT. HANDBUCHVERSION\xf0 DER ATTRIBUTWERTE.";
-static char g_txt_no286_de[] = "SIE BENUTZEN JETZT DIE \xf1SCHWEIFVERSION\xf0 DER ATTRIBUTWERTE.";
-static char g_txt_no287_de[] = "SIE BENUTZEN JETZT DIE \xf1ORIGINALVERSION\xf0 DER ATTRIBUTWERTE.";
 
-static char g_txt_no290_de[] = "W\x8eHLEN SIE DAS ZU SPEICHERNDE AUSGABEFORMAT.";
-static char g_txt_no291[] = "DE_CD / EN_DISK (1754 BYTE)";
-static char g_txt_no292[] = "DE_DISK (1738 BYTE)";
 
-static char g_txt_no285_en[] = "YOU NOW USE THE \xf1GERMAN HANDBOOK VERSION\xf0 OF THE ATTRIBUTE VALUES.";
-static char g_txt_no286_en[] = "YOU NOW USE THE \xf1STARTRAIL VERSION\xf0 OF THE ATTRIBUTE VALUES.";
-static char g_txt_no287_en[] = "YOU NOW USE THE \xf1ORIGINAL VERSION\xf0 OF THE ATTRIBUTE VALUES.";
 
-static char g_txt_no290_en[] = "SELECT THE OUTPUT FORMAT.";
 
 static signed char g_in_intro;
 
@@ -1553,15 +1493,6 @@ static void gen_free(unsigned char *p)
 		free(p);
 		g_allocs--;
 	}
-}
-
-/**
- * \brief print memory stats
- */
-static void gen_memstat(char *str)
-{
-	sprintf(str, "\xf1MEMSTAT\xf0@@NR ALLOCS \xf2%d\xf0@@MAX MEM USAGE \xf2%ld\xf0 KB\xd",
-		       g_allocs, g_max_mem_usage / 1024);
 }
 
 /**
@@ -1792,6 +1723,10 @@ static signed short random_gen(const signed short n)
 	retval = gen_rotl(retval, 3);
 	g_random_gen_seed = retval;
 
+#if FIX_BUGS < 1
+	/* Fehler des Originals: 16-Bit-abs(-32768) bleibt negativ (1 von 65536 Wuerfen) */
+	if (retval == -32768) return -(32768 % n) + 1;
+#endif
 	return abs(retval) % n + 1;
 }
 
@@ -2771,8 +2706,6 @@ static int sdl_event_loop(const int cmd)
 					case SDLK_3:        return (KEY_3 << 8) | 0x33; break; //OK
 					case SDLK_4:        return (KEY_4 << 8) | 0x34; break; //OK
 					case SDLK_5:        return (KEY_5 << 8) | 0x35; break; //OK
-					case SDLK_6:   	    return (KEY_6 << 8) | 0x36; break; //OK
-					case SDLK_7:   	    return (KEY_7 << 8) | 0x37; break; //OK
 					case SDLK_KP_ENTER:
 					case SDLK_RETURN:   return (KEY_RET << 8) | 0x0d; break; //OK
 					case SDLK_j:        return (KEY_J << 8) | 0x6a; break; //OK
@@ -2848,9 +2781,6 @@ static signed short get_bioskey(const int cmd)
 	} else if (cmd == 0) {
 		if (dsa_platform_key_ready()) {
 			unsigned short k = dsa_platform_key_read();
-			if ((k & 0xff) == 'y' || (k & 0xff) == 'Y' || (k & 0xff) == 'z' || (k & 0xff) == 'Z') {
-				k = (KEY_Y << 8) | (k & 0xff);
-			}
 			return (signed short)k;
 		}
 		return 0;
@@ -2887,10 +2817,6 @@ static void handle_input(void)
 		if (l_key_ext == KEY_J)
 			l_key_ext = KEY_Y;
 
-		/* exit Program with CRTL+Q */
-		if ((g_in_key_ascii == KEY_DC1) && !g_in_intro) {
-			return;
-		}
 	}
 
 	/* mouse events */
@@ -3208,27 +3134,6 @@ static int load_essential_files(void)
 
 		split_textbuffer(g_texts, g_buffer_text, len);
 		dsa_platform_mod_texte("GENTEXT", g_texts, g_buffer_text, len);
-
-		/* set additional strings */
-		if (g_dsagen_lang == LANG_DE) {
-
-			g_texts[285] = g_txt_no285_de;
-			g_texts[286] = g_txt_no286_de;
-			g_texts[287] = g_txt_no287_de;
-
-			g_texts[290] = g_txt_no290_de;
-
-		} else {
-
-			g_texts[285] = g_txt_no285_en;
-			g_texts[286] = g_txt_no286_en;
-			g_texts[287] = g_txt_no287_en;
-
-			g_texts[290] = g_txt_no290_en;
-		}
-
-		g_texts[291] = g_txt_no291;
-		g_texts[292] = g_txt_no292;
 
 		count++;
 	}
@@ -3636,11 +3541,7 @@ static void print_chr_to_screen(const int chr_index, const int chr_width, const 
 {
 	unsigned char char_buffer[8 * 8];
 
-	if (g_use_solid_bg) {
-		memset(char_buffer, g_bg_color, 8 * 8);
-	} else {
-		vgalib_copy_from_screen(char_buffer, g_vga_backbuffer + y * O_WIDTH + x, 8, 8);
-	}
+	memset(char_buffer, g_bg_color, 8 * 8);
 
 	prepare_chr_foreground(char_buffer, g_buffer_font6 + 8 * chr_index, g_fg_color[g_col_index]);
 
@@ -4139,8 +4040,6 @@ static int infobox(char *header, const signed short digits)
 
 	/* draw popup */
 	draw_popup_box(lines, 0);
-
-	g_use_solid_bg = 1;
 	g_gfx_ptr = g_popup_box;
 	print_header(header);
 	g_gfx_ptr = gfx_bak;
@@ -4163,8 +4062,6 @@ static int infobox(char *header, const signed short digits)
 
 		retval = 0;
 	}
-
-	g_use_solid_bg = 0;
 
 	set_textcolor(fg_bak, bg_bak);
 	mouse_bg();
@@ -4286,7 +4183,6 @@ static signed short gui_radio(char *header, const signed int options, ...)
 
 	/* draw popup */
 	draw_popup_box(lines_header, options);
-	g_use_solid_bg = 1;
 	g_gfx_ptr = g_popup_box;
 
 	/* print header */
@@ -4305,7 +4201,6 @@ static signed short gui_radio(char *header, const signed int options, ...)
 	va_end(arguments);
 
 	g_gfx_ptr = gfx_bak;
-	g_use_solid_bg = 0;
 	vgalib_copy_to_screen(vga_ptr, g_popup_box, width, height);
 
 	/* save and set mouse position */
@@ -4942,7 +4837,7 @@ static void save_chr(volatile struct struct_hero *hero)
 		return;
 
 	/* copy name to alias */
-	strncpy((char*)hero->alias, (const char*)hero->name, 15);
+	strcpy((char*)hero->alias, (const char*)hero->name);
 
 	/* copy name to buffer */
 	strncpy(textbuffer, (const char*)hero->name, 15);
@@ -5188,52 +5083,13 @@ static void get_requirement(const int typus, const int no, signed char *attrib, 
 {
 	if ((1 <= typus) && (typus <= 12) && (0 <= no) && (no <= 5))
 	{
-		if (g_requirement_table == 0) {
-			*attrib = g_reqs_orig[typus][no].attrib;
-			*value = g_reqs_orig[typus][no].value;
-		} else if (g_requirement_table == 1) {
-			*attrib = g_reqs_hb_de[typus][no].attrib;
-			*value = g_reqs_hb_de[typus][no].value;
-		} else if (g_requirement_table == 2) {
-			*attrib = g_reqs_follow[typus][no].attrib;
-			*value = g_reqs_follow[typus][no].value;
-		}
+		*attrib = g_reqs_orig[typus][no].attrib;
+		*value = g_reqs_orig[typus][no].value;
 	} else {
 		/* default values */
 		*attrib = -1;
 		*value = 0;
 	}
-}
-
-/**
- * \brief toggles between different attibute requirement tables
- **/
-static void toggle_requirement_table(void)
-{
-	const int tiles_bak = g_menu_tiles;
-	g_menu_tiles = 4;
-
-	if (g_requirement_table == 0) {
-
-		/* to german handbook */
-		infobox(get_text(285), 0);
-		g_requirement_table = 1;
-
-	} else if (g_requirement_table == 1) {
-
-		/* to SCHWEIF/RIVA */
-		infobox(get_text(286), 0);
-		g_requirement_table = 2;
-
-	} else if (g_requirement_table == 2) {
-
-		/* to SCHWEIF/RIVA */
-		infobox(get_text(287), 0);
-		g_requirement_table = 0;
-
-	}
-
-	g_menu_tiles = tiles_bak;
 }
 
 /**
@@ -5712,16 +5568,11 @@ static void new_attributes(volatile struct struct_hero *hero, const int page, co
 	int randval;
 	int di;
 	int values[8];
-	int pos_attribs[8];
 	int unset_attribs;
-	int full_refresh = 0;
 	signed char sex_bak;
 
-	/* set variable if hero has a typus */
-	if (hero->typus)
-		full_refresh = 1;
-
 	/* save the name of the hero */
+	memset(name_bak, 0, sizeof(name_bak));
 	strncpy(name_bak, (const char*)hero->name, 15);
 
 	/* save the sex of the hero */
@@ -5735,29 +5586,21 @@ static void new_attributes(volatile struct struct_hero *hero, const int page, co
 	/* restore the name of the hero */
 	strncpy((char*)hero->name, name_bak, 15);
 
-	if (full_refresh) {
-		print_values(hero, page, level);
+#if FIX_BUGS < 1
+	/* Fehler des Originals: name_bak hat in GEN.EXE nur 10 Zeichen, das Geschlecht
+	 * liegt dahinter und ueberschreibt das 12. Zeichen langer Namen. */
+	if (strlen(name_bak) >= 11) {
+		if (!sex_bak || strlen(name_bak) == 11) memset((char*)hero->name + 11, 0, 5);
+		hero->name[11] = sex_bak;
 	}
+#endif
+
+	print_values(hero, page, level);
 
 	att_ptr = &hero->attrib[0].normal;
 
-	/* positive attributes ala DSA3 */
-	/* roll 8 times: W6 + 7 and skip a minimal value */
-	for (i = 0; i < 8; i++) {
-		pos_attribs[i] = random_interval_gen(8, 13);
-	}
-
-	/* make sure the last element is a minimal one */
-	for (i = 1; i < 8; i++) {
-		if (pos_attribs[i - 1] < pos_attribs[i]) {
-			const int tmp = pos_attribs[i];
-			pos_attribs[i] = pos_attribs[i - 1];
-			pos_attribs[i - 1] = tmp;
-		}
-	}
-
 	for (j = 0; j < 7; j++) {
-		randval = pos_attribs[j];
+		randval = random_interval_gen(8, 13);
 		unset_attribs = 0;
 
 		for (i = 0; i < 7; i++) {
@@ -5896,8 +5739,8 @@ static void skill_inc_novice(volatile struct struct_hero *hero, const signed sho
 
 	while (!done) {
 
-		/* leave the loop if 3 tries have been done or no attempts are left */
-		if ((g_skill_incs[skill].tries == 3) || (hero->skill_incs == 0)) {
+		/* leave the loop if 3 tries have been done */
+		if (g_skill_incs[skill].tries == 3) {
 			/* set the flag to leave this loop */
 			done = 1;
 		} else {
@@ -5942,8 +5785,8 @@ static void spell_inc_novice(volatile struct struct_hero *hero, const signed sho
 
 	while (!done) {
 
-		/* leave the loop if 3 tries have been done or no attempts are left */
-		if ((g_spell_incs[spell].tries == 3) || (hero->spell_incs == 0)) {
+		/* leave the loop if 3 tries have been done */
+		if (g_spell_incs[spell].tries == 3) {
 			done = 1;
 		} else {
 
@@ -6875,6 +6718,7 @@ static void inc_spell(volatile struct struct_hero *hero, const signed short spel
 		infobox(get_text(153), 0);
 		/* increment tries */
 		g_spell_incs[spell].tries++;
+		return;
 	}
 
 	/* show success */
@@ -6894,7 +6738,7 @@ static void inc_spell(volatile struct struct_hero *hero, const signed short spel
  */
 static void select_spell(volatile struct struct_hero *hero, const int page)
 {
-	int group = -1;
+	int group = 0;	/* wie GEN.EXE: Seite 9 und 10 fragen weiter, bis ESC */
 
 	do {
 		int spell = -2;
@@ -7377,7 +7221,7 @@ static void do_gen(volatile struct struct_hero *hero, const int init_level)
 	int done = 0;
 	int menu_option;
 	int target_page;
-	int level = init_level;
+	const int level = init_level;
 	int full_refresh;
 	int page = 0;
 
@@ -7508,24 +7352,11 @@ static void do_gen(volatile struct struct_hero *hero, const int init_level)
 		if (g_in_key_ext == KEY_CTRL_F4)
 			enter_name(hero);
 
-		if ((page == 0) && (g_in_key_ext == KEY_6)) {
-			level = (level == 1 ? 2 : 1);
-			full_refresh = 1;
-		}
-
-		if ((page == 0) && (g_in_key_ext == KEY_7)) {
-			toggle_requirement_table();
-		}
-
 		/* show credits in an infobox() */
 		if ((page == 0) && (g_in_key_ext == 0xfd)) {
 
-			char str[100];
-			gen_memstat(str);
-
 			g_menu_tiles = 4;
 			infobox(get_text(267), 0);
-			infobox(str, 0);
 			g_menu_tiles = 3;
 		}
 
@@ -7584,6 +7415,7 @@ static void do_gen(volatile struct struct_hero *hero, const int init_level)
 
 			if ((g_in_key_ext >= KEY_1) && (g_in_key_ext <= KEY_5)) {
 
+				/* wie GEN.EXE: ohne Typus keine Meldung */
 				if (hero->typus) {
 					target_page = ((g_in_key_ext == KEY_1) ? 0 : (
 						(g_in_key_ext == KEY_2) ? 1 : (
@@ -7594,8 +7426,6 @@ static void do_gen(volatile struct struct_hero *hero, const int init_level)
 						page = target_page;
 						full_refresh = 1;
 					}
-				} else {
-					infobox(get_text(72), 0);
 				}
 			}
 		}
@@ -8057,6 +7887,9 @@ int ngen_run(int init_level, int called_from_game)
 {
 	int l_level = (init_level == 1 || init_level == 2) ? init_level : -1;
 	g_called_with_args = called_from_game ? 1 : 0;
+	/* wie jeder Start von GEN.EXE */
+	g_random_gen_seed = 0x327b;
+	g_random_gen_seed2 = 0;
 	g_sdl_quit_event = 0;
 	g_mouse_leftclick_event = 0;
 	g_mouse_rightclick_event = 0;

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probenlog Schicksalsklinge</title>
+<style>
+:root{--bg:#f6f3ec;--fg:#1f1d1a;--mut:#6b655c;--card:#fffdf8;--line:#e2dccf;--acc:#7a3b1d;--ok:#2f7a3a;--bad:#a8322b;--pz:#7b3fa0;--chip:#efe8da}
+@media (prefers-color-scheme:dark){:root{--bg:#191714;--fg:#ece6da;--mut:#a59d8f;--card:#22201c;--line:#38342d;--acc:#e0a070;--ok:#6fc27a;--bad:#ef7a70;--pz:#c59be0;--chip:#2c2924}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:22px;color:var(--acc)}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1100px;margin:auto;padding:8px 16px 40px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--card)}
+.drop.ueber{border-color:var(--acc)}button,label.knopf{background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;display:inline-block;margin:4px}
+button.leise{background:var(--chip);color:var(--fg)}input[type=file]{display:none}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+select,input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.karte h3{margin:0 0 6px;font-size:15px}
+.zahl{font-size:26px;font-weight:600}.mut{color:var(--mut);font-size:13px}
+.balken{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:3px 0 8px}.balken i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+td.w{font-variant-numeric:tabular-nums;white-space:nowrap}.ok{color:var(--ok)}.bad{color:var(--bad)}.pz{color:var(--pz);font-weight:600}
+.tabwrap{overflow-x:auto}.leer{color:var(--mut);padding:24px;text-align:center}
+.stat td,.stat th{padding:4px 6px}details{margin:10px 0}summary{cursor:pointer;color:var(--acc);font-weight:600}
+@media (max-width:640px){td.zeit,th.zeit{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Probenlog · Schicksalsklinge</h1>
+<p>Jede Probe des Spiels mit allen Würfeln. Die Datei <b>PROBEN.CSV</b> legt die Startdatei <i>…_MIT_PROBENLOG</i> an, sie liegt im Spielstand-Ordner unter <code>Build</code>. Alles bleibt auf deinem Rechner.</p>
+</header>
+<main>
+<div class="drop" id="drop">
+<div>PROBEN.CSV hierher ziehen oder</div>
+<label class="knopf">Datei wählen<input type="file" id="datei" accept=".csv,.CSV,text/plain"></label>
+<button id="live" class="leise" title="Nur Chrome/Edge: Datei einmal wählen, danach aktualisiert sich die Seite jede Sekunde">Live mitlesen</button>
+<div class="mut" id="status">Noch keine Datei geladen.</div>
+</div>
+<div id="inhalt" hidden>
+<div class="reihe">
+<select id="f_held"><option value="">alle Helden</option></select>
+<select id="f_art"><option value="">alle Proben</option><option value="eig">Eigenschaftsproben</option><option value="tal">Talentproben</option><option value="zau">Zauber</option><option value="kampf">Kampf (AT/PA, Schaden, Zauberschaden, Krakenmolch)</option><option value="stg">Stufenanstieg</option><option value="erg">Ereignisse (Gegnerzahl, Lager, Reise, Krankheit, Göttergunst)</option></select>
+<input type="search" id="f_text" placeholder="Suchen, z. B. Schlösser">
+</div>
+<div class="karten" id="karten"></div>
+<details open><summary>Talente und Zauber</summary><div class="tabwrap"><table class="stat" id="t_namen"></table></div></details>
+<h2 style="font-size:17px;margin:18px 0 8px">Alle Proben <span class="mut" id="anzahl"></span></h2>
+<div class="tabwrap"><table id="t_proben"><thead><tr><th class="zeit">Zeit</th><th>Wer</th><th>Probe</th><th>Würfe</th><th>Ergebnis</th></tr></thead><tbody></tbody></table></div>
+</div>
+</main>
+<script>
+const D = {"EIG": ["MU", "KL", "CH", "FF", "GE", "IN", "KK", "AG", "HA", "RA", "GG", "TA", "NG", "JZ"], "TALENT": ["Waffenlos", "Hiebwaffen", "Stichwaffen", "Schwerter", "Äxte", "Speere", "Zweihänder", "Schusswaffen", "Wurfwaffen", "Akrobatik", "Klettern", "Körperbeherrschung", "Reiten", "Schleichen", "Schwimmen", "Selbstbeherrschung", "Tanzen", "Verstecken", "Zechen", "Bekehren", "Betören", "Feilschen", "Gassenwissen", "Lügen", "Menschenkenntnis", "Schätzen", "Fährtensuchen", "Fesseln", "Orientierung", "Pflanzenkunde", "Tierkunde", "Wildnisleben", "Alchimie", "Alte Sprachen", "Geographie", "Geschichte", "Götter/Kulte", "Kriegskunst", "Lesen", "Magiekunde", "Sprachen", "Abrichten", "Fahrzeuge", "Falschspiel", "Heilen Gift", "Heilen Krankheiten", "Heilen Wunden", "Musizieren", "Schlösser", "Taschendiebstahl", "Gefahrensinn", "Sinnesschärfe"], "ZAUBER": ["-", "Beherrschung brechen", "Destructibo", "Gardianum", "Illusionen zerstören", "Verwandlung beenden", "Band und Fessel", "Bannbaladin", "Böser Blick", "Große Gier", "Große Verwirrung", "Herr der Tiere", "Horriphobus", "Magischer Raub", "Respondami", "Sanftmut", "Somnigravis", "Zwingtanz", "Furor Blut", "Geister bannen", "Geister rufen", "Heptagon", "Krähenruf", "Skelettarius", "Elementare", "Nihilatio", "Solidirid", "Axxeleratus", "Foramen", "Motoricus", "Spurlos", "Transversalis", "Über Eis", "Balsam", "Hexenspeichel", "Klarum Purum", "Ruhe Körper", "Tiere heilen", "Adleraug", "Analüs", "Eigenschaften", "Exposami", "Odem Arcanum", "Penetrizzel", "Sensibar", "Chamaelioni", "Duplicatus", "Harmlos", "Hexenknoten", "Blitz", "Ecliptifactus", "Eisenrost", "Fulminictus", "Ignifaxius", "Plumbumbarum", "Radau", "Saft, Kraft, Monstermacht", "Scharfes Auge", "Hexenblick", "Nekropathia", "Adler, Wolf", "Arcano", "Armatrutz", "CH steigern", "Feuerbann", "FF steigern", "GE steigern", "IN steigern", "KK steigern", "KL steigern", "MU steigern", "Mutabili", "Paralü", "Salander", "See und Fluss", "Visibili", "Abvenenum", "Aeolitus", "Brenne", "Claudibus", "Dunkelheit", "Erstarre", "Flim Flam", "Schmelze", "Silentium", "Sturmgebrüll"], "GZAUBER": ["-", "Verwandlung beenden", "Bannbaladin", "Böser Blick", "Horriphobus", "Axxeleratus", "Balsam", "Blitz", "Eisenrost", "Fulminictus", "Ignifaxius", "Plumbumbarum", "Saft, Kraft, Monstermacht", "Armatrutz", "Paralü"], "GEGNER": ["", "Oger", "Ork", "Goblin", "Heshthot", "Säbelzahntiger", "Skelett", "Waldschrat", "Mumie", "Harpyie", "Waldspinne", "Großer Schröter", "Pirat", "Steuermann", "Kapitän", "Streuner", "Zombie", "Heshthot", "Druide", "Druide", "Thorwaler", "Thorwaler", "Thorwaler", "Thorwaler", "Goblin", "Goblin", "Ork", "Ork", "Pirat", "Pirat", "Streuner", "Streuner", "Streuner", "Skelett", "Folterknecht", "Grimwolf", "Grimwolf", "Höhlenspinne", "Höhlenspinne", "Höhlenspinne", "Krieger", "Stadtgardist", "Stadtgardist", "Stadtgardist", "Kriegsveteran", "Mumie", "Magier", "Magier", "Zauberer", "Zauberer", "Zwerg", "Lindwurm", "Höhlendrache", "Kultist", "Kultist", "Kultist", "Kultist", "Priester", "Priester", "Hohepriester", "Estorik", "Piratenboss", "Pirat", "Magier", "Zwergenveteran", "Räuber", "Räuber", "Räuber", "Räuber", "Räuber", "Gorah", "Steppenhund", "Orkchampion", "Pirat", "Stadtgardist", "Waldlöwe", "Spinnendämon", "Heshthot"], "KAMPF": ["ZUFALL1_LAND", "LAND_FIGHT1_1", "ZUFALL2_LAND", "ZUFALL3_LAND", "ZUFALL4_LAND", "SHIP3", "SHIP4", "SHIP5", "SHIP6", "SHIP8", "SHIP9", "SHIP12", "SHIP14", "SHIP15", "SHIP17", "SHIP18", "SHIP19", "SHIP21", "SHIP22", "SHIP23A", "SHIP23B", "SHIP24", "SHIP10", "F061_2", "F061_3", "F061_4B", "F061_4A", "F061_5", "F061_6A", "F108_1", "F108_2", "F108_3A", "F108_3B", "F108_3C", "F108_4", "F108_6", "F108_9", "F108_7", "F051_05_4", "F051_05_3", "F051_05_2", "F051_05_1", "F051_07", "F051_09", "F051_13", "F108_15", "F051_15", "F051_16", "F051_16_1", "F051_03", "F051_04", "F051_17", "F051_18", "F051_19", "F051_20_2", "F051_18_3", "F046_01", "F046_04", "F046_06", "F046_07", "F046_10", "F046_12", "F046_13", "F046_15", "F046_16", "F046_18", "F046_22", "F046_24", "F046_25", "F046_26", "F046_26_5", "F046_27", "F046_28", "F046_31", "F076_04", "F076_06", "F076_07", "F076_10", "F076_11", "F076_13", "F094_02", "F094_05", "F094_10", "F094_13", "F094_17", "F094_19", "F094_22", "F100_01", "F100_03", "F100_05", "F100_12", "F100_13", "F126_03", "F126_07", "F126_08", "F126_09", "F126_11", "F126_12", "F126_13", "F126_17", "F126_18", "F126_20", "F126_22", "F126_23", "F126_25", "F126_27", "F126_28", "F129_05", "F129_08", "F129_09", "F129_18", "F129_21", "F129_23", "F129_24", "F129_25", "F129_27", "F129_28", "F129_29", "F129_30", "F131_01A", "F131_01B", "F131_04", "F131_05", "F131_06", "F131_07", "F131_08", "F131_10", "F131_11_1", "F131_14A", "F131_14B", "F131_16", "DFIN12", "DFIN16", "DFIN18A", "DFIN18B", "DFIN26", "DFIN27A", "DFIN27B", "DFIN28", "DFIN30", "DPRE10_1", "DOBE07", "DOBE09", "DOBE11", "DOBE20", "DOBE19", "DOBE22", "DTHO03", "DTHO05", "DTHO06", "DTHO09", "DTHO10", "DTHO13", "DTHO15", "DTHO16", "DTHO18", "DTHO19", "DTHO20", "DTHO20_1", "DTHO21A", "DTHO21B", "DTHO23", "DTHO25", "DTHO27", "DTHO43", "DTHO48_1", "DTHO49", "DTHO50", "DTHO53", "DTHO55", "DTHO56", "DTHO57", "DTHO57_1", "DTHO58", "DTHO59", "DTHO60", "DTHO61", "F031", "F035", "F046", "F064", "F066", "F074", "F075_A", "F075_B", "F075_C", "F077", "F080", "F084", "F099", "F101", "F122", "F144", "DASP1A", "DASP1B", "DASP2", "DASP3", "DASP4", "DASP5", "DASP6A", "DASP6B", "DASP7", "DASP8", "DASP9", "DASP10", "DASP11", "DASP12A", "DASP12B", "DASP13", "DASP14", "DASP16", "DASP17", "DASP18", "THOR8", "CITYFIGHT1", "CITYFIGHT2", "CITYFIGHT3", "CAMPFIGHT1", "CAMPFIGHT2", "CAMPFIGHT3", "SHIP10_1", "F061_6B", "F051_16A", "F051_16B", "F051_14A", "F051_14B", "F051_117", "F129_124", "F131_08A", "F131_08B", "F031_14A", "DTH021A", "CAMPFIGHT4", "SHIP10_2", "F051_02", "F051_5", "PHEX3", "PHEX22", "PHEX23", "PHEX24", "F131_01", "F129_08A", "DTHO14", "WILD1", "WILD2", "WILD3", "WILD4", "WILD5", "WILD6", "WILD7", "WILD8", "S001", "F051_14C", "F129_17", "DCAMPFIGHT1", "DCAMPFIGHT2", "DCAMPFIGHT3", "DCAMPFIGHT4"], "MONAT": ["", "Praios", "Rondra", "Efferd", "Travia", "Boron", "Hesinde", "Firun", "Tsa", "Phex", "Peraine", "Ingerimm", "Rahja", "Namenlose Tage"]};
+const nm = (l, i) => (i >= 0 && i < l.length) ? l[i] : 'Nr. ' + i;
+const gegner = i => (i > 0 && i < D.GEGNER.length) ? D.GEGNER[i] : 'Gegner Nr. ' + i;
+const zus = z => z > 0 ? 'erschwert um ' + z : (z < 0 ? 'erleichtert um ' + (-z) : '');
+/* Probenlog Art 9, Typ 17-23 (Schaden je Treffer, Tuer, Erdrutsch, Krakenmolch, Krankheit, Goettergunst) - gleiche Texte wie probenlog.py */
+const PLOG_WAFFE = {"1": "Schwert", "2": "Knüppel", "3": "Säbel", "4": "Messer", "5": "Speer", "6": "Kurzschwert", "8": "Kriegsbeil", "9": "Kurzbogen", "11": "Streitaxt", "12": "Armbrust", "14": "Dolch", "16": "Wurfbeil", "17": "Wurfstern", "18": "Zweihänder", "19": "Langbogen", "20": "Morgenstern", "21": "Vulkanglasdolch", "33": "Wurfaxt", "44": "Pike", "66": "Streitkolben", "67": "Degen", "68": "Florett", "69": "Kampfstab", "71": "Peitsche", "98": "Wurfmesser", "99": "Sichel", "100": "Sense", "101": "Kriegshammer", "102": "Dreizack", "103": "Hellebarde", "104": "Dreschflegel", "105": "Zweililien", "106": "Ochsenherde", "107": "Basiliskenzunge", "108": "Ogerfänger", "109": "Mengbilar", "110": "Schwerer Dolch", "111": "Rondrakamm", "112": "Entermesser", "113": "Bastardschwert", "114": "Tuzakmesser", "115": "Rabenschnabel", "116": "Brabakbengel", "117": "Rapier", "118": "Khunchomer", "119": "Doppelkhunchomer", "120": "Schleuder", "133": "Zauberstab", "134": "Skraja", "135": "Kriegsbeil", "136": "Orknase", "137": "Schneidzahn", "138": "Robbentöter", "139": "Wolfsmesser", "140": "Hexenbesen", "158": "Bastardschwert (magisch)", "159": "Orknase (magisch)", "160": "Kurzschwert (magisch)", "161": "Sichel (magisch)", "172": "Säbel (magisch)", "178": "Zweihänder (magisch)", "181": "Grimring", "193": "Kukrisdolch", "199": "Schwert (magisch)", "200": "Kukris-Mengbilar", "214": "Silberstreitkolben", "216": "Speer (magisch)", "218": "Wurfdolch (magisch)"};
+function plogText1721(name, w, geg) {
+  const waffe = i => i <= 0 ? 'bloßer Hand' : (PLOG_WAFFE[i] || 'Gegenstand Nr. ' + i);
+  const vz = c => c >= 0 ? '+' + c : '' + c;
+  const formel = (n, s, c) => `${n}W${s}` + (c ? vz(c) : '');
+  const erg1 = r => r === -99 ? 'Patzer' : (r > 0 ? 'gelungen' : 'misslungen');
+  const typ = w[0];
+  if (typ === 17 && w.length >= 17) {
+    const [, wf, art, n, c, wurf, z1, probe, gegen, saft, gift, ecl, rs, sonder, zart, ziel, sp] = w;
+    const zt = zart === 1 ? `Held Nr. ${ziel}` : geg(ziel);
+    let t = art === 2 ? `${name} mit bloßer Hand 1W6: Wurf ${wurf}` : `${name} mit ${waffe(wf)} ${formel(n, 6, c)}: Wurf ${wurf}`;
+    if (art === 0 && z1) t += ` +${z1} KK`;
+    if (art === 1) t += probe > 0 ? ', Fernkampfprobe gelungen' + (z1 ? ` (${vz(z1)} Entfernung)` : '') : ', Fernkampfprobe misslungen';
+    let tp = (art === 1 && probe <= 0) ? 0 : wurf + c + z1;
+    if (sonder === 4) t += ', Kukris'; else { if (gegen) t += ` +${gegen} gegen diese Gegnerart`; tp += gegen; }
+    if (saft) t += ` +${saft} Saft, Kraft, Monstermacht`;
+    if (gift) t += ` +${gift} Gift/Elixier auf der Waffe`;
+    tp += saft + gift;
+    if (ecl) { t += ' ×2 Ecliptifactus'; tp *= 2; }
+    t += sonder !== 4 ? ` → ${tp} TP, RS ${rs}` : ' → tödlich';
+    t += sp > 0 ? ` → ${sp} SP auf ${zt}` : ` → kein Schaden an ${zt}`;
+    t += ({1: ' (Ziel versteinert)', 2: ' (nur mit magischer Waffe verwundbar)', 3: ' (auf LE + 1 begrenzt: tödlicher Treffer)'})[sonder] || '';
+    return {t, typ: 'kampf', ok: zart === 1 ? null : sp > 0};
+  }
+  if (typ === 18 && w.length >= 17) {
+    const [, mon, art, fnr, n, s, c, wurf, n80, rs, abzug, sonder, saft, gebr, zart, ziel, sp] = w;
+    const zt = zart === 1 ? (name || 'einen Helden') : geg(ziel);
+    const wie = ({1: 'Schuss', 2: 'Wurf'})[art] || 'Nahkampf';
+    let t = `${geg(mon)} (${wie}) trifft ${zt}: ${formel(n, s, c)}` + (fnr === 2 ? ' (2. Formel)' : '') + `: Wurf ${wurf} → ${wurf + c} TP`;
+    if (n80 >= 0) t += `, Fernkampf 80 % → ${n80}`;
+    t += `, RS ${rs}`;
+    if (abzug) t += `, verfluchtes Kettenhemd ${abzug}`;
+    if (saft) t += `, +${saft} Saft, Kraft, Monstermacht`;
+    if (gebr) t += ', Waffe zerbrochen: halbiert';
+    t += sp > 0 ? ` → ${sp} SP` : ' → kein Schaden';
+    t += ({1: ' (Ziel versteinert)', 2: ' (nur mit magischer Waffe verwundbar)', 3: ' (Totenkopfgürtel)'})[sonder] || '';
+    return {t, typ: 'kampf', ok: zart === 1 ? !(sp > 0) : null};
+  }
+  if (typ === 19 && w.length >= 8) {
+    let t = `${name}: Tür einschlagen – KK Platz ${w[1]} (${w[2]})` + (w[3] ? ` + Platz ${w[3]} (${w[4]})` : ' (kein zweiter Held gezählt)');
+    t += ` = ${w[5]}, nötig ${w[6]} → ${w[7] ? 'Tür bricht auf' : 'Tür hält'} (die ersten beiden Helden verlieren je 1 LE)`;
+    return {t, typ: 'erg', ok: !!w[7]};
+  }
+  if (typ === 20 && w.length >= 9) {
+    const sl = v => v >= 11 ? `ja (Platz ${v - 10})` : (v ? 'ja' : 'nein');
+    const mit = ` (Seil ${sl(w[2])}, Strickleiter ${sl(w[3])})`;
+    let t;
+    if (w[1] === 1) t = `${name}: Erdrutsch, Kletterprobe misslungen (${w[8]}) → schwerer Sturz: W${w[4]} = ${w[5]} + ${w[6]} → ${w[7]} LE${mit}`;
+    else if (w[1] === 2) t = `${name}: Erdrutsch, Kletterprobe misslungen (${w[8]}) → rutscht ab: W${w[4]} = ${w[5]} → ${w[7]} LE${mit}`;
+    else t = `${name}: Erdrutsch umgehen misslungen: W${w[4]} = ${w[5]} → ${w[7]} LE`;
+    return {t, typ: 'erg', ok: false};
+  }
+  if (typ === 21 && w.length >= 12) {
+    if (w[3] === 4) return {t: `Krakenmolch flieht nach ${w[1]} Runden (${w[10]} Treffer), jeder Held der Gruppe verliert ${w[4]} LE (+5 AP)`, typ: 'kampf', ok: null};
+    let t = `Krakenmolch, Runde ${w[1]}: ${name}: GE-Probe ${erg1(w[2])} (${w[2]})`;
+    if (w[3] === 1) return {t: t + ` → Würgegriff, W6 = ${w[4]} LE (+5 AP)`, typ: 'kampf', ok: false};
+    if (w[3] === 2) return {t: t + ` → über Bord gerissen, W6 = ${w[4]} LE (+20 AP), Schwimmen ${erg1(w[5])} (${w[5]})` + (w[11] ? ` → W6 = ${w[6]} LE, bleibt im Wasser` : ' → zurück an Bord'), typ: 'kampf', ok: false};
+    return {t: t + ` → greift an: W20 = ${w[8]} gegen AT ${w[7]} → ${w[9] ? 'TREFFER' : 'daneben'} (${w[10]} von 6)`, typ: 'kampf', ok: !!w[9]};
+  }
+  if (typ === 22 && w.length >= 6) {
+    const KRK = ['keine', 'Wundfieber', 'Dumpfschädel', 'Blaue Keuche', 'Paralyse', 'Schlachtenfieber', 'Frostschäden', 'Tollwut'];
+    const kr = (w[1] >= 0 && w[1] < KRK.length) ? KRK[w[1]] : 'Nr. ' + w[1]; const [ev, a, b, c] = w.slice(2, 6);
+    const wer = name ? name + ': ' : '';
+    if (ev === 1) return {t: `${wer}${kr}, Tag ${b}: Schaden → ${a} LE` + (c ? ' (die Krankheit war heute schon beendet)' : ''), typ: 'erg', ok: false};
+    if (ev === 2) return {t: `${wer}${kr}: Verschlimmerung zu Blauer Keuche W100 = ${a}, bei höchstens ${b} → ${c ? 'JA, jetzt Blaue Keuche' : 'nein'}`, typ: 'erg', ok: !c};
+    if (ev === 3) return {t: `${wer}${kr}, Tag ${a}: Krankheitsdauer ${b} Tage → ${c ? 'Genesung beginnt' : 'noch krank'}`, typ: 'erg', ok: !!c};
+    if (ev === 4) return {t: `${wer}${kr}: Wurf auf das Ende W100 = ${a}, bei höchstens ${b} → ${c ? 'die Krankheit endet' : 'noch krank'}`, typ: 'erg', ok: !!c};
+    if (ev === 5) return {t: `${wer}${kr}: Todeswurf W100 = ${a}, bei höchstens ${b} → ${c ? 'STIRBT' : 'überlebt'}`, typ: 'erg', ok: !c};
+    if (ev === 6) return {t: `${wer}${kr}: Wurf auf dauerhaften Schaden W100 = ${a}, bei höchstens ${b} → ${c ? 'GE −1 dauerhaft' : 'nein'}`, typ: 'erg', ok: !c};
+    if (ev === 7) return {t: `${wer}${kr}: Genesung → ganz überstanden`, typ: 'erg', ok: true};
+    if (ev === 8) return {t: `${wer}${kr} endet: KK −${c} und LE-Maximum −${a} dauerhaft → LE −${b}`, typ: 'erg', ok: b === 0};
+    if (ev === 9) return {t: `${wer}${kr}: Verlust → GE −${a}, KK −${b}`, typ: 'erg', ok: false};
+    return {t: `${wer}${kr}: Ereignis ${ev}`, typ: 'erg', ok: null};
+  }
+  if (typ === 23 && w.length >= 7) {
+    const GOTT = ['ungenutzter Eintrag 0', 'Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja', 'Swafnir', 'Ifirn'];
+    const ANL = ['', 'Leiche untersucht (−20) oder Borons Segen (+20)', 'Spende im Tempel', 'Wunder erbeten (−10 je Bitte)', 'Hetmann Tronde (Kartenteile)', 'Nacht bei der Liebesdienerin', 'Totenschiff: Amulett genommen', 'Goblinhöhle: Goblin bekämpft (−15) oder verschont (+15)', 'Kultstätte des Namenlosen: Statue zerschlagen', 'Kultstätte des Namenlosen: finsterer Altar', 'Alte Zwingfeste: Opferschrein des Phex geplündert', 'tote Abenteurerin begraben', 'Orkstatue zerschlagen', 'Orkstatue stehen gelassen'];
+    const z32 = (hi, lo) => (hi & 0xFFFF) * 65536 + (lo & 0xFFFF) - ((hi & 0x8000) ? 4294967296 : 0);
+    const alt = z32(w[3], w[4]), neu = z32(w[5], w[6]); const d = neu - alt;
+    const g = (w[1] >= 0 && w[1] < GOTT.length) ? GOTT[w[1]] : 'Nr. ' + w[1]; const an = (w[2] >= 0 && w[2] < ANL.length) ? ANL[w[2]] : 'Nr. ' + w[2];
+    return {t: `Göttergunst ${g} (${an}): ${alt} ${d >= 0 ? '+' + d : d} → ${neu}`, typ: 'erg', ok: d >= 0};
+  }
+  return null;
+}
+function plogZeile1721(zeit, name, w, geg) {
+  const x = plogText1721(name, w, geg); if (!x) return null;
+  const teile = x.t.split(' → '); const erg = teile.length > 1 ? teile.pop() : '';
+  const kopf = teile[0]; const k = kopf.lastIndexOf(': ');
+  const titel = k > 0 ? kopf.slice(0, k) : kopf; const vorn = k > 0 ? kopf.slice(k + 2) : '';
+  const wuerfe = [vorn].concat(teile.slice(1)).filter(Boolean).join(' → ');
+  const zusatz = ({17: 'Schaden (Held trifft)', 18: 'Schaden (Gegner trifft)', 19: 'Tür einschlagen', 20: 'Erdrutsch Ottarje–Orvil', 21: 'Krakenmolch', 22: 'Krankheit', 23: 'Göttergunst'})[w[0]];
+  return {zeit, held: name || '', eigen: false, typ: x.typ, titel, zusatz, wuerfe, ok: x.ok, pz: false, erg, text: x.t};
+}
+function lies(text) {
+  const out = []; let vor = null;
+  for (const roh of text.split(/\r?\n/)) {
+    const f = roh.trim().split(';'); if (f.length < 6 || !/^-?\d+$/.test(f[0])) continue;
+    const [art, tag, mon, jahr, minute] = f.slice(0, 5).map(Number); const name = f[5];
+    const w = f.slice(6).filter(x => x !== '').map(Number);
+    const zeit = `${tag}. ${nm(D.MONAT, mon)} ${jahr} Hal, ${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+    let r = null;
+    if (art === 1 && w.length >= 5) {
+      const e = nm(D.EIG, w[0]);
+      r = {zeit, held: name, typ: 'eig', titel: e + '-Probe', zusatz: zus(w[2]), wuerfe: `${w[3]} gegen ${e} ${w[1]}`,
+           ok: w[4] > 0, pz: w[4] === -99, erg: w[4] === -99 ? 'Patzer (20)' : (w[4] > 0 ? `gelungen, ${w[4] - 1} übrig` : 'misslungen')};
+    } else if (art === 3 && w.length >= 11) {
+      const eig = [0, 1, 2].map(i => nm(D.EIG, w[i])).join('/') + ' (' + w.slice(3, 6).join('/') + ')';
+      const wu = w.slice(7, 10).filter(x => x).join(', '), res = w[10];
+      r = {zeit, held: name, typ: 'eig', titel: 'Probe auf ' + eig, zusatz: zus(w[6]), wuerfe: wu,
+           ok: res > 0, pz: res === -99, erg: res === -99 ? 'Patzer (zweimal 20)' : (res > 0 ? `gelungen, ${res - 1} übrig` : `misslungen, ${1 - res} zu wenig`)};
+      if (vor && vor.held === name) { r.typ = vor.typ; r.titel = vor.titel; r.zusatz = vor.zusatz + (vor.zusatz ? ', ' : '') + 'auf ' + eig + (w[6] ? ' gesamt ' + zus(w[6]) : ''); r.name2 = vor.name2; }
+      vor = null;
+    } else if (art === 4 && w.length >= 6) {
+      const ta = nm(D.TALENT, w[0]);
+      if (w[3]) { vor = null; const x = w[5];
+        r = {zeit, held: name, typ: 'tal', titel: ta, name2: ta, zusatz: zus(w[2]), wuerfe: `${w[4]} gegen Zielwert ${w[1]}`,
+             ok: x > 0, pz: x === -1, erg: x === -1 ? 'Patzer (20)' : (x === 99 ? 'Glückswurf (1)' : (x > 0 ? `getroffen, ${x - 1} übrig` : 'daneben'))};
+      } else { vor = {held: name, typ: 'tal', titel: `${ta} (TaW ${w[1]})`, name2: ta, zusatz: zus(w[2])}; continue; }
+    } else if (art === 5 && w.length >= 3) {
+      const sp = nm(D.ZAUBER, w[0]); vor = {held: name, typ: 'zau', titel: `${sp} (ZfW ${w[1]})`, name2: sp, zusatz: zus(w[2])}; continue;
+    } else if ((art === 6 || art === 7) && w.length >= 4) {
+      vor = null; const [wert, wurf, mon, rtg] = w; const ok = wurf <= wert && wurf !== 20; const kurz = art === 6 ? 'AT' : 'PA';
+      let wer, held = '', heldOk = null;
+      if (art === 6) {
+        if (rtg === 0) { wer = `${name} attackiert ${mon < 0 ? 'einen Helden' : gegner(mon)}`; held = name; heldOk = ok; }
+        else if (rtg === 1) { wer = `${gegner(mon)} attackiert ${name}`; heldOk = !ok; }
+        else if (rtg === 3) { wer = `${name} schlägt nach dem Patzer des Angreifers zurück (Gegenschlag)`; held = name; heldOk = ok; }
+        else if (rtg === 4) { wer = `${gegner(mon)} schlägt nach dem Patzer von ${name} zurück (Gegenschlag)`; heldOk = !ok; }
+        else wer = `${gegner(mon)} attackiert einen anderen Gegner`;
+      } else {
+        if (rtg === 0) { wer = mon < 0 ? `${name} pariert` : `${gegner(mon)} pariert gegen ${name}`; heldOk = !ok; }
+        else if (rtg === 1) { wer = `${name} pariert gegen ${gegner(mon)}`; held = name; heldOk = ok; }
+        else wer = `Ein Gegner pariert gegen ${gegner(mon)}`;
+      }
+      r = {zeit, held: held || name, wer, typ: 'kampf', kampf: art === 6 ? 'AT' : 'PA', eigen: !!held, titel: wer, zusatz: '', wuerfe: `${wurf} gegen ${kurz} ${wert}`,
+           ok: heldOk, pz: wurf === 20, erg: (art === 6 ? (ok ? 'trifft' : 'verfehlt') : (ok ? 'pariert' : 'pariert nicht')) + (wurf === 20 ? ' (20: Patzer möglich)' : '')};
+    } else if (art === 8 && w.length >= 5) {
+      vor = null; const [typ, nr, alt] = w; let titel, wu = '', ok = null, erg = '';
+      if (typ === 1 || typ === 2) { titel = (typ === 1 ? `${nm(D.TALENT, nr)} (TaW ${alt})` : `${nm(D.ZAUBER, nr)} (ZfW ${alt})`);
+        wu = `${w[3]} (${alt >= 11 ? '3–18' : '2–12'}) gegen ${alt}`; ok = !!w[4]; erg = w[4] ? `gelungen, jetzt ${alt + 1}` : 'misslungen'; }
+      else if (typ === 3) { titel = `${nm(D.EIG, nr)} +1`; erg = `${alt} → ${alt + 1}`; }
+      else if (typ === 4 && w.length >= 7) { const e = nm(D.EIG, nr); titel = `${e} senken (${e} ${alt})`; wu = `W20: ${w[3]}, ${w[4]}, ${w[5]} (einer ≤ ${alt})`;
+        ok = !!w[6]; erg = w[6] ? `gelungen, jetzt ${alt - 1}` : 'misslungen'; }
+      else if (typ === 5) { titel = 'LE-Wurf'; wu = w[4] > w[3] ? `W6 = ${w[3]} + 2` : `W6 = ${w[3]}`; erg = w[4] > w[3] ? `${w[4]} Punkte für LE und AE` : `LE ${alt} → ${alt + w[4]}`; }
+      else if (typ === 6) { titel = '10 Zaubersteigerungen gegen AE'; wu = `${w[3]} (3–8)`; erg = `AE ${alt} → ${alt + w[4]}`; }
+      else titel = 'Typ ' + typ;
+      r = {zeit, held: name, typ: 'stg', titel, zusatz: typ === 1 || typ === 2 ? 'Steigerung beim Stufenanstieg' : 'Stufenanstieg', wuerfe: wu, ok, pz: false, erg};
+    } else if (art === 9 && ((w.length >= 8 && w[0] >= 17 && w[0] <= 21) || (w.length >= 6 && (w[0] === 22 || w[0] === 23)))) {
+      vor = null; r = plogZeile1721(zeit, name, w, gegner);
+    } else if (art === 9 && w.length >= 10 && w[0] === 16) {
+      vor = null; const zp = w[2] ? nm(D.GZAUBER, w[1]) : nm(D.ZAUBER, w[1]);
+      const wer = w[2] ? `${zp} (${gegner(w[3])})` : `${name}: ${zp}`;
+      const ziel = w[4] === 1 ? (w[2] ? (name || 'einen Helden') : `Held Nr. ${w[5]}`) : gegner(w[5]);
+      const abg = []; if (w[7] > 0) abg.push(`Feuerbann halbiert (−${w[7]})`); if (w[8] > 0) abg.push(`Gardianum fängt ${w[8]} ab`);
+      r = {zeit, held: name || '', eigen: false, typ: 'kampf', titel: `${wer} auf ${ziel}`, zusatz: 'Zauberschaden',
+           wuerfe: `${w[6]} SP` + (abg.length ? ', ' + abg.join(', ') : ''), ok: null, pz: false, erg: `${w[9]} SP am Ziel`};
+    } else if (art === 9 && w.length >= 4) {
+      vor = null; const typ = w[0]; let titel, zusatz = '', wu = '', ok = null, erg = '';
+      const wa = w.length >= 5 && w[4] >= 0 ? `Überfall in der ${w[4] + 1}. Wache` : '';
+      let heldErg = '';
+      const KR = ['keine','Wundfieber','Dumpfschädel','Blaue Keuche','Paralyse','Schlachtenfieber','Frostschäden','Tollwut'];
+      if (typ === 1 && w.length >= 5) { titel = `Kampf ${nm(D.KAMPF, w[1]) || 'Nr. ' + w[1]}`; zusatz = w[2] > 0 ? 'Gegnerzahl' : 'feste Kampfliste';
+        wu = w[2] > 0 ? `höchstens ${w[2]}` : `${w[3]} Gegner`; erg = w[2] > 0 ? `${w[4]} von ${w[3]} Gegnern kämpfen mit` : `${w[3]} Gegner`; }
+      else if (typ === 2 && w.length >= 5) { titel = 'Nachtlager'; zusatz = w[2] === 60 ? 'Überfallwurf, keine Wache' : 'Überfallwurf, mit Wache';
+        wu = `W100 = ${w[1]}, Überfall unter ${w[2]}`; ok = w[4] < 0; erg = w[4] >= 0 ? wa : (w[3] && w[1] < w[2] ? 'kein Überfall (Travias Segen)' : 'kein Überfall'); }
+      else if (typ === 3 && w.length >= 5) { titel = `Lager im Dungeon (${w[3]} Std.)`; zusatz = w[3] && w[2] === 4 * w[3] ? 'Überfallwurf, keine Wache' : 'Überfallwurf, mit Wache';
+        wu = `W100 = ${w[1]}, Überfall unter ${w[2]}`; ok = w[4] < 0; erg = w[4] >= 0 ? wa : 'kein Überfall'; }
+      else if (typ === 4 || typ === 5) { titel = 'Reise'; zusatz = typ === 4 ? 'Zufallsbegegnung' : 'Kampf';
+        wu = `W100 = ${w[1]}, bis ${w[2]}`; erg = w[3] ? (typ === 4 ? 'Begegnung' : 'Kampf') : 'nichts'; if (typ === 5) ok = !w[3]; }
+      else if (typ >= 6 && typ <= 8) { titel = 'Seereise'; zusatz = typ === 6 ? 'Totenschiff' : (typ === 7 ? 'Krakenmolch' : 'Piratenangriff');
+        wu = `W100 = ${w[1]}, bis ${w[2]}`; ok = !w[3]; erg = w[3] ? zusatz : 'nichts'; }
+      else if (typ === 9 && w.length >= 5) { heldErg = name; titel = `Krankheitsprobe (${KR[w[1]] || w[1]})`; zusatz = '';
+        wu = `W100 = ${w[2]}, bis ${w[3]}`; ok = !w[4]; erg = w[4] ? 'angesteckt' : 'nicht angesteckt'; }
+      else if (typ === 10 && w.length >= 4) { heldErg = name; titel = 'Gardianum-Schutzschirm'; zusatz = `${w[1]} AE eingesetzt`;
+        wu = `+${w[2]}`; ok = true; erg = `fängt bis zu ${w[3]} SP ab`; }
+      else if (typ === 11 && w.length >= 6) { heldErg = name; titel = w[1] > 0 ? 'Sturz in eine Grube' : 'Sturz im Dunkeln';
+        zusatz = w[1] > 0 ? `${w[3]} von ${w[2]} Helden stürzen` : `die ganze Gruppe (${w[3]}) stürzt`;
+        wu = w[1] > 0 ? `Wurf W${w[2]} = ${w[1]}` : 'kein Wurf'; ok = false; erg = `verliert ${w[4]} LE (1W${w[5]})`; }
+      else if (typ === 12 && w.length >= 6) {
+        const BEG = ['Kampf WILD1 (2 bis 7 Goblins)','Kampf WILD2 (1 bis 3 Oger)','Karenjagd','Kampf WILD3 (1 bis 2 Säbelzahntiger)','Kvillotter','Kampf WILD4 (2 bis 7 Grimwölfe)','Kampf WILD4 (4 bis 6 Grimwölfe)','Kampf WILD5 (2 bis 3 Steppenhunde)','Nashornjagd','Wildschweinjagd','Kampf WILD6 (1 bis 3 Waldspinnen)','Bisonjagd','Kampf WILD7 (1 bis 3 Harpyien)','Höhlenbär'];
+        const k = [0,1,3,5,6,7,10,12].includes(w[3]); const b = w[3] < 0 ? 'keine' : (BEG[w[3]] || 'Nr. ' + w[3]);
+        titel = 'Reise: Art der Begegnung'; zusatz = `Landschaftstyp ${w[1]}`;
+        wu = `W100 = ${w[2]}` + (k ? `, Kampfwurf W100 = ${w[4]} (bis 33)` : '');
+        ok = w[3] < 0 ? true : (k ? !!w[5] : null);
+        erg = b + (k ? ` → ${w[5] ? 'entfällt' : 'KAMPF'}` : ''); }
+      else if (typ === 13) { titel = 'Olvir/Treborn'; zusatz = 'ab dem 4. Monat der Queste';
+        wu = `W100 ${w[1]} (bis ${w[2]})`; ok = null; erg = `Treffen ${w[3] ? 'ja' : 'nein'}`; }
+      else if (typ === 14 && w.length >= 6) { heldErg = name; titel = 'Regeneration'; zusatz = `Lager ${w[1]} (vor Tausch/Verdopplung)`;
+        wu = `W6 LE ${w[2]}, W6 AE ${w[3]}`; ok = null; erg = `LE ${w[4]}, AE ${w[5]}`; }
+      else if (typ === 15) { heldErg = name; titel = 'Wundfieber nach Wundheilung';
+        zusatz = `vorher ${({'-1': 'krank', '0': 'gesund', '1': 'Genesung'})[w[2]] || w[2]}`;
+        wu = `W20 ${w[1]} (bis 7)`; ok = !w[3]; erg = `neu begonnen ${w[3] ? 'ja' : 'nein'}`; }
+      else titel = 'Ereignis Typ ' + typ;
+      r = {zeit, held: heldErg, typ: 'erg', titel, zusatz, wuerfe: wu, ok, pz: false, erg};
+    } else if (art === 10 && w.length >= 20) {
+      vor = null; const [mon, sp, ztyp, zid] = w; const eig = [4, 5, 6].map(i => nm(D.EIG, w[i])).join('/') + ' (' + w.slice(7, 10).join('/') + ')';
+      const wu = w.slice(11, 14).filter(x => x).join(', '), res = w[14], [w1, w2, w3, w4, w5] = w.slice(15, 20);
+      const ziel = ztyp === 0 ? 'auf sich selbst' : (ztyp === 1 ? `auf ${name || 'einen Helden'}` : `auf ${gegner(zid)}`);
+      let wk = '';
+      if (res > 0) {
+        if (w1 === -9) wk = 'Magie durch Rondra gesperrt';
+        else if (sp === 9 || sp === 10) {
+          const abg = []; if (w3 > 0) abg.push(`${w3} durch Feuerbann`); if (w4 > 0) abg.push(`${w4} durch Gardianum (Schild noch ${w5})`);
+          wk = abg.length ? `${w1} SP, ${abg.join(' und ')} abgefangen → ${w2} SP` : `${w2} SP`;
+        } else if (sp === 1) wk = w1 === 1 ? 'Versteinerung aufgehoben' : (w1 === 2 ? 'Pilzverwandlung aufgehoben' : (w1 === -1 ? 'nicht genug AE' : 'wirkungslos'));
+        else if (sp === 2) wk = 'Ziel greift nicht mehr an';
+        else if (sp === 3) wk = 'Ziel kämpft gegen eigene Gruppe';
+        else if (sp === 4) wk = 'Ziel flieht verängstigt';
+        else if (sp === 5) wk = 'Attacken +1, AT +1, PA +1, BP ×2';
+        else if (sp === 6) wk = w1 > 0 ? `+${w1} LE geheilt` : 'keine Heilung (0 LE)';
+        else if (sp === 7) wk = `${w1} Runden geblendet`;
+        else if (sp === 8) wk = w1 > 0 ? 'Waffe zerbrochen' : 'wirkungslos';
+        else if (sp === 11) wk = `AT -${w1}`;
+        else if (sp === 12) wk = `AT +${w1}, PA -${w1}, TP +${w1} (${w2} AE)`;
+        else if (sp === 13) wk = `RS +${w1} (${w2} AE)`;
+        else if (sp === 14) wk = 'Ziel versteinert';
+      }
+      r = {zeit, held: name || '', eigen: false, typ: 'zau', titel: `${gegner(mon)} zaubert ${nm(D.GZAUBER, sp)} ${ziel}`,
+           zusatz: 'auf ' + eig + (w[10] ? ', ' + zus(w[10]) : ''), wuerfe: wu, ok: res <= 0 || w1 === -9, pz: false,
+           erg: (res > 0 ? `gelungen, ${res - 1} übrig` : `misslungen, ${1 - res} zu wenig`) + (wk ? ` → ${wk}` : '')};
+    } else continue;
+    out.push(r);
+  }
+  return out;
+}
+let alle = [];
+const $ = id => document.getElementById(id);
+function proz(a, b) { return b ? Math.round(100 * a / b) + ' %' : '–'; }
+function zeige() {
+  const fh = $('f_held').value, fa = $('f_art').value, ft = $('f_text').value.toLowerCase();
+  const l = alle.filter(r => (!fh || r.held === fh) && (!fa || r.typ === fa) && (!ft || (r.titel + ' ' + r.zusatz + ' ' + r.held).toLowerCase().includes(ft)));
+  const tb = $('t_proben').querySelector('tbody'); tb.innerHTML = '';
+  for (const r of l.slice().reverse()) {
+    const tr = document.createElement('tr');
+    const kl = r.pz ? 'pz' : (r.ok === true ? 'ok' : (r.ok === false ? 'bad' : ''));
+    tr.innerHTML = `<td class="zeit mut">${r.zeit}</td><td>${r.typ === 'kampf' ? '' : esc(r.held)}</td><td>${esc(r.titel)}${r.zusatz ? ' <span class="mut">' + esc(r.zusatz) + '</span>' : ''}</td><td class="w">${esc(r.wuerfe)}</td><td class="${kl}">${esc(r.erg)}</td>`;
+    tb.appendChild(tr);
+  }
+  $('anzahl').textContent = `(${l.length}, neueste oben)`;
+  // Karten je Held
+  const held = {};
+  for (const r of l) { if (r.eigen === false || r.typ === 'stg' || r.typ === 'erg') continue; const h = held[r.held] = held[r.held] || {n: 0, ok: 0, pz: 0, at: 0, atok: 0, pa: 0, paok: 0};
+    if (r.typ === 'kampf') { if (r.kampf === 'AT') { h.at++; if (r.ok) h.atok++; } else { h.pa++; if (r.ok) h.paok++; } }
+    else { h.n++; if (r.ok) h.ok++; if (r.pz) h.pz++; } }
+  $('karten').innerHTML = Object.keys(held).sort().map(k => { const h = held[k]; const p = h.n ? Math.round(100 * h.ok / h.n) : 0;
+    return `<div class="karte"><h3>${esc(k)}</h3><div class="zahl">${proz(h.ok, h.n)}</div><div class="mut">${h.ok} von ${h.n} Proben gelungen${h.pz ? ', ' + h.pz + ' Patzer' : ''}</div><div class="balken"><i style="width:${p}%"></i></div>`
+      + (h.at || h.pa ? `<div class="mut">Attacke ${proz(h.atok, h.at)} (${h.atok}/${h.at}) · Parade ${proz(h.paok, h.pa)} (${h.paok}/${h.pa})</div>` : '') + '</div>'; }).join('') || '<div class="leer">Keine Proben für diese Auswahl.</div>';
+  // Talente und Zauber
+  const nmz = {};
+  for (const r of l) { if (!r.name2) continue; const k = r.name2; const s = nmz[k] = nmz[k] || {n: 0, ok: 0, pz: 0, typ: r.typ}; s.n++; if (r.ok) s.ok++; if (r.pz) s.pz++; }
+  const keys = Object.keys(nmz).sort((a, b) => nmz[b].n - nmz[a].n);
+  $('t_namen').innerHTML = keys.length ? '<tr><th>Talent / Zauber</th><th>Proben</th><th>gelungen</th><th>Patzer</th></tr>' + keys.map(k => `<tr><td>${esc(k)} <span class="mut">${nmz[k].typ === 'zau' ? 'Zauber' : 'Talent'}</span></td><td>${nmz[k].n}</td><td>${proz(nmz[k].ok, nmz[k].n)}</td><td>${nmz[k].pz || ''}</td></tr>`).join('') : '<tr><td class="leer">Noch keine Talent- oder Zauberproben.</td></tr>';
+}
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); }
+function laden(text, quelle) {
+  alle = lies(text);
+  const sel = $('f_held'), alt = sel.value; const helden = [...new Set(alle.filter(r => r.held && r.typ !== 'erg' && r.eigen !== false).map(r => r.held))].sort();
+  sel.innerHTML = '<option value="">alle Helden</option>' + helden.map(h => `<option${h === alt ? ' selected' : ''}>${esc(h)}</option>`).join('');
+  $('inhalt').hidden = false; $('status').textContent = `${quelle}: ${alle.length} Proben.`; zeige();
+}
+const dec = b => new TextDecoder('latin1').decode(b);
+$('datei').onchange = async e => { const f = e.target.files[0]; if (f) laden(dec(await f.arrayBuffer()), f.name); };
+const dz = $('drop');
+dz.ondragover = e => { e.preventDefault(); dz.classList.add('ueber'); };
+dz.ondragleave = () => dz.classList.remove('ueber');
+dz.ondrop = async e => { e.preventDefault(); dz.classList.remove('ueber'); const f = e.dataTransfer.files[0]; if (f) laden(dec(await f.arrayBuffer()), f.name); };
+let liveTimer = null, liveLen = -1;
+$('live').onclick = async () => {
+  if (!window.showOpenFilePicker) { $('status').textContent = 'Live mitlesen geht nur in Chrome oder Edge. Sonst einfach die Datei neu hineinziehen.'; return; }
+  try { const [h] = await showOpenFilePicker({types: [{description: 'Probenlog', accept: {'text/csv': ['.csv', '.CSV']}}]});
+    clearInterval(liveTimer); liveLen = -1;
+    const tick = async () => { const f = await h.getFile(); if (f.size !== liveLen) { liveLen = f.size; laden(dec(await f.arrayBuffer()), f.name + ' (live)'); } };
+    await tick(); liveTimer = setInterval(tick, 1000);
+  } catch (e) {}
+};
+['f_held', 'f_art'].forEach(i => $(i).onchange = zeige); $('f_text').oninput = zeige;
+</script>
+</body>
+</html>

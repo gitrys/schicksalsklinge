@@ -185,19 +185,19 @@ char* print_passage_price(signed int price, const struct sea_route *route)
  * \param   base_speed   base speed of the ship [unit: km per day]
  * \return               the traveling time in hours
  */
-#if FIX_0137
+#if FIX_0137 || !defined(__BORLANDC__)
 signed int get_passage_travel_hours(const signed int distance, const signed int base_speed_in)
 #else
 signed int get_passage_travel_hours(const signed int distance, signed int base_speed)
 #endif
 {
 	int32_t tmp;
-#if FIX_0137
+#if FIX_0137 || !defined(__BORLANDC__)
 	signed int base_speed;
 #endif
 
 	/* convert base_speed to unit [100m per hour] */
-#if !FIX_0137
+#if !FIX_0137 && defined(__BORLANDC__)
 	base_speed = ROUNDED_DIVISION(base_speed * 10, 24);
 #endif
 	/* lowest possible value: (40 * 10 + 11) / 24 = 17 (for Fischerboot) */
@@ -212,7 +212,7 @@ signed int get_passage_travel_hours(const signed int distance, signed int base_s
 	 * and sea_travel() then divides by gs_travel_speed = 0. */
 	/* adjust speed to between 80.5% (when WEATHER1 = WEATHER2 = 1) and 247% (when WEATHER1 = 6 and WEATHER2 = 7). */
 	/* unit: [100m per hour] */
-#if FIX_0137
+#if FIX_0137 || !defined(__BORLANDC__)
 	/* Fix 137: Grundtempo ohne Vorzeichen (150 statt -106), Produkt in 32 Bit, Ergebnis 1..127
 	 * (gs_sea_travel_passage_speed1 ist ein signed char im Spielstand; Tempo 0 teilte in sea_travel() durch 0) */
 	base_speed = ROUNDED_DIVISION((unsigned char)base_speed_in * 10, 24);

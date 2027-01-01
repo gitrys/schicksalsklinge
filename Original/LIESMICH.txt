@@ -1,1 +1,2 @@
 Hierher SCHICKM.EXE aus der GOG-Installation kopieren, siehe START_HIER.md Schritt 4.
+Wer auch die Heldenerschaffung baut (Bauen\BAUEN.bat gen), kann GEN.EXE dazulegen. Ohne sie zaehlt die Pruefsumme.

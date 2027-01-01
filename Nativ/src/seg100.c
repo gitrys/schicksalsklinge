@@ -185,7 +185,7 @@ void spell_odem_arcanum(void)
 
 	inv_pos = select_item_to_drop(get_spelluser());
 
-#if FIX_0200
+#if FIX_0200 || !defined(__BORLANDC__)
 	/* Fix 200: Abbruch der Gegenstandswahl (-1) nicht als Inventarplatz benutzen;
 	 * g_dtp2 enthaelt aus select_item_to_drop() noch den ersten Gegenstandsnamen -> Text 52/53 ausgeben */
 	if (inv_pos == -1)

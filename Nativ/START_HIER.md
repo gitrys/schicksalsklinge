@@ -1,6 +1,8 @@
 # Das Schwarze Auge: Die Schicksalsklinge — Nativer Port (V3.02de)
 
-**Nativ 1.8 · Fanpatch 1.5w.** SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
+Nativ 1.11 · Fanpatch 1.5y. Jurge, Orkangriff, Hetmann, Eliane und Tavernen. Die Ports behandeln fehlende Helden, Reiseunterbrechungen, Tasteneingaben und AdLib-Wiedergabe genauer.
+
+**Nativ 1.10 · Fanpatch 1.5x.** 81 Tippfehler in den Spieltexten sind berichtigt (WICHTIG und ALLES). Im Endkampf führt „Verlassen / Laden“ in ALLES sofort zur Auswahl des Spielstands. Vorhandene Helden und Spielstände laden weiter. SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
 
 Willkommen beim nativen C/SDL2-Port von **Das Schwarze Auge: Die Schicksalsklinge** (deutsche CD-/Disketten-Version V3.02de, 1992/1993 Attic Entertainment Software).
 Der Port läuft direkt unter Windows und Linux **ohne DOSBox** — einschließlich eingebauter **Heldenerschaffung (`ngen`)**, **100 % kompatibler `.GAM`- und `.CHR`-Spielstände** zum DOS-Original, **CD-Audio (OGG oder CUE/BIN)**, **General MIDI** und **DOSBox-OPL2-AdLib-Emulation**.
@@ -80,7 +82,7 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 
 ## 4. Musik- & Ton-Modi, Sammelstufen & Sondertasten
 
-### Musik und Bewegung in der nativen Testversion 1.8
+### Musik und Bewegung in der nativen Testversion 1.10
 
 Klicke beim Zahnrad der Schicksalsklinge unter **Nativ · Musik** auf **CUE wählen …** und öffne die `.cue` deines eigenen CD-Images. Der Starter merkt sich die Datei und wählt **CD-Audio**. Mit **×** hebst du die Auswahl auf. Pro Stück sucht das Spiel zuerst eine OGG-Datei, dann die Audiospur im Image. Fehlen beide, übernimmt im Spiel der Synth. Für Musik und Sprache im Vorspann brauchst du die CD-Spuren 02 und 03.
 

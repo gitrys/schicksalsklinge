@@ -490,6 +490,10 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 			handle_input();
 #if !defined(__BORLANDC__)
 			if (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP) {
+				/* Menue sofort zeigen, die restliche Zeit dieses Schritts aber mitzaehlen */
+				for (; gs_travel_duration_per_step / 2 > gs_trv_i; gs_trv_i++) {
+					timewarp(MINUTES(2));
+				}
 				break;
 			}
 #endif

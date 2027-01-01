@@ -18,3 +18,7 @@ HIMMEL_AUS.txt
 HIMMEL_AN.txt
 SPEICHERN_OHNE_AP.txt
 DREHEN_AUS.txt
+
+# Browserfassung: Bauergebnis
+Browser/dist/
+Browser/pages/

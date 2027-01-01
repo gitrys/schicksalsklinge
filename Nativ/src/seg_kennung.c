@@ -11,9 +11,9 @@
  */
 #include "dsa_lua.h"
 
-#define BASIS        "1.8"
-#define BASIS_FANPATCH "1.5w"
-#define BASIS_COMMIT "dd9e398"
+#define BASIS        "1.11"
+#define BASIS_FANPATCH "1.5y"
+#define BASIS_COMMIT "852d571"
 
 #if !defined(FIX_BUGS) || (FIX_BUGS == 0)
 #define STUFE "original"

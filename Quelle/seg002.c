@@ -2918,7 +2918,11 @@ void do_timers(void)
 #endif
 
 		/* check if times up */
+#if FIX_0469
+		if ((gs_year == 17) && (gs_month >= 10) && (gs_day_of_month >= 27)) { /* Frist laut Schwarzem Auge */
+#else
 		if ((gs_year == 17) && (gs_month >= 10) && (gs_day_of_month >= 17)) {
+#endif
 			g_game_state = (GAME_STATE_TIMEUP);
 		}
 	}

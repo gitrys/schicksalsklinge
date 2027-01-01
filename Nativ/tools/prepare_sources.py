@@ -3667,6 +3667,49 @@ void dsa_web_reload_savegame_names(void)
     )
     s29_p.write_text(s29_txt, encoding="latin-1")
 
+    # Fix 163, 164, 182, 414: ohne Fix liest das Spiel hier ueber einen nicht gesetzten Heldenzeiger.
+    # Unter DOS harmlos, nativ ein Absturz. Deshalb nativ in allen drei Stufen an.
+    for seg_name, fix_nr in (("seg113.c", "0163"), ("seg113.c", "0164"), ("seg116.c", "0414"), ("seg117.c", "0182")):
+        seg_p = SRC_DIR / seg_name
+        seg_txt = seg_p.read_text(encoding="latin-1")
+        seg_txt = replace_once(
+            seg_txt,
+            f"#if FIX_{fix_nr}\n",
+            f"#if FIX_{fix_nr} || !defined(__BORLANDC__)\n",
+            f"{seg_name}:FIX_{fix_nr}_nativ",
+        )
+        seg_p.write_text(seg_txt, encoding="latin-1")
+
+    # seg081.c: Armbrustfalle, hero_second ohne Fix 109 nicht immer gesetzt
+    s81_p = SRC_DIR / "seg081.c"
+    s81_txt = s81_p.read_text(encoding="latin-1")
+    s81_txt = replace_once(
+        s81_txt,
+        """			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+		}
+#endif
+""",
+        """			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+		}
+#if !defined(__BORLANDC__)
+		/* Nativ: steht keiner der Gruppe auf Platz 0/1, waere hero_second nicht gesetzt (Absturz) */
+		if (l3 != 1)
+		{
+			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+			l3 = (hero_second != NULL ? 2 : 1);
+		}
+#endif
+#endif
+""",
+        "seg081.c:armbrustfalle",
+    )
+    s81_p.write_text(s81_txt, encoding="latin-1")
+
+    # Auch ein ungenutztes Argument von sprintf muss gueltig sein.
+    s81_txt = replace_once(s81_txt, "hero_first->alias, hero_second->alias);\n\n\t\tstrcat(g_dtp2, get_tx(6))",
+                           "hero_first->alias, l3 > 1 ? hero_second->alias : hero_first->alias);\n\n\t\tstrcat(g_dtp2, get_tx(6))", "Armbrust: Einzelheld")
+    s81_p.write_text(s81_txt, encoding="latin-1")
+
     # seg030.c & seg031.c: states_offset relative to gs_dialog_states
     s30_p = SRC_DIR / "seg030.c"
     s30_txt = s30_p.read_text(encoding="latin-1")
@@ -3678,6 +3721,11 @@ void dsa_web_reload_savegame_names(void)
     )
     s30_p.write_text(s30_txt, encoding="latin-1")
 
+    # Der native Tabellenlader stellt diese Tabelle in allen Stufen global bereit.
+    tab = SRC_DIR / "seg031.c"
+    tab.write_text(replace_once(tab.read_text(encoding="latin-1"), '#if FIX_0472\nconst struct struct_informer_tab g_informer_tab[15] = {\n#else\nstatic const struct struct_informer_tab g_informer_tab[15] = {\n#endif', "static const struct struct_informer_tab g_informer_tab[15] = {", "Informantentabelle"), encoding="latin-1")
+    tav = SRC_DIR / "seg060.c"
+    tav.write_text(tav.read_text(encoding="latin-1").replace("extern const struct struct_informer_tab", "extern struct struct_informer_tab"), encoding="latin-1")
     s31_p = SRC_DIR / "seg031.c"
     s31_txt = s31_p.read_text(encoding="latin-1")
     s31_txt = replace_once(
@@ -4398,6 +4446,17 @@ const uint8_t g_palette_fight2[32][3] = {
     )
     s75_p.write_text(s75_txt, encoding="latin-1")
 
+    # seg064.c: Fix 137 nativ in allen drei Stufen an. Ohne ihn bleibt das Tempo des Schnellseglers
+    # (Grundtempo -106) in 32 Bit negativ, der Hafen nennt dann z. B. "ETWA -23 STUNDEN".
+    # Fuer alle anderen Schiffe rechnen beide Zweige in 32 Bit dasselbe.
+    s64_p = SRC_DIR / "seg064.c"
+    s64_txt = s64_p.read_text(encoding="latin-1")
+    if s64_txt.count("#if FIX_0137\n") != 3 or s64_txt.count("#if !FIX_0137\n") != 1:
+        raise RuntimeError("[seg064.c:FIX_0137_nativ] Anzahl der Stellen stimmt nicht")
+    s64_txt = s64_txt.replace("#if FIX_0137\n", "#if FIX_0137 || !defined(__BORLANDC__)\n")
+    s64_txt = s64_txt.replace("#if !FIX_0137\n", "#if !FIX_0137 && defined(__BORLANDC__)\n")
+    s64_p.write_text(s64_txt, encoding="latin-1")
+
     # seg094.c: 16-bit vs 32-bit int read of town y coordinate
     s94_p = SRC_DIR / "seg094.c"
     s94_txt = s94_p.read_text(encoding="latin-1")
@@ -4436,6 +4495,88 @@ const uint8_t g_palette_fight2[32][3] = {
         "seg096.c:GUI_print_string",
     )
     s96_p.write_text(s96_txt, encoding="latin-1")
+
+    # Nr. 24, 96, 200, 333, 338, 460: ohne Fix greift das Spiel hier auf ungueltigen Speicher zu.
+    # Unter DOS laeuft es meist weiter, nativ ist es ein Absturz. Deshalb nativ in allen drei Stufen abgesichert.
+    # Die uebrigen Aenderungen dieser Fixes bleiben in ihrer Stufe.
+    for seg_name, old, new, label in (
+        (
+            "seg038.c",
+            "#if !FIX_0024\n",
+            "#if !FIX_0024 && defined(__BORLANDC__)\n",
+            "FIX_0024_nativ",
+        ),
+        (
+            "seg055.c",
+            "#if !FIX_0338\n",
+            "#if !FIX_0338 && defined(__BORLANDC__)\n",
+            "FIX_0338_nativ",
+        ),
+        (
+            "seg100.c",
+            "#if FIX_0200\n",
+            "#if FIX_0200 || !defined(__BORLANDC__)\n",
+            "FIX_0200_nativ",
+        ),
+        (
+            # Im Original erscheint hier kein Fenster (siehe Fix 96), also nativ ohne Fix gar nicht erst formatieren
+            "seg077.c",
+            "#else\n\tsprintf(g_text_output_buf, get_tx(14), 10);",
+            "#elif defined(__BORLANDC__)\n\tsprintf(g_text_output_buf, get_tx(14), 10);",
+            "FIX_0096_nativ",
+        ),
+        (
+            "seg050.c",
+            "\tsigned int done = 0;\n\tsigned int randval;\n\n\twhile (!done) {\n\n"
+            "\t\t/* leave the loop if 3 tries failed or the talent value is 18 */\n",
+            "\tsigned int done = 0;\n\tsigned int randval;\n\n"
+            "#if !defined(__BORLANDC__)\n"
+            "\t/* Nativ: vor dem ersten Stufenanstieg zeigt g_inc_talents_counter noch auf NULL (Harikas Abschied, Nr. 460) */\n"
+            "\tstatic struct inc_states nativ_counter[TA__END];\n\n"
+            "\tif (!g_inc_talents_counter || g_inc_talents_counter == nativ_counter) {\n"
+            "\t\tnativ_counter[talent_id].tries = 0;\n"
+            "\t\tg_inc_talents_counter = nativ_counter;\n"
+            "\t}\n"
+            "#endif\n"
+            "\twhile (!done) {\n\n"
+            "\t\t/* leave the loop if 3 tries failed or the talent value is 18 */\n",
+            "FIX_0460_nativ",
+        ),
+        (
+            "seg031.c",
+            "\t/* load TOWN.LTX */\n",
+            "#if !defined(__BORLANDC__)\n"
+            "\tstatic char nativ_empty[250];\n\n"
+            "\t/* Nativ: Zeiger der vorigen Datei loeschen, siehe unten (Nr. 333) */\n"
+            "\tmemset(g_buffer9_ptr3, 0, 250 * sizeof(char*));\n"
+            "#endif\n"
+            "\t/* load TOWN.LTX */\n",
+            "FIX_0333_nativ_loeschen",
+        ),
+        (
+            "seg031.c",
+            "\t/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */\n",
+            "#if !defined(__BORLANDC__)\n"
+            "\t/* Nativ: SERSKE.LTX hat ohne Datenkorrektur 333 zu wenig Texte. Leerer Text statt Absturz, je Nummer an\n"
+            "\t * einer anderen Adresse: seg060.c fragt so lange nach, bis es zwei verschiedene Zeiger hat */\n"
+            "\tif (!ptr[gossip_id]) return &nativ_empty[gossip_id];\n"
+            "#endif\n"
+            "\t/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */\n",
+            "FIX_0333_nativ",
+        ),
+    ):
+        seg_p = SRC_DIR / seg_name
+        seg_txt = seg_p.read_text(encoding="latin-1")
+        seg_txt = replace_once(seg_txt, old, new, f"{seg_name}:{label}")
+        seg_p.write_text(seg_txt, encoding="latin-1")
+
+    # Abbruch auch bei einer stehengebliebenen Zufallsfolge oder nur einem Geruecht.
+    p60 = SRC_DIR / "seg060.c"
+    t60 = p60.read_text(encoding="latin-1")
+    t60 = replace_once(t60, "gossip_ptr1 = (uint8_t*)load_current_town_gossip();",
+                       "int retries = 32;\n\t\t\t\tgossip_ptr1 = (uint8_t*)load_current_town_gossip();", "Geruechte")
+    t60 = replace_once(t60, "while (gossip_ptr1 == gossip_ptr2);", "while (gossip_ptr1 == gossip_ptr2 && --retries);", "Geruechte: Abbruch")
+    p60.write_text(t60, encoding="latin-1")
 
     # seg100.c: enable FIX_0205 in native branch too
     s100_p = SRC_DIR / "seg100.c"
@@ -4704,6 +4845,10 @@ const uint8_t g_palette_fight2[32][3] = {
 			handle_input();
 #if !defined(__BORLANDC__)
 			if (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP) {
+				/* Menue sofort zeigen, die restliche Zeit dieses Schritts aber mitzaehlen */
+				for (; gs_travel_duration_per_step / 2 > gs_trv_i; gs_trv_i++) {
+					timewarp(MINUTES(2));
+				}
 				break;
 			}
 #endif""",
@@ -5479,9 +5624,6 @@ static signed short get_bioskey(const int cmd)
 	} else if (cmd == 0) {
 		if (dsa_platform_key_ready()) {
 			unsigned short k = dsa_platform_key_read();
-			if ((k & 0xff) == 'y' || (k & 0xff) == 'Y' || (k & 0xff) == 'z' || (k & 0xff) == 'Z') {
-				k = (KEY_Y << 8) | (k & 0xff);
-			}
 			return (signed short)k;
 		}
 		return 0;
@@ -5690,6 +5832,9 @@ int ngen_run(int init_level, int called_from_game)
 {
 	int l_level = (init_level == 1 || init_level == 2) ? init_level : -1;
 	g_called_with_args = called_from_game ? 1 : 0;
+	/* wie jeder Start von GEN.EXE */
+	g_random_gen_seed = 0x327b;
+	g_random_gen_seed2 = 0;
 	g_sdl_quit_event = 0;
 	g_mouse_leftclick_event = 0;
 	g_mouse_rightclick_event = 0;

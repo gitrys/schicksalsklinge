@@ -2,7 +2,7 @@ Bugfix-Patch fuer die Schicksalsklinge (GOG, deutsche SCHICKM.EXE 3.02, MD5 4ce0
 Anwenden: PATCHEN.bat im Hauptordner. Erzeugt Build\BLADEM_FIX_WICHTIG.EXE und _ALLES.EXE
 sowie Build\BLADEM_ORIGINAL_PROBENLOG.EXE (das Original ohne jede Behebung, nur mit Probenlog, wuerfelgleich),
 und Build\BLADEM_TEST_CHANCEN.EXE (TESTFASSUNG: wie ALLES, Strassenhaendler, Taschendieb, Treborn Kolberg, Olimone sowie Druide/Priester
-in Zwingfeste DTHO05 gezielt pruefbar, nur zum Pruefen; Start BLADEM_TEST_CHANCEN_STARTEN.bat),
+in Zwingfeste DTHO05 und ein Lindwurm in DTHO14 gezielt pruefbar, nur zum Pruefen; Start BLADEM_TEST_CHANCEN_STARTEN.bat),
 dazu aus der eigenen SCHICK.DAT (MD5 e401cdc4b2ca777f526074cddf391c29) die korrigierten Spieldaten Build\SCHICK.DAT
 (Datenkorrekturen aus dem Osterpatch von NRS, 2016). Die Startdateien blenden sie ueber die Spielstand-Ablage ein.
 Die Patches enthalten nur die geaenderten Bytes. Format NDP1, erzeugt mit Werkzeuge/mkpatch.py.

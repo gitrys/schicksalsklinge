@@ -1057,7 +1057,7 @@ void TLK_way_to_ruin(const signed int state)
 
 		/* Original-Bug: hero != RUIN_HERO */
 		/* (hero ist in diesem Aufruf nicht gesetzt - die KK kommt aus einem uninitialisierten Zeiger) */
-#if FIX_0182
+#if FIX_0182 || !defined(__BORLANDC__)
 		/* Fix 182: KK des betroffenen Helden */
 		hero_disease_test(gs_ruin_hero, DISEASE_ID_DUMPFSCHAEDEL, 25 - (gs_ruin_hero->attrib[ATTRIB_KK].current + gs_ruin_hero->attrib[ATTRIB_KK].mod));
 #else

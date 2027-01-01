@@ -1,6 +1,6 @@
 # Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge
 
-**Teststand 1.5w** · 276 von 314 Korrekturen im Spiel getestet, 30 nicht gezielt prüfbar, 8 offen. Siehe BUGFIXES.md.
+**Teststand 1.5y** · 281 von 321 Korrekturen im Spiel getestet, 30 nicht gezielt prüfbar, 10 offen. Siehe BUGFIXES.md.
 
 Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus `Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.
 
@@ -8,7 +8,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 **Bauen:** `Bauen\BAUEN.bat wichtig` bzw. `Bauen\BAUEN.bat alles` -> `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `Build\BLADEM_FIX_ALLES.EXE`; starten mit `BLADEM_FIX_WICHTIG_STARTEN.bat` / `BLADEM_FIX_ALLES_STARTEN.bat` (eigener Ordner, eigene Testspielstaende).
 
-**Datenpatch.** Nr. 3 und 333 sind gemeinsam ab WICHTIG in SCHICK.DAT.ndp enthalten. Einzelschalter ändern diese Daten nicht.
+**Datenpatch.** Nr. 3, 333, 467 und 473 sind gemeinsam ab WICHTIG in SCHICK.DAT.ndp enthalten. Einzelschalter ändern diese Daten nicht.
 
 **Grenzen:** Keine Behebung aendert Strukturen, das Spielstandformat, das Datensegment oder die Lage der residenten Segmente. Fehler, die das braeuchten, und Fehler mit unklarer Absicht (Balance) sind mit Grund als "nein" gefuehrt. Der Kopierschutz ist unberuehrt.
 
@@ -18,8 +18,8 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 152 | 6 | 28 | - |
-| alles (zusaetzlich egal) | 147 | 9 | 76 | - |
+| wichtig (kritisch + mittel) | 154 | 6 | 28 | - |
+| alles (zusaetzlich egal) | 152 | 9 | 76 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
@@ -483,3 +483,10 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 464 | Kräuterplatz am Hjaldorval | egal | nein | alles | ja | Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken. gefunden und behoben von Ralf1108 (GitHub). | SEG112.C |
 | 465 | Garzlokhs fehlender Kampfruf | egal | nein | alles | ja | Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt. gefunden und behoben von Ralf1108 (GitHub). | SEG065.C SEG116.C |
 | 466 | Speerwurf prüft das falsche Talent | egal | nein | alles | ja | Beim Werfen beider Speere gilt Wurfwaffen. Wie Sternenschweif Nr. 387. | SEG041.C |
+| 467 | 81 Tippfehler in 78 Spieltexten | egal | nein | wichtig | ja (NDP) | Werkzeuge/textkorrekturen.tsv. gefunden und berichtigt von gitrys (GitHub, Pull Request 19). | SCHICK.DAT |
+| 468 | Laden im Endkampf zeigt vorher die Niederlage | egal | nein | alles | ja | "Verlassen / Laden" ist keine Niederlage, gleich die Auswahl des Spielstands zeigen. gemeldet von Andrean. | SEG116.C |
+| 469 | Orkangriff zehn Tage zu früh | egal | nein | alles | ja | Ohne Sieg über den Orkchampion vom 16. auf den 17. und vom 26. auf den 27. Peraine warten. Erst beim zweiten Wechsel endet das Spiel. | SEG002.C |
+| 470 | Zweite Zusage beim Hetmann | egal | nein | alles | ja | Beim Hetmann die zweite Zusage wählen und den weiteren Auftrag mit der ersten Antwort vergleichen. Beide führen zur Annahme. | SEG069.C |
+| 471 | Eliane wiederholt die Frage nach ihrer Identität | egal | nein | alles | ja | Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung. | SEG030.C |
+| 472 | Falsche Anrede für feste Informanten | egal | nein | alles | ja | In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen. | SEG031.C SEG060.C |
+| 473 | Jurge wohnt in Skjal | mittel | nein | wichtig | ja (NDP) | Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal. | SCHICK.DAT |

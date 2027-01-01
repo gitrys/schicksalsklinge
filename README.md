@@ -1,10 +1,16 @@
 # Die Schicksalsklinge – Quelltext im Attic-Stil
 
-## 314 Fehler behoben – 34 Jahre nach Release
+## 321 Fehler behoben – 34 Jahre nach Release
 
 **Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
 
-**Neu in Version 1.5w** · Neun Textfehler im Datenpatch sind berichtigt, und die native Fassung bleibt beim Musikwechsel nicht mehr stehen. Beides kommt von gitrys. [Windows 1.8](https://github.com/MeowMuhMuhCow/schicksalsklinge/releases/tag/nativ-1.8-test) und Linux 1.0.7 sind dabei, die Browserfassung hat die neuen Texte auch. Alle drei Spiele zusammen gibt es [mit gemeinsamem Starter für Windows und Linux](https://github.com/MeowMuhMuhCow/nordlandtrilogie). **Seit 1.5v** läuft auf Schiffsreisen das eigene Schiffsstück, wenn du die Musikdatei selbst hast (`TRACK16.WAV` oder die ZIP des Schiffsmusik-Patches von NRS). 276 von 314 Korrekturen sind im Spiel bestätigt, 30 nicht gezielt prüfbar und acht offen.
+**Neu in Version 1.5y · Windows 1.11 · Linux 1.0.10 · Browser** – Jurge, Orkangriff, Hetmann, Eliane und Tavernen. Die Ports behandeln fehlende Helden, Reiseunterbrechungen, Tasteneingaben und AdLib-Wiedergabe genauer.
+
+**Neu in Version 1.5x, Windows 1.10, Linux 1.0.9 und im Browser** · 81 Tippfehler in den Spieltexten sind berichtigt (ab WICHTIG), das kommt von gitrys. Im Endkampf führt „Verlassen / Laden“ in ALLES sofort zur Auswahl des Spielstands. 281 von 321 Korrekturen sind im Spiel bestätigt, 30 nicht gezielt prüfbar und fünf offen. Download: [DOS 1.5x](https://github.com/MeowMuhMuhCow/schicksalsklinge/releases/tag/bugfix-1.5x), [Windows 1.10](https://github.com/MeowMuhMuhCow/schicksalsklinge/releases/tag/nativ-1.10-test), Linux im [Gesamtpaket](https://github.com/MeowMuhMuhCow/nordlandtrilogie/releases). [Im Browser spielen](https://meowmuhmuhcow.github.io/schicksalsklinge/).
+
+**Neu in Windows 1.9, Linux 1.0.8 und im Browser** · Die Heldenerschaffung würfelt jetzt wie das Original. Bisher waren mit „Neue Werte“ gewürfelte Helden dort etwas zu gut, und jede Zaubersteigerung gelang. **Die DOS-Fassung war nie betroffen**, vorhandene Helden laden weiter. Im Browser läuft die Gruppe jetzt auch mit W, A, S und D. Danke an kurisuke, gitrys und Henne. Der Quelltext der Browserfassung liegt in [`Browser/`](Browser/LIESMICH.md). Neu ist auch der Quelltext der Heldenerschaffung `GEN.EXE` in [`Quelle/GEN`](Quelle/GEN/HERKUNFT.md), er baut bytegleich.
+
+**Neu in Version 1.5w** · Neun Textfehler im Datenpatch sind berichtigt, und die native Fassung bleibt beim Musikwechsel nicht mehr stehen. Beides kommt von gitrys. Windows, Linux und die Browserfassung haben die neuen Texte auch. Alle drei Spiele zusammen gibt es [mit gemeinsamem Starter für Windows und Linux](https://github.com/MeowMuhMuhCow/nordlandtrilogie). **Seit 1.5v** läuft auf Schiffsreisen das eigene Schiffsstück, wenn du die Musikdatei selbst hast (`TRACK16.WAV` oder die ZIP des Schiffsmusik-Patches von NRS).
 
 **Neu in Version 1.5q: Testspielstände, Probenlog für Göttergunst und Krankheiten, Blaue Keuche, Stufenanstieg.** In den Testspielständen fehlte Held JOERG unter DOSBox (Name mit Ö) – repariert. Das Probenlog zeigt jetzt jede Änderung der Göttergunst mit Anlass (Nr. 70 prüfbar), den täglichen Krankheitsverlauf (Nr. 266) und den freien Gegenschlag nach einem Patzer (Nr. 31). Der Dauerschaden am Genesungstag der Blauen Keuche tötet nicht mehr (Nr. 456), nicht magiebegabte Helden werden beim Stufenanstieg nicht mehr nach Zaubersteigerungen gefragt (Nr. 457). Testfassung mit häufigem Taschendieb (Nr. 64), neuer Testspielstand `KRANK2`, berichtigte Prüfhinweise u. a. zu Nr. 187.
 
@@ -70,7 +76,7 @@ Documentation is in German.*
 
 Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von GOG, sonst nichts: kein Python, kein Compiler. (Linux: siehe unten.)
 
-1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5w.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
+1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5y.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
 2. **`PATCHEN.bat`** doppelklicken. Es findet den GOG-Spielordner (oder fragt danach), prüft per Prüfsumme, ob die
    eigene EXE genau die passende ist, und erzeugt daraus `Build\BLADEM_FIX_WICHTIG.EXE` und `Build\BLADEM_FIX_ALLES.EXE`.
    **Die Original-EXE wird nicht verändert**, das Spiel bleibt wie es ist.
@@ -120,6 +126,7 @@ Die eigentliche Pionierarbeit, das Spiel aus dem Maschinencode in binäräquival
 | **100 % bytegleich** | die letzten Bytes gefunden: Stack-Segment gehört zu DGROUP, Link mit dem IDE-Linker (`BC.EXE /b`), der den EXE-Namen groß schreibt wie das Original |
 | **C statt C++** | Attic hat DSA 1 als C übersetzt; alle 106 Module als `.c`, wie im Original |
 | Assembler | seg008/009/010/013 in Attics Schreibweise, kommentiert |
+| Heldenerschaffung | `GEN.EXE` 1.05 baut ebenfalls bytegleich, Quelltext unverändert aus Bright-Eyes ([`Quelle/GEN`](Quelle/GEN/HERKUNFT.md)) |
 | Beschriftung | sieben Prüfwellen, 117 Umbenennungen, Spieltexte als Kommentar an 3.406 Textstellen |
 | Fehler im Original | 417 Einträge, davon 381 echte Fehler und 47 Exploits ([Fehlerliste](Analyse/Fehler/Spieler/Fehlerliste_Schicksalsklinge.pdf)) |
 | 16 Fehler in Bright-Eyes | falsche Aufrufziele, Vorzeichen, Absturz in `pass_item` – korrigiert |
@@ -139,7 +146,7 @@ sich per Schalter beheben.
 | Spielstände | **kompatibel**, das Speicherformat ist unverändert |
 | Bauen | `Bauen\BAUEN.bat wichtig` oder `Bauen\BAUEN.bat alles` (Linux: `python3 Bauen/bauen.py wichtig`) → `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `BLADEM_FIX_ALLES.EXE` |
 | Spielen | `BLADEM_FIX_WICHTIG_STARTEN.bat` bzw. `BLADEM_FIX_ALLES_STARTEN.bat` (eigene Spielstand-Ordner) |
-| Stand | statisch vollständig geprüft, in DOSBox gestartet, **276 von 314 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum, Nr. 415 MooMoo), 30 nicht gezielt prüfbar, 8 offen ( [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
+| Stand | statisch vollständig geprüft, in DOSBox gestartet, **281 von 321 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum, Nr. 415 MooMoo), 30 nicht gezielt prüfbar, 10 offen ( [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
 
 Welcher Fehler wie behoben ist und was bewusst nicht geändert wurde: [Bauen/FIXES.md](Bauen/FIXES.md).
 
