@@ -240,9 +240,16 @@ uint8_t* load_fight_figs(signed int fig)
 		 * (fig == max_entries) wird p_tab[fig] hinter der Tabelle gelesen. Laden klappt trotzdem,
 		 * weil read_archive_file() auf das Dateiende begrenzt; nur das Puffern schlaegt dann fehl. */
 		offset = p_tab[fig - 1];
+#if defined(__BORLANDC__)
 		len = p_tab[fig] - offset;
+#endif
 
 		handle = load_archive_file(index);
+
+#if !defined(__BORLANDC__)
+		/* letzte Figur: die Laenge reicht bis zum Dateiende */
+		len = ((fig < max_entries) ? p_tab[fig] : get_archive_file_length(handle)) - offset;
+#endif
 
 		seek_archive_file(handle, offset, 0);
 

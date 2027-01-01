@@ -3514,6 +3514,15 @@ void dsa_web_reload_savegame_names(void)
         "#if defined(__BORLANDC__)\n\t\tif ((dst = schick_alloc(len))) {\n#else\n\t\tif (((int32_t)len > 0) && (dst = schick_alloc(len))) {\n#endif",
         "seg027.c:load_fight_figs_len_guard",
     )
+    # letzte Figur (Wolf): p_tab hat kein Ende-Feld mehr, was dahinter liegt, haengt vom Bau ab. Absturz im Wolfskampf
+    s27_txt = replace_once(
+        s27_txt,
+        "\t\tlen = p_tab[fig] - offset;\n\n\t\thandle = load_archive_file(index);\n",
+        "#if defined(__BORLANDC__)\n\t\tlen = p_tab[fig] - offset;\n#endif\n\n\t\thandle = load_archive_file(index);\n\n"
+        "#if !defined(__BORLANDC__)\n\t\t/* letzte Figur: die Laenge reicht bis zum Dateiende */\n"
+        "\t\tlen = ((fig < max_entries) ? p_tab[fig] : get_archive_file_length(handle)) - offset;\n#endif\n",
+        "seg027.c:load_fight_figs_letzte_figur",
+    )
     s27_txt = replace_once(
         s27_txt,
         """	/* clear the old ani */
